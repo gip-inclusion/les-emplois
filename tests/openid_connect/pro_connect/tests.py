@@ -465,6 +465,38 @@ class TestProConnectCallbackView:
         )
         assertQuerySetEqual(org.members.all(), [user])
 
+    @pytest.mark.parametrize("with_safir_claim,expected_safir_code", [(True, "95021"), (False, None)])
+    def test_callback_stores_safir_code_in_session(self, client, pro_connect, with_safir_claim, expected_safir_code):
+        oidc_userinfo = pro_connect.oidc_userinfo_with_safir if with_safir_claim else pro_connect.oidc_userinfo
+
+        pro_connect.mock_oauth_dance(client, oidc_userinfo=oidc_userinfo.copy())
+
+        pro_connect_session = client.session[constants.PRO_CONNECT_SESSION_KEY]
+        assert pro_connect_session[constants.PRO_CONNECT_SESSION_SAFIR_CODE_KEY] == expected_safir_code
+
+    def test_failed_callback_does_not_store_safir_code_in_session(self, client, pro_connect):
+        user = ProfessionalFactory(email="aramis@francetravail.fr", identity_provider=IdentityProvider.PRO_CONNECT)
+        own_agency = PrescriberMembershipFactory(user=user, organization__france_travail=True).organization
+        client.force_login(user)
+        pro_connect_session = {
+            "token": "id_token",
+            constants.PRO_CONNECT_SESSION_SAFIR_CODE_KEY: own_agency.code_safir_pole_emploi,
+        }
+        session = client.session
+        session[constants.PRO_CONNECT_SESSION_KEY] = pro_connect_session
+        session.save()
+
+        # Another ProConnect identity, from another France Travail structure, fails to log in
+        pro_connect.mock_oauth_dance(
+            client,
+            user_email="someone.else@francetravail.fr",
+            oidc_userinfo=pro_connect.oidc_userinfo_with_safir.copy(),
+            expected_failure=True,
+        )
+
+        assert get_user(client) == user
+        assert client.session[constants.PRO_CONNECT_SESSION_KEY] == pro_connect_session
+
     # FIXME: Remove test once kinds are merged in db
     def test_callback_update_FT_organization_as_employer_does_not_crash(self, client, pro_connect):
         org = PrescriberOrganizationFactory(france_travail=True, code_safir_pole_emploi="95021")
