@@ -25,6 +25,7 @@ from django.views.generic import FormView, TemplateView, View
 from itou.common_apps.address.models import lat_lon_to_coords
 from itou.companies.enums import CompanyKind, CompanySource
 from itou.companies.models import Company, CompanyMembership
+from itou.openid_connect.pro_connect.constants import PRO_CONNECT_SESSION_KEY, PRO_CONNECT_SESSION_SAFIR_CODE_KEY
 from itou.prescribers.enums import PrescriberAuthorizationStatus, PrescriberOrganizationKind
 from itou.prescribers.models import PrescriberMembership, PrescriberOrganization
 from itou.users.enums import KIND_EMPLOYER, KIND_PRESCRIBER, KIND_PROFESSIONAL, UserKind
@@ -682,15 +683,25 @@ def prescriber_join_org(request):
 # ------------------------------------------------------------------------------------------
 
 
+def _get_pro_connect_safir_code(request):
+    """Return the SAFIR code of the user's France Travail structure, as given by ProConnect at login."""
+    pro_connect_session = request.session.get(PRO_CONNECT_SESSION_KEY) or {}
+    return pro_connect_session.get(PRO_CONNECT_SESSION_SAFIR_CODE_KEY)
+
+
 def prescriber_search_ft_org(request, template_name="signup/prescriber_search_ft_org.html"):
     """
     Find a pre-existing France Travail organization from a given SAFIR code.
+
+    Only the France Travail structure given by ProConnect can be found, see `prescriber_join_ft_org`.
     """
 
     if not request.user.email.endswith(global_constants.FRANCE_TRAVAIL_EMAIL_SUFFIX):
         raise PermissionDenied()
 
-    form = forms.PrescriberPoleEmploiSafirCodeForm(data=request.POST or None)
+    form = forms.PrescriberPoleEmploiSafirCodeForm(
+        data=request.POST or None, allowed_safir_code=_get_pro_connect_safir_code(request)
+    )
 
     if request.method == "POST" and form.is_valid():
         next_url = reverse("signup:prescriber_join_ft_org", kwargs={"uuid": form.pole_emploi_org.uid})
@@ -706,12 +717,17 @@ def prescriber_search_ft_org(request, template_name="signup/prescriber_search_ft
 
 def prescriber_join_ft_org(request, uuid, template_name="signup/prescriber_join_ft_org.html"):
     """
-    Join the given organization
+    Join the given organization, if it is the France Travail structure given by ProConnect.
+
+    Joining any other France Travail organization requires an invitation from one of its members.
     """
     if not request.user.email.endswith(global_constants.FRANCE_TRAVAIL_EMAIL_SUFFIX):
         raise PermissionDenied()
 
     ft_org = get_object_or_404(PrescriberOrganization, uid=uuid, kind=PrescriberOrganizationKind.FT.value)
+    pro_connect_safir_code = _get_pro_connect_safir_code(request)
+    if not pro_connect_safir_code or ft_org.code_safir_pole_emploi != pro_connect_safir_code:
+        raise PermissionDenied()
     already_member = ft_org.has_member(request.user)
 
     if request.method == "POST" and not already_member:

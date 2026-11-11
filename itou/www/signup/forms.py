@@ -366,10 +366,13 @@ class PrescriberConfirmAuthorizationForm(forms.Form):
 class PrescriberPoleEmploiSafirCodeForm(forms.Form):
     """
     Retrieve a PrescriberOrganization from the SAFIR code.
+
+    Only `allowed_safir_code`, the France Travail structure given by ProConnect, can be retrieved.
     """
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, allowed_safir_code, **kwargs):
         super().__init__(*args, **kwargs)
+        self.allowed_safir_code = allowed_safir_code
         self.pole_emploi_org = None
 
     safir_code = forms.CharField(
@@ -381,6 +384,11 @@ class PrescriberPoleEmploiSafirCodeForm(forms.Form):
 
     def clean_safir_code(self):
         safir_code = self.cleaned_data["safir_code"]
+        if safir_code != self.allowed_safir_code:
+            raise forms.ValidationError(
+                "Ce code SAFIR ne correspond pas à votre structure France Travail telle que transmise par ProConnect. "
+                "Pour rejoindre une autre organisation, demandez une invitation à l’un de ses membres."
+            )
         self.pole_emploi_org = PrescriberOrganization.objects.by_safir_code(safir_code)
         if not self.pole_emploi_org:
             error = "Ce code SAFIR est inconnu."

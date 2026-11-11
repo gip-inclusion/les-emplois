@@ -16,6 +16,7 @@ from pytest_django.asserts import (
     assertTemplateUsed,
 )
 
+from itou.openid_connect.pro_connect import constants as pro_connect_constants
 from itou.prescribers.enums import PrescriberAuthorizationStatus, PrescriberOrganizationKind
 from itou.prescribers.models import PrescriberMembership, PrescriberOrganization
 from itou.users.enums import IdentityProvider
@@ -37,8 +38,28 @@ def setup_api_insee(settings):
     settings.API_INSEE_CLIENT_SECRET = "bar"
 
 
+@pytest.fixture
+def ft_agent():
+    return ProfessionalFactory(
+        email=f"athos{global_constants.FRANCE_TRAVAIL_EMAIL_SUFFIX}",
+        identity_provider=IdentityProvider.PRO_CONNECT,
+    )
+
+
+def set_pro_connect_safir_code(client, safir_code):
+    session = client.session
+    session[pro_connect_constants.PRO_CONNECT_SESSION_KEY] = {
+        pro_connect_constants.PRO_CONNECT_SESSION_SAFIR_CODE_KEY: safir_code,
+    }
+    session.save()
+
+
 class TestPrescriberSignup:
     FT_KIND_TEXT = "Vous travaillez dans une organisation France Travail"
+    FT_SAFIR_MISMATCH_ERROR = (
+        "Ce code SAFIR ne correspond pas à votre structure France Travail telle que transmise par ProConnect. "
+        "Pour rejoindre une autre organisation, demandez une invitation à l’un de ses membres."
+    )
 
     def setup_method(self):
         respx.post(f"{settings.API_INSEE_AUTH_URL}/token").mock(
@@ -58,6 +79,7 @@ class TestPrescriberSignup:
             # create a previous org to ensure the user is switched to the new org
             old_org = PrescriberMembershipFactory(user=user, organization__france_travail=True).organization
         organization = PrescriberOrganizationFactory(france_travail=True)
+        set_pro_connect_safir_code(client, organization.code_safir_pole_emploi)
 
         # Go through each step to ensure session data is recorded properly.
         # Step 1: the user works for PE follows PE link
@@ -133,6 +155,7 @@ class TestPrescriberSignup:
 
         organization = PrescriberOrganizationFactory(france_travail=True, for_snapshot=True)
         PrescriberMembershipFactory(user=user, organization=organization)
+        set_pro_connect_safir_code(client, organization.code_safir_pole_emploi)
 
         safir_step_url = reverse("signup:prescriber_search_ft_org")
         post_data = {"safir_code": organization.code_safir_pole_emploi}
@@ -145,6 +168,58 @@ class TestPrescriberSignup:
 
         response = client.post(join_step_url)
         assert response.status_code == 200  # We stay on the same page
+
+    @pytest.mark.parametrize("with_safir_claim", [True, False])
+    def test_ft_agent_cannot_search_another_ft_organization(self, client, ft_agent, with_safir_claim):
+        own_agency = PrescriberOrganizationFactory(france_travail=True)
+        other_ft_org = PrescriberOrganizationFactory(france_travail=True)
+        client.force_login(ft_agent)
+        if with_safir_claim:
+            set_pro_connect_safir_code(client, own_agency.code_safir_pole_emploi)
+
+        response = client.post(
+            reverse("signup:prescriber_search_ft_org"), data={"safir_code": other_ft_org.code_safir_pole_emploi}
+        )
+
+        assert response.status_code == 200
+        assert response.context["form"].errors == {"safir_code": [self.FT_SAFIR_MISMATCH_ERROR]}
+
+    def test_ft_agent_searches_unknown_safir_code(self, client, ft_agent):
+        client.force_login(ft_agent)
+        set_pro_connect_safir_code(client, "12345")
+
+        response = client.post(reverse("signup:prescriber_search_ft_org"), data={"safir_code": "12345"})
+
+        assert response.status_code == 200
+        assert response.context["form"].errors == {"safir_code": ["Ce code SAFIR est inconnu."]}
+
+    @pytest.mark.parametrize("method", ["get", "post"])
+    def test_ft_agent_cannot_join_another_ft_organization(self, client, ft_agent, method):
+        own_agency = PrescriberMembershipFactory(user=ft_agent, organization__france_travail=True).organization
+        other_ft_org = PrescriberOrganizationFactory(france_travail=True)
+        client.force_login(ft_agent)
+        set_pro_connect_safir_code(client, own_agency.code_safir_pole_emploi)
+
+        join_step_url = reverse("signup:prescriber_join_ft_org", kwargs={"uuid": other_ft_org.uid})
+        response = getattr(client, method)(join_step_url)
+
+        assert response.status_code == 403
+        assert not other_ft_org.has_member(ft_agent)
+
+    @pytest.mark.parametrize("with_pro_connect_session", [True, False])
+    @pytest.mark.parametrize("code_safir_pole_emploi", ["12345", None])
+    def test_ft_agent_without_safir_claim_cannot_join_ft_organization(
+        self, client, ft_agent, with_pro_connect_session, code_safir_pole_emploi
+    ):
+        ft_org = PrescriberOrganizationFactory(france_travail=True, code_safir_pole_emploi=code_safir_pole_emploi)
+        client.force_login(ft_agent)
+        if with_pro_connect_session:
+            set_pro_connect_safir_code(client, None)
+
+        response = client.post(reverse("signup:prescriber_join_ft_org", kwargs={"uuid": ft_org.uid}))
+
+        assert response.status_code == 403
+        assert not ft_org.has_member(ft_agent)
 
     @respx.mock
     def test_join_an_authorized_org_of_known_kind(self, client, mocker, mailoutbox):
