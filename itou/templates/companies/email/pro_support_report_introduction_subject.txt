@@ -1,0 +1,4 @@
+{% extends "layout/base_email_text_subject.txt" %}
+{% block subject %}
+{% if contact == report.author %}{{ prescriber.get_full_name }} souhaite échanger avec vous sur le bilan de {{ report.job_seeker.get_full_name }} que vous avez rempli{% else %}{{ prescriber.get_full_name }} souhaite échanger avec vous sur le bilan de {{ report.job_seeker.get_full_name }} rempli par votre structure{% endif %}
+{% endblock %}
