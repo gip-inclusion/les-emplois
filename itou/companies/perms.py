@@ -1,4 +1,5 @@
 from itou.companies.enums import CompanyKind
+from itou.companies.models import Contract
 
 
 def can_create_antenna(request):
@@ -22,3 +23,24 @@ def can_create_antenna(request):
         and request.current_organization.kind in [CompanyKind.GEIQ, *CompanyKind.siae_kinds()]
         and request.current_organization.is_active
     )
+
+
+def can_view_contracts(request):
+    """
+    Only authorized prescribers or IAE employers are allowed to view contracts.
+    """
+    return request.from_iae_actor and (request.from_authorized_prescriber or request.from_employer)
+
+
+def can_view_all_contracts(request, job_seeker):
+    """
+    Authorized prescribers can view the contracts of a job seeker at any time.
+    Employers need to have an ongoing contract with the job seeker, otherwise
+    they are only allowed to view their past contracts with the job seeker.
+    """
+    if can_view_contracts(request):
+        if request.from_authorized_prescriber:
+            return True
+        if request.from_employer:
+            return Contract.objects.ongoing().filter(job_seeker=job_seeker, company=request.current_organization).exists()
+    return False
