@@ -29,8 +29,10 @@ from itou.utils.templatetags.demo_accounts import (
     prescribers_accounts_tag,
 )
 from itou.utils.templatetags.nav import NAV_ENTRIES
+from itou.utils.templatetags.progress_bar import progress_bar
 from itou.utils.templatetags.str_filters import urlize_new_tab
 from itou.utils.types import InclusiveDateRange
+from tests.companies.factories import ContractFactory
 from tests.eligibility.factories import IAESelectedAdministrativeCriteriaFactory
 from tests.insertion.factories import OrientationFactory
 from tests.job_applications.factories import JobApplicationFactory
@@ -440,3 +442,20 @@ def test_participation_status_badge(status, start_at, expected_classes, expected
     assert participation_status_badge(status, start_at) == (
         f'<span class="badge badge-sm rounded-pill {expected_classes}">{expected_label}</span>'
     )
+
+
+@freeze_time("2026-12-02")
+@pytest.mark.parametrize("status", ["ongoing", "finished", "future"])
+@pytest.mark.parametrize("without_end_date", (True, False))
+def test_progress_bar(snapshot, status, without_end_date):
+    match status:
+        case "ongoing":
+            extra_kwargs = {"start_date": date(2026, 1, 1), "end_date": date(2026, 12, 31)}
+        case "finished":
+            extra_kwargs = {"start_date": date(2026, 1, 1), "end_date": date(2026, 12, 1)}
+        case _:
+            extra_kwargs = {"start_date": date(2026, 12, 3), "end_date": date(2026, 12, 31)}
+    if without_end_date:
+        extra_kwargs["end_date"] = None
+    obj = ContractFactory(**extra_kwargs)
+    assert progress_bar(obj.start_date, obj.end_date) == snapshot
