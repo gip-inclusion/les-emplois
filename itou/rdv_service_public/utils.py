@@ -55,7 +55,7 @@ def ensure_organisation_is_set_up(company, employer, api_client):
         # Otherwise two employers proposing an appointment at the same time would create two organisations
         company = Company.unfiltered_objects.select_for_update().get(pk=company.pk)
         agent_organisation_ids = api_client.get_organisation_ids()
-        must_create_organisation = company.rdv_service_public_organisation_id is None
+        must_create_organisation = not company.has_rdv_service_public_organisation
         if must_create_organisation:
             if agent_organisation_ids:
                 raise CannotCreateOrganisationError

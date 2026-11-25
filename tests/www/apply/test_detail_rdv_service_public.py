@@ -8,6 +8,7 @@ from tests.job_applications.factories import JobApplicationFactory
 APPOINTMENTS_TAB = 'id="appointments-tab"'
 RDV_INSERTION_INVITATIONS = 'id="rdvi-invitation-requests"'
 NO_EMAIL_WARNING = "Aucun moyen de contacter ce candidat. Complétez ses informations via Modifier."
+ORGANISATION_MODAL = 'id="rdv_service_public_organisation_modal"'
 
 
 def details_url(job_application):
@@ -24,6 +25,7 @@ class TestProposeAppointmentButton:
     def test_buttons(self, client, accepted):
         job_application = JobApplicationFactory(
             to_company__allow_rdv_service_public=True,
+            to_company__rdv_service_public_organisation_id=812,
             sent_by_authorized_prescriber=True,
             with_approval=accepted,
         )
@@ -37,6 +39,21 @@ class TestProposeAppointmentButton:
             response, "Cette candidature vous intéresse ? Proposez un entretien ou une réunion d’information."
         )
         assertNotContains(response, RDV_INSERTION_INVITATIONS)
+        assertNotContains(response, ORGANISATION_MODAL)
+
+    def test_first_proposal_of_the_company(self, client):
+        job_application = JobApplicationFactory(
+            to_company__allow_rdv_service_public=True,
+            sent_by_authorized_prescriber=True,
+        )
+        client.force_login(job_application.to_company.members.get())
+
+        response = client.get(details_url(job_application))
+        # Both buttons open the modal, whose form creates the organisation
+        assertContains(response, 'data-bs-target="#rdv_service_public_organisation_modal"', count=2)
+        assertContains(response, ORGANISATION_MODAL)
+        assertContains(response, "Inscrire mon organisation")
+        assertContains(response, propose_form(job_application), count=1)
 
     def test_job_seeker_without_email(self, client):
         job_application = JobApplicationFactory(

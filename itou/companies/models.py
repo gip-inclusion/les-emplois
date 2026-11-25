@@ -583,6 +583,10 @@ class Company(AddressMixin, OrganizationAbstract, AbstractFieldsHistoryModel):
         return self.allow_rdv_service_public and not self.rdv_solidarites_id
 
     @property
+    def has_rdv_service_public_organisation(self):
+        return self.rdv_service_public_organisation_id is not None
+
+    @property
     def can_upload_prolongation_report(self):
         """
         Is this SIAE allowed to use / upload a prolongation report file ?
