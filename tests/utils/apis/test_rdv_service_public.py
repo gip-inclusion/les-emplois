@@ -20,6 +20,7 @@ ME_URL = f"{BASE_URL}/api/v1/agents/me"
 ORGANISATIONS_URL = f"{BASE_URL}/api/v1/organisations"
 MOTIFS_URL = f"{BASE_URL}/api/v1/motifs"
 LIEUX_URL = f"{BASE_URL}/api/v1/lieux"
+AGENTS_URL = f"{BASE_URL}/api/v1/agents"
 RDV_PLANS_URL = f"{BASE_URL}/api/v1/rdv_plans"
 REDIRECT_URI = "http://localhost:8000/rdv-service-public/oauth/callback"
 TOKEN_DATA = rdv_service_public.TokenData(access_token="access-token", refresh_token="refresh-token", expires_in=7200)
@@ -178,6 +179,19 @@ def test_create_lieu(respx_mock):
 
     rdv_service_public.get_api_client("access-token").create_lieu(
         organisation_id=812, external_id="company-uid", lieu=lieu
+    )
+    assert route.called
+
+
+def test_add_agent_to_organisation(respx_mock):
+    route = respx_mock.post(
+        AGENTS_URL,
+        headers={"Authorization": "Bearer access-token"},
+        json={"email": "alice.martin@example.com", "organisation_ids": [812], "access_level": "admin"},
+    ).respond(200, json=RDV_SERVICE_PUBLIC_AGENT_BODY)
+
+    rdv_service_public.get_api_client("access-token").add_agent_to_organisation(
+        email="alice.martin@example.com", organisation_id=812
     )
     assert route.called
 
