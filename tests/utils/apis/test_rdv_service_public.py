@@ -5,6 +5,10 @@ from django.core.exceptions import ImproperlyConfigured
 from itou.utils.apis import rdv_service_public
 from itou.utils.mocks.rdv_service_public import (
     RDV_SERVICE_PUBLIC_AGENT_BODY,
+    RDV_SERVICE_PUBLIC_LIEU_BODY,
+    RDV_SERVICE_PUBLIC_MOTIF_BODY,
+    RDV_SERVICE_PUBLIC_ORGANISATION_BODY,
+    RDV_SERVICE_PUBLIC_ORGANISATIONS_BODY,
     RDV_SERVICE_PUBLIC_RDV_PLAN_BODY,
     RDV_SERVICE_PUBLIC_TOKEN_BODY,
 )
@@ -13,6 +17,9 @@ from itou.utils.mocks.rdv_service_public import (
 BASE_URL = "https://rdv-service-public.fake"
 TOKEN_URL = f"{BASE_URL}/oauth/token"
 ME_URL = f"{BASE_URL}/api/v1/agents/me"
+ORGANISATIONS_URL = f"{BASE_URL}/api/v1/organisations"
+MOTIFS_URL = f"{BASE_URL}/api/v1/motifs"
+LIEUX_URL = f"{BASE_URL}/api/v1/lieux"
 RDV_PLANS_URL = f"{BASE_URL}/api/v1/rdv_plans"
 REDIRECT_URI = "http://localhost:8000/rdv-service-public/oauth/callback"
 TOKEN_DATA = rdv_service_public.TokenData(access_token="access-token", refresh_token="refresh-token", expires_in=7200)
@@ -105,6 +112,74 @@ def test_get_me(respx_mock):
     assert rdv_service_public.get_api_client("access-token").get_me() == rdv_service_public.Agent(
         id=42, email="alice.martin@example.com"
     )
+
+
+def test_get_organisation_ids(respx_mock):
+    respx_mock.get(ORGANISATIONS_URL, headers={"Authorization": "Bearer access-token"}).respond(
+        200, json=RDV_SERVICE_PUBLIC_ORGANISATIONS_BODY
+    )
+    assert rdv_service_public.get_api_client("access-token").get_organisation_ids() == {812}
+
+
+def test_create_organisation(respx_mock):
+    respx_mock.post(
+        ORGANISATIONS_URL,
+        headers={"Authorization": "Bearer access-token"},
+        json={
+            "name": "ETTI Une nouvelle chance",
+            "phone_number": "0102030405",
+            "email": "contact@example.com",
+            "verticale": "rdv_mairie",
+            "external_reference": {"external_id": "company-uid"},
+        },
+    ).respond(200, json=RDV_SERVICE_PUBLIC_ORGANISATION_BODY)
+
+    organisation_id = rdv_service_public.get_api_client("access-token").create_organisation(
+        name="ETTI Une nouvelle chance",
+        phone_number="0102030405",
+        email="contact@example.com",
+        external_id="company-uid",
+    )
+    assert organisation_id == 812
+
+
+def test_create_motif(respx_mock):
+    route = respx_mock.post(
+        MOTIFS_URL,
+        headers={"Authorization": "Bearer access-token"},
+        json={
+            "name": "Entretien d'embauche",
+            "location_type": "phone",
+            "organisation_id": 812,
+            "external_reference": {"external_id": "entretien-embauche-phone"},
+        },
+    ).respond(200, json=RDV_SERVICE_PUBLIC_MOTIF_BODY)
+
+    rdv_service_public.get_api_client("access-token").create_motif(
+        organisation_id=812,
+        external_id="entretien-embauche-phone",
+        motif={"name": "Entretien d'embauche", "location_type": "phone"},
+    )
+    assert route.called
+
+
+def test_create_lieu(respx_mock):
+    lieu = {
+        "name": "ETTI Une nouvelle chance",
+        "address": "1 rue de la Paix, 75002 Paris",
+        "latitude": 48.8686,
+        "longitude": 2.3314,
+    }
+    route = respx_mock.post(
+        LIEUX_URL,
+        headers={"Authorization": "Bearer access-token"},
+        json={**lieu, "organisation_id": 812, "external_reference": {"external_id": "company-uid"}},
+    ).respond(200, json=RDV_SERVICE_PUBLIC_LIEU_BODY)
+
+    rdv_service_public.get_api_client("access-token").create_lieu(
+        organisation_id=812, external_id="company-uid", lieu=lieu
+    )
+    assert route.called
 
 
 def test_create_rdv_plan(respx_mock):
