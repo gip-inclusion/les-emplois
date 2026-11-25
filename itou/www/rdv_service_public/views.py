@@ -11,6 +11,11 @@ from django.views.decorators.http import require_GET, require_POST
 
 from itou.job_applications.models import JobApplication
 from itou.rdv_service_public.models import AppointmentProposal, OAuthToken
+from itou.rdv_service_public.utils import (
+    CannotCreateOrganisationError,
+    CannotJoinOrganisationError,
+    ensure_organisation_is_set_up,
+)
 from itou.utils.apis.rdv_service_public import (
     RdvServicePublicApiError,
     RdvServicePublicInvalidTokenError,
@@ -73,8 +78,10 @@ def _propose_appointment(request, job_application, access_token, *, can_link_acc
     job_seeker = job_application.job_seeker
     company = job_application.to_company
     job_application_url = _get_job_application_url(request, job_application)
+    api_client = get_api_client(access_token)
     try:
-        rdv_plan = get_api_client(access_token).create_rdv_plan(
+        ensure_organisation_is_set_up(company, api_client)
+        rdv_plan = api_client.create_rdv_plan(
             user={
                 # A single RDV Service Public user per job seeker and company
                 "external_id": f"{job_seeker.public_id}-{company.pk}",
@@ -86,6 +93,21 @@ def _propose_appointment(request, job_application, access_token, *, can_link_acc
             },
             return_url=job_application_url,
             dossier_url=job_application_url,
+        )
+    except CannotCreateOrganisationError:
+        return _redirect_with_error(
+            request,
+            job_application,
+            "Vous utilisez déjà RDV Service Public pour une autre structure. "
+            f"Pour ouvrir l'espace de {company.display_name}, un collègue qui n'a pas encore de compte "
+            "RDV Service Public doit proposer le premier rendez-vous.",
+        )
+    except CannotJoinOrganisationError:
+        return _redirect_with_error(
+            request,
+            job_application,
+            "Un collègue a déjà ouvert l'espace RDV Service Public de votre structure. "
+            "Vous pourrez bientôt l'utiliser.",
         )
     except RdvServicePublicApiError as exc:
         if isinstance(exc, RdvServicePublicInvalidTokenError):
@@ -102,7 +124,7 @@ def _propose_appointment(request, job_application, access_token, *, can_link_acc
                 "RDV Service Public n'accepte pas le numéro de téléphone du candidat. "
                 "Corrigez-le via Modifier, puis recommencez.",
             )
-        logger.exception("Error creating a rdv_plan in RDV Service Public")
+        logger.exception("Error proposing an appointment in RDV Service Public")
         return _redirect_with_error(request, job_application, _get_error_message(exc))
 
     AppointmentProposal.objects.create(
