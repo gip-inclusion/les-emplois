@@ -135,13 +135,13 @@ def test_create_organisation(respx_mock):
         },
     ).respond(200, json=RDV_SERVICE_PUBLIC_ORGANISATION_BODY)
 
-    organisation_id = rdv_service_public.get_api_client("access-token").create_organisation(
+    organisation = rdv_service_public.get_api_client("access-token").create_organisation(
         name="ETTI Une nouvelle chance",
         phone_number="0102030405",
         email="contact@example.com",
         external_id="company-uid",
     )
-    assert organisation_id == 812
+    assert organisation == RDV_SERVICE_PUBLIC_ORGANISATION_BODY["organisation"]
 
 
 def test_create_motif(respx_mock):

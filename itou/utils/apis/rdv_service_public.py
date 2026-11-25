@@ -130,12 +130,12 @@ class RdvServicePublicApiClient:
         body = self._request("GET", "api/v1/organisations")
         return {organisation["id"] for organisation in body["organisations"]}
 
-    def create_organisation(self, *, name: str, phone_number: str, email: str, external_id: str) -> int:
+    def create_organisation(self, *, name: str, phone_number: str, email: str, external_id: str) -> dict:
         """Open a space: a new territory with this organisation, of which the agent becomes the admin.
 
         Refused (403) if the agent already has a space: they can't open a second one.
         """
-        organisation = self._request(
+        return self._request(
             "POST",
             "api/v1/organisations",
             json={
@@ -146,7 +146,6 @@ class RdvServicePublicApiClient:
                 "external_reference": {"external_id": external_id},
             },
         )["organisation"]
-        return organisation["id"]
 
     def create_motif(self, *, organisation_id: int, external_id: str, motif: dict) -> None:
         self._request(

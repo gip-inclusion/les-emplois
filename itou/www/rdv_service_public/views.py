@@ -80,7 +80,7 @@ def _propose_appointment(request, job_application, access_token, *, can_link_acc
     job_application_url = _get_job_application_url(request, job_application)
     api_client = get_api_client(access_token)
     try:
-        ensure_organisation_is_set_up(company, api_client)
+        ensure_organisation_is_set_up(company, request.user, api_client)
         rdv_plan = api_client.create_rdv_plan(
             user={
                 # A single RDV Service Public user per job seeker and company
@@ -106,8 +106,9 @@ def _propose_appointment(request, job_application, access_token, *, can_link_acc
         return _redirect_with_error(
             request,
             job_application,
-            "Un collègue a déjà ouvert l'espace RDV Service Public de votre structure. "
-            "Vous pourrez bientôt l'utiliser.",
+            "Nous ne pouvons pas vous ajouter à l'espace RDV Service Public de votre structure. "
+            "Demandez à un collègue qui l'utilise de vous y ajouter depuis RDV Service Public, "
+            "ou contactez le support.",
         )
     except RdvServicePublicApiError as exc:
         if isinstance(exc, RdvServicePublicInvalidTokenError):

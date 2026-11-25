@@ -1,9 +1,16 @@
 import logging
+from http import HTTPStatus
 
 from django.db import transaction
 
 from itou.companies.models import Company
-from itou.utils.apis.rdv_service_public import RdvServicePublicApiError, RdvServicePublicRequestRefusedError
+from itou.rdv_service_public.models import OAuthToken
+from itou.utils.apis.rdv_service_public import (
+    RdvServicePublicApiError,
+    RdvServicePublicInvalidTokenError,
+    RdvServicePublicRequestRefusedError,
+    get_api_client,
+)
 
 
 logger = logging.getLogger(__name__)
@@ -39,25 +46,26 @@ class CannotCreateOrganisationError(Exception):
 
 
 class CannotJoinOrganisationError(Exception):
-    """The organisation of the company exists, but the employer isn't a member of it."""
+    """No member of the company can add the employer to its organisation."""
 
 
-def ensure_organisation_is_set_up(company, api_client):
+def ensure_organisation_is_set_up(company, employer, api_client):
     """Check that the organisation of the company is set up with the employer as a member, or create it."""
     with transaction.atomic():
         # Otherwise two employers proposing an appointment at the same time would create two organisations
         company = Company.unfiltered_objects.select_for_update().get(pk=company.pk)
         agent_organisation_ids = api_client.get_organisation_ids()
-        if company.rdv_service_public_organisation_id:
-            if company.rdv_service_public_organisation_id not in agent_organisation_ids:
-                raise CannotJoinOrganisationError
-            return
-        if agent_organisation_ids:
-            raise CannotCreateOrganisationError
-        organisation_id = _create_organisation(company, api_client)
-        company.rdv_service_public_organisation_id = organisation_id
-        company.save(update_fields=["rdv_service_public_organisation_id", "updated_at"])
-    _create_default_motifs_and_lieu(company, organisation_id, api_client)
+        must_create_organisation = company.rdv_service_public_organisation_id is None
+        if must_create_organisation:
+            if agent_organisation_ids:
+                raise CannotCreateOrganisationError
+            organisation = _create_organisation(company, api_client)
+            company.rdv_service_public_organisation_id = organisation["id"]
+            company.save(update_fields=["rdv_service_public_organisation_id", "updated_at"])
+    if must_create_organisation:
+        _create_default_motifs_and_lieu(company, company.rdv_service_public_organisation_id, api_client)
+    elif company.rdv_service_public_organisation_id not in agent_organisation_ids:
+        _add_employer_to_organisation(company, employer, api_client)
 
 
 def _create_organisation(company, api_client):
@@ -93,3 +101,27 @@ def _create_default_motifs_and_lieu(company, organisation_id, api_client):
     except RdvServicePublicApiError:
         # Not blocking: as admins of the organisation, employers can create them in RDV Service Public
         logger.exception("Error creating the default motifs and lieu in RDV Service Public")
+
+
+def _add_employer_to_organisation(company, employer, api_client):
+    """With the token of another active member of the company, if they are an admin of the organisation."""
+    tokens = OAuthToken.objects.filter(user__in=company.active_members).exclude(user=employer).order_by("-updated_at")
+    for token in tokens:
+        try:
+            if token.needs_refresh:
+                token.refresh_access_token()
+            get_api_client(token.access_token).add_agent_to_organisation(
+                email=employer.email, organisation_id=company.rdv_service_public_organisation_id
+            )
+            return
+        except RdvServicePublicInvalidTokenError:
+            token.delete()
+        except RdvServicePublicRequestRefusedError as exc:
+            if exc.response_code != HTTPStatus.UNPROCESSABLE_ENTITY:
+                continue  # Not an admin of the organisation
+            # Already a member if added meanwhile, from another tab: only a sentence of the response says so
+            if company.rdv_service_public_organisation_id not in api_client.get_organisation_ids():
+                raise
+            return
+    logger.error("No member of the company %s can add an employer to its organisation", company.pk)
+    raise CannotJoinOrganisationError
