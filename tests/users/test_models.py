@@ -1456,6 +1456,36 @@ def test_is_prescriber_with_authorized_org_memberships(user_active, membership_a
     )
 
 
+class TestBirthInseeCode:
+    def test_no_birth_country(self):
+        profile = JobSeekerProfileFactory(birth_country=None, birth_place=None)
+        assert profile.birth_insee_code() is None
+
+    def test_born_in_france_metropolitan(self):
+        commune = Commune.objects.create(code="75056", name="Paris", start_date=datetime.date(2020, 1, 1))
+        profile = JobSeekerProfileFactory(
+            birth_country_id=Country.FRANCE_ID,
+            birth_place=commune,
+        )
+        assert profile.birth_insee_code() == "75056"
+
+    def test_born_in_france_overseas(self):
+        # DOM-TOM: France but not FRANCE_ID
+        country = Country.objects.create(
+            code="971",
+            name="Guadeloupe",
+            group=Country.Group.FRANCE,
+        )
+        profile = JobSeekerProfileFactory(birth_country=country, birth_place=None)
+        assert profile.birth_insee_code() == "98971"
+
+    def test_born_abroad(self):
+        # It's one of the country automatically loaded
+        afghanistan = Country.objects.get(name="AFGHANISTAN", code="212")
+        profile = JobSeekerProfileFactory(birth_country=afghanistan, birth_place=None)
+        assert profile.birth_insee_code() == "99212"
+
+
 def test_user_first_login(client):
     user = JobSeekerFactory()
     assert user.last_login is None
