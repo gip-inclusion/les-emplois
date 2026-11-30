@@ -41,7 +41,7 @@
         <div class="s-section__container container">
             <div class="s-section__row row">
                 <div class="s-section__col col-12">
-                    {% bootstrap_form_errors form type="all" %}
+                    {% bootstrap_form_errors filter_form type="all" %}
                     <form id="people-search-form"
                           method="get"
                           hx-get="{% url 'directory:people_results' %}"
@@ -54,7 +54,7 @@
                             <div class="c-search__bar">
                                 <div class="c-search__bar__grid">
                                     <div class="input-group input-group-search">
-                                        {% bootstrap_field form.q wrapper_class="form-group w-100 mb-0" show_label=False %}
+                                        {% bootstrap_field filter_form.q wrapper_class="form-group w-100 mb-0" show_label=False %}
                                     </div>
                                     <div class="input-group">
                                         <button type="submit"
@@ -68,9 +68,9 @@
                             </div>
                         </div>
                         <div class="btn-dropdown-filter-group mb-3 mb-md-4">
-                            {% include "includes/btn_dropdown_filter/checkboxes.html" with field=form.kind wide=True only %}
+                            {% include "includes/btn_dropdown_filter/checkboxes.html" with field=filter_form.kind wide=True only %}
                             <div class="ms-lg-auto">
-                                {% include "directory/includes/people_list_reset_filters.html" with request=request show_reset=form.has_changed only %}
+                                {% include "directory/includes/people_list_reset_filters.html" with request=request show_reset=filter_form.has_changed only %}
                             </div>
                         </div>
                     </form>
@@ -90,6 +90,6 @@
 
 {% block script %}
     {{ block.super }}
-    {{ form.media.js }}
+    {{ filter_form.media.js }}
     <script src="{% static 'js/htmx_dropdown_filter.js' %}"></script>
 {% endblock %}

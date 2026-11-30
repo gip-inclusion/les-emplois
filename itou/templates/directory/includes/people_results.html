@@ -1,6 +1,6 @@
 {% if request.htmx %}
     {% include "directory/includes/people_counter.html" with results=results request=request only %}
-    {% include "directory/includes/people_list_reset_filters.html" with request=request show_reset=form.has_changed only %}
+    {% include "directory/includes/people_list_reset_filters.html" with request=request show_reset=filter_form.has_changed only %}
 {% endif %}
 <div id="people-search-results">
     {% for membership in results %}
@@ -40,7 +40,7 @@
         <div class="c-box c-box--results mb-3 mb-md-4">
             <div class="c-box--results__body">
                 <p class="mb-0">
-                    {% if form.has_changed %}
+                    {% if filter_form.has_changed %}
                         Aucun résultat avec les filtres actuels.
                     {% else %}
                         Aucun élément dans l’annuaire.

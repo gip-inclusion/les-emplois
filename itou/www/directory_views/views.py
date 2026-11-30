@@ -118,7 +118,7 @@ def people_results(request, template_name="directory/people_results.html"):
     memberships_page.object_list = results
 
     context = {
-        "form": form,
+        "filter_form": form,
         "results": memberships_page,
         "matomo_custom_title": "Annuaire pro - Personnes",
     }
