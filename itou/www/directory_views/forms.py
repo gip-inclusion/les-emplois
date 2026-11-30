@@ -22,3 +22,10 @@ class PeopleSearchForm(forms.Form):
         required=False,
         widget=forms.CheckboxSelectMultiple,
     )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["kind"].choices = [
+            (value, label) if value != PrescriberOrganizationKind.OTHER else (value, "Autres orienteurs")
+            for value, label in self.fields["kind"].choices
+        ]
