@@ -11,6 +11,8 @@ from django.utils.http import urlencode
 
 API_TIMEOUT_SECONDS = 5.0
 OAUTH_SCOPE = "write"
+# The only verticale available for now for our use case: we'll ask RDV Service Public for a specific one
+ORGANISATION_VERTICALE = "rdv_mairie"
 
 
 class RdvServicePublicApiError(Exception):
@@ -121,6 +123,61 @@ class RdvServicePublicApiClient:
         """The agent owning the access token."""
         agent = self._request("GET", "api/v1/agents/me")["agent"]
         return Agent(id=agent["id"], email=agent["email"])
+
+    def get_organisation_ids(self) -> set[int]:
+        """The organisations in which the agent has a role."""
+        # Only the first page, of 100 organisations: the employers of a company have far fewer
+        body = self._request("GET", "api/v1/organisations")
+        return {organisation["id"] for organisation in body["organisations"]}
+
+    def create_organisation(self, *, name: str, phone_number: str, email: str, external_id: str) -> dict:
+        """Open a space: a new territory with this organisation, of which the agent becomes the admin.
+
+        Refused (403) if the agent already has a space: they can't open a second one.
+        """
+        return self._request(
+            "POST",
+            "api/v1/organisations",
+            json={
+                "name": name,
+                "phone_number": phone_number,
+                "email": email,
+                "verticale": ORGANISATION_VERTICALE,
+                "external_reference": {"external_id": external_id},
+            },
+        )["organisation"]
+
+    def create_motif(self, *, organisation_id: int, external_id: str, motif: dict) -> None:
+        self._request(
+            "POST",
+            "api/v1/motifs",
+            json={**motif, "organisation_id": organisation_id, "external_reference": {"external_id": external_id}},
+        )
+
+    def create_lieu(self, *, organisation_id: int, external_id: str, lieu: dict) -> None:
+        self._request(
+            "POST",
+            "api/v1/lieux",
+            json={**lieu, "organisation_id": organisation_id, "external_reference": {"external_id": external_id}},
+        )
+
+    def add_agent_to_organisation(self, *, email: str, organisation_id: int) -> None:
+        """Add an agent to the organisation, as admin.
+
+        The agent must already have an account, otherwise RDV Service Public invites them by email.
+        Refused (403) if the owner of the token isn't an admin of the organisation, (422) if the agent is already
+        a member.
+        """
+        self._request(
+            "POST",
+            "api/v1/agents",
+            json={
+                "email": email,
+                "organisation_ids": [organisation_id],
+                # Admin, so that every member can add motifs and lieux
+                "access_level": "admin",
+            },
+        )
 
     def create_rdv_plan(self, *, user: dict, return_url: str, dossier_url: str) -> RdvPlan:
         """Create a rdv_plan for this job seeker: the agent then books the appointment by following its url.
