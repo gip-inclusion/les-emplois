@@ -76,14 +76,7 @@
                     </form>
                 </div>
             </div>
-            <div class="s-section__row row">
-                <div class="s-section__col col-12 mb-3 mb-md-4" role="status" aria-atomic="true">
-                    {% include "directory/includes/people_counter.html" with results=results request=request only %}
-                </div>
-            </div>
-            <div class="s-section__row row">
-                <div class="col-12">{% include "directory/includes/people_results.html" %}</div>
-            </div>
+            {% include "directory/includes/people_results.html" %}
         </div>
     </section>
 {% endblock %}

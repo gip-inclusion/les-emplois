@@ -1,6 +1,0 @@
-{% load humanize %}
-{% load str_filters %}
-
-<span id="people-search-count"{% if request.htmx %} hx-swap-oob="true"{% endif %}>
-    {{ results.paginator.count|intcomma }} résultat{{ results.paginator.count|pluralizefr }}
-</span>
