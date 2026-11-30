@@ -90,6 +90,5 @@
 
 {% block script %}
     {{ block.super }}
-    {{ filter_form.media.js }}
     <script src="{% static 'js/htmx_dropdown_filter.js' %}"></script>
 {% endblock %}
