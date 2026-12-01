@@ -8,13 +8,12 @@ from pytest_django.asserts import assertContains, assertRedirects
 
 from itou.cities.cache import CACHE_DIRECTORY_ACTIVE_CITY_IDS_KEY
 from itou.cities.models import DirectoryActiveCity
-from itou.www.directory_views.views import MEMBERSHIP_TO_KIND
 from tests.cities.factories import create_city_vannes
 from tests.companies.factories import CompanyMembershipFactory
 from tests.institutions.factories import InstitutionMembershipFactory
 from tests.prescribers.factories import PrescriberMembershipFactory
 from tests.users.factories import JobSeekerFactory
-from tests.www.directory_views.utils import coords_within_directory_radius
+from tests.www.directory_views.utils import MEMBERSHIP_TO_KIND, coords_within_directory_radius
 
 
 class Directory:

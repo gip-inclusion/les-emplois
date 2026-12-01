@@ -2,7 +2,7 @@
 # name: test_card_display
   '''
   <div id="people-search-results">
-   <div class="c-box c-box--results mb-3 mb-md-4">
+   <div class="c-box c-box--results has-one-link-inside mb-3 mb-md-4">
     <div class="c-box--results__header">
      <div class="d-flex flex-column flex-md-row gap-2 gap-md-3">
       <div class="c-box--results__summary flex-grow-1">
@@ -16,6 +16,11 @@
          Prescripteur habilité
         </span>
        </div>
+      </div>
+      <div>
+       <a class="btn btn-outline-primary btn-block w-100 w-md-auto stretched-link" href="/directory/prescriber/[PK of PrescriberMembership]?back_url=/directory/">
+        Voir ses coordonnées
+       </a>
       </div>
      </div>
     </div>
@@ -49,7 +54,7 @@
      </ul>
     </div>
    </div>
-   <div class="c-box c-box--results mb-3 mb-md-4">
+   <div class="c-box c-box--results has-one-link-inside mb-3 mb-md-4">
     <div class="c-box--results__header">
      <div class="d-flex flex-column flex-md-row gap-2 gap-md-3">
       <div class="c-box--results__summary flex-grow-1">
@@ -63,6 +68,11 @@
          Employeur
         </span>
        </div>
+      </div>
+      <div>
+       <a class="btn btn-outline-primary btn-block w-100 w-md-auto stretched-link" href="/directory/company/[PK of CompanyMembership]?back_url=/directory/">
+        Voir ses coordonnées
+       </a>
       </div>
      </div>
     </div>
@@ -96,7 +106,7 @@
      </ul>
     </div>
    </div>
-   <div class="c-box c-box--results mb-3 mb-md-4">
+   <div class="c-box c-box--results has-one-link-inside mb-3 mb-md-4">
     <div class="c-box--results__header">
      <div class="d-flex flex-column flex-md-row gap-2 gap-md-3">
       <div class="c-box--results__summary flex-grow-1">
@@ -110,6 +120,11 @@
          Orienteur
         </span>
        </div>
+      </div>
+      <div>
+       <a class="btn btn-outline-primary btn-block w-100 w-md-auto stretched-link" href="/directory/prescriber/[PK of PrescriberMembership]?back_url=/directory/">
+        Voir ses coordonnées
+       </a>
       </div>
      </div>
     </div>
@@ -573,6 +588,7 @@
                  "companies_companymembership"."company_id",
                  "companies_companymembership"."updated_by_id",
                  "companies_companymembership"."function",
+                 %s AS "kind",
                  "users_user"."id",
                  "users_user"."password",
                  "users_user"."last_login",
@@ -676,6 +692,7 @@
                  "prescribers_prescribermembership"."organization_id",
                  "prescribers_prescribermembership"."updated_by_id",
                  "prescribers_prescribermembership"."function",
+                 %s AS "kind",
                  "users_user"."id",
                  "users_user"."password",
                  "users_user"."last_login",

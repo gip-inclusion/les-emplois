@@ -5,10 +5,11 @@ from pytest_django.asserts import assertContains, assertNotContains
 
 from itou.cities.models import DirectoryActiveCity
 from itou.directory.models import DirectoryProfile
-from itou.www.directory_views.views import MEMBERSHIP_TO_KIND, MembershipKind
+from itou.www.directory_views.views import MembershipKind
 from tests.cities.factories import create_city_geispolsheim, create_city_vannes
 from tests.companies.factories import CompanyFactory, CompanyMembershipFactory
 from tests.prescribers.factories import PrescriberMembershipFactory
+from tests.www.directory_views.utils import MEMBERSHIP_TO_KIND
 
 
 ADDRESS_ICON = '<i class="ri-map-pin-2-line fw-normal me-2" aria-hidden="true"></i>'

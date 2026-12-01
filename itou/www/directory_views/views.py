@@ -26,12 +26,6 @@ class MembershipKind(enum.StrEnum):
     PRESCRIBER = "prescriber"
 
 
-MEMBERSHIP_TO_KIND = {
-    CompanyMembership: MembershipKind.COMPANY,
-    PrescriberMembership: MembershipKind.PRESCRIBER,
-}
-
-
 def directory_membership_qs(membership_kind, origin):
     within = (origin, D(km=DIRECTORY_RADIUS_KM))
 
@@ -101,15 +95,19 @@ def people_results(request, template_name="directory/people_results.html"):
             case _:
                 raise ValueError(membership.kind)
         page_index[(membership.kind, membership.pk)] = i
-    company_memberships = CompanyMembership.objects.filter(
-        pk__in=company_membership_ids,
-    ).select_related("user", "company")
-    prescriber_memberships = PrescriberMembership.objects.filter(pk__in=prescriber_membership_ids).select_related(
-        "user", "organization"
+    company_memberships = (
+        CompanyMembership.objects.filter(pk__in=company_membership_ids)
+        .annotate(kind=models.Value(MembershipKind.COMPANY))
+        .select_related("user", "company")
+    )
+    prescriber_memberships = (
+        PrescriberMembership.objects.filter(pk__in=prescriber_membership_ids)
+        .annotate(kind=models.Value(MembershipKind.PRESCRIBER))
+        .select_related("user", "organization")
     )
 
     results = list(itertools.chain(company_memberships, prescriber_memberships))
-    results.sort(key=lambda m: page_index[(MEMBERSHIP_TO_KIND[m._meta.model], m.pk)])
+    results.sort(key=lambda m: page_index[(m.kind, m.pk)])
 
     memberships_page.object_list = results
 
