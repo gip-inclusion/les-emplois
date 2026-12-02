@@ -57,4 +57,15 @@
       });
     });
   }
+
+  // Buttons from the help accordion ("J’ai le code, je le saisis") bring the focus back to the first digit.
+  document.querySelectorAll('[data-otp-focus-code]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const firstInput = document.querySelector('[data-it-code=group] input');
+      if (firstInput) {
+        firstInput.scrollIntoView({ block: "center" });
+        firstInput.focus();
+      }
+    });
+  });
 })();
