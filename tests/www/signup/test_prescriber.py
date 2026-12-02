@@ -5,11 +5,13 @@ import httpx
 import pytest
 import respx
 from django.conf import settings
+from django.contrib import messages
 from django.urls import reverse
 from django.utils.html import escape
 from django.utils.http import urlencode
 from pytest_django.asserts import (
     assertContains,
+    assertMessages,
     assertNotContains,
     assertQuerySetEqual,
     assertRedirects,
@@ -241,6 +243,113 @@ class TestPrescriberSignup:
 
         assert response.status_code == 403
         assert not ft_org.has_member(ft_agent)
+
+    @pytest.mark.parametrize("pro_connect_safir_code", ["12345", None])
+    def test_ft_agent_requests_invitation_to_refused_ft_organization(
+        self, client, ft_agent, mailoutbox, pro_connect_safir_code
+    ):
+        other_ft_org = PrescriberOrganizationFactory(france_travail=True, code_safir_pole_emploi="54321")
+        PrescriberMembershipFactory(organization=other_ft_org, user__first_name="Porthos", is_admin=False)
+        admin_membership = PrescriberMembershipFactory(
+            organization=other_ft_org, user__first_name="Aramis", user__last_name="Dumas", is_admin=True
+        )
+        client.force_login(ft_agent)
+        set_pro_connect_safir_code(client, pro_connect_safir_code)
+
+        response = client.post(reverse("signup:prescriber_search_ft_org"), data={"safir_code": "54321"})
+        assertContains(response, other_ft_org.display_name)
+        assertContains(
+            response,
+            escape(
+                "Si vous souhaitez rejoindre cette organisation, demandez à Aramis D. de vous ajouter "
+                "en tant que collaborateur."
+            ),
+            html=True,
+        )
+        request_url = reverse("signup:prescriber_request_ft_invitation", kwargs={"uuid": other_ft_org.uid})
+        assertContains(response, request_url)
+
+        response = client.post(request_url)
+        assertRedirects(response, reverse("signup:prescriber_search_ft_org"))
+        assertMessages(
+            response,
+            [
+                messages.Message(
+                    messages.SUCCESS,
+                    f"Votre demande d’ajout pour rejoindre « {other_ft_org.display_name} » a bien été envoyée. "
+                    "Aramis D. vient de recevoir un e-mail contenant un lien vers le formulaire d’invitation, "
+                    "déjà rempli avec vos informations : c’est désormais à cette personne de vous inviter. "
+                    "En attendant, vous pouvez fermer cet onglet ou saisir le code SAFIR d’une autre agence "
+                    "à laquelle vous appartenez.",
+                )
+            ],
+        )
+        [email] = mailoutbox
+        assert email.to == [admin_membership.user.email]
+        data = {"first_name": ft_agent.first_name, "last_name": ft_agent.last_name, "email": ft_agent.email}
+        invitation_url = f"{reverse('invitations_views:invite_prescriber_with_org')}?{urlencode(data)}"
+        assert invitation_url in email.body
+        assert not other_ft_org.has_member(ft_agent)
+
+    def test_ft_agent_requests_invitation_to_ft_organization_without_member(self, client, ft_agent, mailoutbox):
+        own_agency = PrescriberOrganizationFactory(france_travail=True)
+        other_ft_org = PrescriberOrganizationFactory(france_travail=True)
+        client.force_login(ft_agent)
+        set_pro_connect_safir_code(client, own_agency.code_safir_pole_emploi)
+
+        response = client.post(
+            reverse("signup:prescriber_search_ft_org"), data={"safir_code": other_ft_org.code_safir_pole_emploi}
+        )
+        assertContains(response, "Cette organisation n'a pas de membre.")
+        request_url = reverse("signup:prescriber_request_ft_invitation", kwargs={"uuid": other_ft_org.uid})
+        assertNotContains(response, request_url)
+
+        response = client.post(request_url)
+        assertRedirects(response, reverse("signup:prescriber_search_ft_org"), fetch_redirect_response=False)
+        [message] = list(messages.get_messages(response.wsgi_request))
+        assert message.level == messages.ERROR
+        assert message.message.startswith(f"« {other_ft_org.display_name} » n’a pas de membre.")
+        assert mailoutbox == []
+
+    def test_ft_agent_requests_invitation_to_own_ft_organization(self, client, ft_agent, mailoutbox):
+        ft_org = PrescriberMembershipFactory(user=ft_agent, organization__france_travail=True).organization
+        PrescriberMembershipFactory(organization=ft_org)
+        client.force_login(ft_agent)
+
+        response = client.post(reverse("signup:prescriber_request_ft_invitation", kwargs={"uuid": ft_org.uid}))
+
+        assertRedirects(response, reverse("signup:prescriber_search_ft_org"))
+        assertMessages(
+            response, [messages.Message(messages.INFO, f"Vous êtes déjà membre de « {ft_org.display_name} ».")]
+        )
+        assert mailoutbox == []
+
+    def test_non_ft_user_cannot_request_ft_invitation(self, client, mailoutbox):
+        ft_org = PrescriberMembershipFactory(organization__france_travail=True).organization
+        client.force_login(ProfessionalFactory())
+
+        response = client.post(reverse("signup:prescriber_request_ft_invitation", kwargs={"uuid": ft_org.uid}))
+
+        assert response.status_code == 403
+        assert mailoutbox == []
+
+    def test_ft_agent_cannot_request_invitation_to_non_ft_organization(self, client, ft_agent, mailoutbox):
+        org = PrescriberMembershipFactory().organization
+        client.force_login(ft_agent)
+
+        response = client.post(reverse("signup:prescriber_request_ft_invitation", kwargs={"uuid": org.uid}))
+
+        assert response.status_code == 404
+        assert mailoutbox == []
+
+    def test_request_ft_invitation_requires_post(self, client, ft_agent, mailoutbox):
+        ft_org = PrescriberMembershipFactory(organization__france_travail=True).organization
+        client.force_login(ft_agent)
+
+        response = client.get(reverse("signup:prescriber_request_ft_invitation", kwargs={"uuid": ft_org.uid}))
+
+        assert response.status_code == 405
+        assert mailoutbox == []
 
     @respx.mock
     def test_join_an_authorized_org_of_known_kind(self, client, mocker, mailoutbox):
