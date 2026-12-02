@@ -18,6 +18,7 @@ from pytest_django.asserts import (
     assertTemplateUsed,
 )
 
+from itou.invitations.models import PrescriberWithOrgInvitation
 from itou.openid_connect.pro_connect import constants as pro_connect_constants
 from itou.prescribers.enums import PrescriberAuthorizationStatus, PrescriberOrganizationKind
 from itou.prescribers.models import PrescriberMembership, PrescriberOrganization
@@ -286,10 +287,40 @@ class TestPrescriberSignup:
         )
         [email] = mailoutbox
         assert email.to == [admin_membership.user.email]
-        data = {"first_name": ft_agent.first_name, "last_name": ft_agent.last_name, "email": ft_agent.email}
+        data = {
+            "first_name": ft_agent.first_name,
+            "last_name": ft_agent.last_name,
+            "email": ft_agent.email,
+            "organization": other_ft_org.uid,
+        }
         invitation_url = f"{reverse('invitations_views:invite_prescriber_with_org')}?{urlencode(data)}"
         assert invitation_url in email.body
         assert not other_ft_org.has_member(ft_agent)
+
+        # The admin works in another agency too, which is selected in their session
+        another_ft_org = PrescriberMembershipFactory(
+            user=admin_membership.user, organization__france_travail=True
+        ).organization
+        client.force_login(admin_membership.user)
+        session = client.session
+        session[global_constants.ITOU_SESSION_CURRENT_ORGANIZATION_KEY] = another_ft_org.organization_switch_key
+        session.save()
+
+        response = client.get(invitation_url, follow=True)
+        assertContains(response, ft_agent.email)
+        response = client.post(
+            response.context["form_post_url"],
+            data={
+                "form-TOTAL_FORMS": "1",
+                "form-INITIAL_FORMS": "0",
+                "form-0-first_name": ft_agent.first_name,
+                "form-0-last_name": ft_agent.last_name,
+                "form-0-email": ft_agent.email,
+            },
+        )
+        assertRedirects(response, reverse("prescribers_views:members"), fetch_redirect_response=False)
+        invitation = PrescriberWithOrgInvitation.objects.get(email=ft_agent.email)
+        assert invitation.organization == other_ft_org
 
     def test_ft_agent_requests_invitation_to_ft_organization_without_member(self, client, ft_agent, mailoutbox):
         own_agency = PrescriberOrganizationFactory(france_travail=True)
@@ -754,6 +785,7 @@ class TestPrescriberSignup:
             "first_name": user.first_name,
             "last_name": user.last_name,
             "email": user.email,
+            "organization": prescriber_org.uid,
         }
         invitation_url = f"{reverse('invitations_views:invite_prescriber_with_org')}?{urlencode(data)}"
         assert invitation_url in mail_body
