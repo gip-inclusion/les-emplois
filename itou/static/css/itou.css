@@ -382,3 +382,8 @@ table.table td > .modal .modal-content {
     background-color: var(--bs-primary, #000638);
     color: #fff;
 }
+
+/* We set the numbered steps/circles from the OTP verification help in the primary color (the theme hardcodes a blue). */
+#otp-help .list-ordered > li::before {
+    background-color: var(--bs-primary, #000638);
+}
