@@ -368,6 +368,7 @@ class PrescriberPoleEmploiSafirCodeForm(forms.Form):
     Retrieve a PrescriberOrganization from the SAFIR code.
 
     Only `allowed_safir_code`, the France Travail structure given by ProConnect, can be retrieved.
+    When another known organization is refused, `pole_emploi_org` still holds it.
     """
 
     def __init__(self, *args, allowed_safir_code, **kwargs):
@@ -384,13 +385,26 @@ class PrescriberPoleEmploiSafirCodeForm(forms.Form):
 
     def clean_safir_code(self):
         safir_code = self.cleaned_data["safir_code"]
-        if safir_code != self.allowed_safir_code:
-            raise forms.ValidationError(
-                "Ce code SAFIR ne correspond pas à votre structure France Travail telle que transmise par ProConnect. "
-                "Pour rejoindre une autre organisation, demandez une invitation à l’un de ses membres."
-            )
         self.pole_emploi_org = PrescriberOrganization.objects.by_safir_code(safir_code)
         if not self.pole_emploi_org:
-            error = "Ce code SAFIR est inconnu."
-            raise forms.ValidationError(error)
+            raise forms.ValidationError("Ce code SAFIR est inconnu.")
+        if not self.allowed_safir_code:
+            raise forms.ValidationError(
+                "ProConnect ne nous a pas transmis votre agence France Travail. "
+                "Pour rejoindre cette agence, demandez une invitation à l’un de ses membres."
+            )
+        if safir_code != self.allowed_safir_code:
+            raise forms.ValidationError(
+                "Ce code SAFIR ne correspond pas à votre agence France Travail telle que transmise par ProConnect. "
+                "Pour rejoindre cette agence, demandez une invitation à l’un de ses membres."
+            )
         return safir_code
+
+    def full_clean(self):
+        """Clean the form, then focus the SAFIR code field when it is invalid.
+
+        The template does not repeat field errors in the error summary alert, which would otherwise receive the focus.
+        """
+        super().full_clean()
+        if self.has_error("safir_code"):
+            self.fields["safir_code"].widget.attrs["autofocus"] = True

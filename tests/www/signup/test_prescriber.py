@@ -57,8 +57,12 @@ def set_pro_connect_safir_code(client, safir_code):
 class TestPrescriberSignup:
     FT_KIND_TEXT = "Vous travaillez dans une organisation France Travail"
     FT_SAFIR_MISMATCH_ERROR = (
-        "Ce code SAFIR ne correspond pas à votre structure France Travail telle que transmise par ProConnect. "
-        "Pour rejoindre une autre organisation, demandez une invitation à l’un de ses membres."
+        "Ce code SAFIR ne correspond pas à votre agence France Travail telle que transmise par ProConnect. "
+        "Pour rejoindre cette agence, demandez une invitation à l’un de ses membres."
+    )
+    FT_SAFIR_MISSING_ERROR = (
+        "ProConnect ne nous a pas transmis votre agence France Travail. "
+        "Pour rejoindre cette agence, demandez une invitation à l’un de ses membres."
     )
 
     def setup_method(self):
@@ -169,13 +173,11 @@ class TestPrescriberSignup:
         response = client.post(join_step_url)
         assert response.status_code == 200  # We stay on the same page
 
-    @pytest.mark.parametrize("with_safir_claim", [True, False])
-    def test_ft_agent_cannot_search_another_ft_organization(self, client, ft_agent, with_safir_claim):
+    def test_ft_agent_cannot_search_another_ft_organization(self, client, ft_agent):
         own_agency = PrescriberOrganizationFactory(france_travail=True)
         other_ft_org = PrescriberOrganizationFactory(france_travail=True)
         client.force_login(ft_agent)
-        if with_safir_claim:
-            set_pro_connect_safir_code(client, own_agency.code_safir_pole_emploi)
+        set_pro_connect_safir_code(client, own_agency.code_safir_pole_emploi)
 
         response = client.post(
             reverse("signup:prescriber_search_ft_org"), data={"safir_code": other_ft_org.code_safir_pole_emploi}
@@ -184,9 +186,28 @@ class TestPrescriberSignup:
         assert response.status_code == 200
         assert response.context["form"].errors == {"safir_code": [self.FT_SAFIR_MISMATCH_ERROR]}
 
-    def test_ft_agent_searches_unknown_safir_code(self, client, ft_agent):
+    @pytest.mark.parametrize("with_pro_connect_session", [True, False])
+    def test_ft_agent_without_safir_claim_cannot_search_ft_organization(
+        self, client, ft_agent, with_pro_connect_session
+    ):
+        ft_org = PrescriberOrganizationFactory(france_travail=True)
         client.force_login(ft_agent)
-        set_pro_connect_safir_code(client, "12345")
+        if with_pro_connect_session:
+            set_pro_connect_safir_code(client, None)
+
+        response = client.post(
+            reverse("signup:prescriber_search_ft_org"), data={"safir_code": ft_org.code_safir_pole_emploi}
+        )
+
+        assert response.status_code == 200
+        assert response.context["form"].errors == {"safir_code": [self.FT_SAFIR_MISSING_ERROR]}
+        assertContains(response, self.FT_SAFIR_MISSING_ERROR, count=1)
+        assert parse_response_to_soup(response, "#id_safir_code").has_attr("autofocus")
+
+    @pytest.mark.parametrize("pro_connect_safir_code", ["12345", "54321", None])
+    def test_ft_agent_searches_unknown_safir_code(self, client, ft_agent, pro_connect_safir_code):
+        client.force_login(ft_agent)
+        set_pro_connect_safir_code(client, pro_connect_safir_code)
 
         response = client.post(reverse("signup:prescriber_search_ft_org"), data={"safir_code": "12345"})
 
