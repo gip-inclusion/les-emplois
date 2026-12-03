@@ -205,7 +205,30 @@ class EditJobSeekerInfoForm(
         return super().save(commit=commit)
 
 
-class EditUserInfoForm(EmailTrackingConsentFieldMixin, SSOReadonlyMixin, forms.ModelForm):
+class ProfessionalPhoneMixin:
+    """Make the phone required and valid for professionals (as we may give them calls to check their identity)."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.is_professional:
+            field = self.fields["phone"]
+            field.label = "Votre numéro de téléphone"
+            field.help_text = "Utilisé exclusivement afin de vous joindre en cas de problème d’accès à votre compte."
+            field.required = True
+
+
+class EditUserPhoneForm(ProfessionalPhoneMixin, forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ["phone"]
+        widgets = {"phone": forms.TextInput(attrs={"type": "tel"})}
+
+    def save(self, commit=True):
+        self.instance.last_checked_at = timezone.now()
+        return super().save(commit=commit)
+
+
+class EditUserInfoForm(EmailTrackingConsentFieldMixin, ProfessionalPhoneMixin, SSOReadonlyMixin, forms.ModelForm):
     is_directory_opted_out = forms.BooleanField(
         label="Je ne souhaite pas apparaître dans l’annuaire",
         help_text=(
