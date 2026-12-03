@@ -326,15 +326,6 @@ def pro_connect_callback(request):
         )
         return HttpResponseRedirect(pro_connect_state.data["previous_url"])
 
-    request.session[constants.PRO_CONNECT_SESSION_KEY] = {
-        # "token" is stored for logout purposes:
-        "token": token_data["id_token"],
-        # idp_id, amr, and acr are stored for the audit trail:
-        "pro_connect_idp_id": idp_id,
-        "amr": amr,
-        "acr": acr,
-    }
-
     code_safir_pole_emploi = user_data.get("custom", {}).get("structureTravail")
     # Only handle user creation for the moment, not updates.
     if is_successful and user.is_professional and code_safir_pole_emploi:
@@ -344,12 +335,15 @@ def pro_connect_callback(request):
             messages.warning(
                 request,
                 format_html(
-                    "L'agence indiquée par NEPTUNE (code SAFIR {}) n'est pas référencée dans notre service. "
+                    "L’agence indiquée par NEPTUNE (code SAFIR {}) n’est pas référencée dans notre service. "
                     "Cela arrive quand vous appartenez à un Point Relais mais que vous êtes rattaché à une agence "
                     "mère sur la plateforme des emplois. "
-                    "Si vous pensez qu'il y a une erreur, vérifiez que le code SAFIR est le bon "
+                    "Dans ce cas, <a href='{}'>saisissez le code SAFIR de votre agence mère</a> "
+                    "pour demander à l’un de ses membres de vous inviter. "
+                    "Si vous pensez qu’il y a une erreur, vérifiez que le code SAFIR est le bon "
                     "puis <a href='{}'>contactez le support</a> en indiquant le code SAFIR.",
                     code_safir_pole_emploi,
+                    reverse("signup:prescriber_search_ft_org"),
                     global_constants.ITOU_HELP_CENTER_URL,
                 ),
             )
@@ -361,6 +355,18 @@ def pro_connect_callback(request):
         }
         next_url = f"{reverse('pro_connect:logout')}?{urlencode(logout_url_params)}"
         return HttpResponseRedirect(next_url)
+
+    # Only stored once the login succeeded, so that a failed login can't add its SAFIR code to the current session
+    request.session[constants.PRO_CONNECT_SESSION_KEY] = {
+        # "token" is stored for logout purposes:
+        "token": token_data["id_token"],
+        # idp_id, amr, and acr are stored for the audit trail:
+        "pro_connect_idp_id": idp_id,
+        "amr": amr,
+        "acr": acr,
+        # SAFIR code of the only France Travail organization the agent may join without an invitation:
+        constants.PRO_CONNECT_SESSION_SAFIR_CODE_KEY: code_safir_pole_emploi,
+    }
 
     ProConnectAuthentication.objects.create(
         user_public_id=user.public_id,

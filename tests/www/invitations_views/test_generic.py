@@ -2,6 +2,7 @@ import random
 from functools import partial
 from urllib.parse import urlencode
 
+import pytest
 from django.conf import settings
 from django.contrib import messages
 from django.shortcuts import reverse
@@ -18,6 +19,7 @@ from itou.invitations.models import EmployerInvitation, LaborInspectorInvitation
 from itou.prescribers.enums import PrescriberOrganizationKind
 from itou.users.enums import KIND_EMPLOYER
 from itou.users.models import User
+from itou.utils import constants as global_constants
 from itou.www.login.constants import ITOU_SESSION_LOGIN_EMAIL_KEY
 from tests.companies.factories import CompanyFactory, CompanyMembershipFactory
 from tests.institutions.factories import InstitutionFactory, InstitutionMembershipFactory
@@ -29,6 +31,12 @@ from tests.invitations.factories import (
 from tests.prescribers.factories import PrescriberMembershipFactory, PrescriberOrganizationFactory
 from tests.users.factories import DEFAULT_PASSWORD, ItouStaffFactory, JobSeekerFactory, ProfessionalFactory
 from tests.utils.testing import accept_legal_terms, answer_email_tracking_consent, assert_previous_step
+
+
+def select_organization(client, organization):
+    session = client.session
+    session[global_constants.ITOU_SESSION_CURRENT_ORGANIZATION_KEY] = organization.organization_switch_key
+    session.save()
 
 
 class PrescriberMixin:
@@ -271,6 +279,77 @@ class TestSendPrescriberInvitation(PrescriberMixin, BaseTestSendInvitation):
         )
         # The form is prefilled with GET params (if valid)
         assertContains(response, "Emma")
+
+    def test_requested_organization_is_not_the_current_one(self, client):
+        self.setup_test(client)
+        current_organization = self.membership_factory(user=self.sender).organization
+        select_organization(client, current_organization)
+        data = {**self.guest_data, "organization": self.organization.uid}
+
+        response = client.get(self.invitation_url, data=data)
+        # Switch to the requested organization, so that the page shows it
+        assertRedirects(response, f"{self.invitation_url}?{urlencode(data)}", fetch_redirect_response=False)
+        assert (
+            client.session[global_constants.ITOU_SESSION_CURRENT_ORGANIZATION_KEY]
+            == self.organization.organization_switch_key
+        )
+        response = client.get(response.url)
+        assertContains(response, "Léonie")
+        form_post_url = response.context["form_post_url"]
+        assert form_post_url == f"{self.invitation_url}?{urlencode({'organization': self.organization.uid})}"
+
+        # The organization was switched back in another tab before the form was submitted
+        select_organization(client, current_organization)
+        response = client.post(form_post_url, data=self.post_data)
+        assertRedirects(response, self.members_url, fetch_redirect_response=False)
+        self.assert_created_invitation()
+        assert not self.invitation_model.objects.filter(organization=current_organization).exists()
+
+    def test_requested_organization_is_the_current_one(self, client):
+        self.setup_test(client)
+        data = {**self.guest_data, "organization": self.organization.uid}
+
+        response = client.get(self.invitation_url, data=data)
+        assertContains(response, "Léonie")
+        response = client.post(response.context["form_post_url"], data=self.post_data)
+        assertRedirects(response, self.members_url, fetch_redirect_response=False)
+        self.assert_created_invitation()
+
+    @pytest.mark.parametrize("method", ["get", "post"])
+    @pytest.mark.parametrize("membership_is_active", [True, False])
+    def test_requested_organization_without_membership(self, client, membership_is_active, method):
+        self.setup_test(client)
+        other_organization = self.org_factory()
+        if membership_is_active:
+            self.membership_factory(organization=other_organization)
+        else:
+            self.membership_factory(organization=other_organization, user=self.sender, is_active=False)
+        query = urlencode({"organization": other_organization.uid})
+
+        url = f"{self.invitation_url}?{query}"
+        response = client.get(url) if method == "get" else client.post(url, data=self.post_data)
+        assertRedirects(response, reverse("dashboard:index"), fetch_redirect_response=False)
+        assertMessages(
+            response,
+            [
+                messages.Message(
+                    messages.ERROR,
+                    f"Vous n’êtes pas membre de « {other_organization.display_name} » : "
+                    "vous ne pouvez pas y ajouter de collaborateur.",
+                )
+            ],
+        )
+        assert not self.invitation_model.objects.exists()
+        assert (
+            client.session[global_constants.ITOU_SESSION_CURRENT_ORGANIZATION_KEY]
+            == self.organization.organization_switch_key
+        )
+
+    @pytest.mark.parametrize("organization_uid", ["invalid", "00000000-0000-0000-0000-000000000000"])
+    def test_unknown_requested_organization(self, client, organization_uid):
+        self.setup_test(client)
+        response = client.get(self.invitation_url, data={"organization": organization_uid})
+        assert response.status_code == 404
 
 
 class TestSendCompanyInvitation(CompanyMixin, BaseTestSendInvitation):

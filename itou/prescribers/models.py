@@ -429,6 +429,8 @@ class PrescriberMembership(MembershipAbstract):
             "first_name": requestor.first_name,
             "last_name": requestor.last_name,
             "email": requestor.email,
+            # The invitation form must target this organization, whatever the one selected in the member's session
+            "organization": self.organization.uid,
         }
         invitation_url = "{}?{}".format(reverse("invitations_views:invite_prescriber_with_org"), urlencode(data))
         context = {

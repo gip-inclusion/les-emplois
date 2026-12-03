@@ -39,11 +39,35 @@
                         <form method="post" class="js-prevent-multiple-submit">
                             {% csrf_token %}
 
-                            {% bootstrap_form form alert_error_type="all" %}
+                            {% bootstrap_form form alert_error_type="non_fields" %}
 
                             {% itou_buttons_form primary_label="Suivant" secondary_url=prev_url reset_url=reset_url %}
                         </form>
                     </div>
+                    {% if refused_ft_org %}
+                        <div class="card my-4">
+                            <div class="card-body">
+                                <h2 class="h4 card-title">{{ refused_ft_org.display_name }}</h2>
+                                <p class="mb-0">
+                                    Code SAFIR&nbsp;: {{ refused_ft_org.code_safir_pole_emploi }}
+                                    <br>
+                                    {{ refused_ft_org.address_line_1 }}
+                                    {% if refused_ft_org.address_line_2 %}
+                                        <br>
+                                        {{ refused_ft_org.address_line_2 }}
+                                    {% endif %}
+                                    <br>
+                                    {{ refused_ft_org.post_code }} {{ refused_ft_org.city }}
+                                </p>
+                            </div>
+                            <div class="card-footer">
+                                {% with refused_ft_org.memberships.first as membership %}
+                                    {% url 'signup:prescriber_request_ft_invitation' refused_ft_org.uid as request_invitation_url %}
+                                    {% include "signup/includes/request_invitation.html" with membership=membership request_invitation_url=request_invitation_url csrf_token=csrf_token request=request only %}
+                                {% endwith %}
+                            </div>
+                        </div>
+                    {% endif %}
                 </div>
             </div>
         </div>

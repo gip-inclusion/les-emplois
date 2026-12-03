@@ -1,3 +1,5 @@
+import uuid
+
 from allauth.account.adapter import get_adapter
 from django.conf import settings
 from django.contrib import messages
@@ -5,7 +7,7 @@ from django.contrib.auth import PermissionDenied
 from django.contrib.auth.decorators import login_not_required
 from django.contrib.auth.mixins import UserPassesTestMixin
 from django.forms import modelformset_factory
-from django.http import HttpResponseRedirect
+from django.http import Http404, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect, render, reverse
 from django.urls import reverse_lazy
 from django.utils import formats, safestring
@@ -18,6 +20,7 @@ from itou.invitations.models import (
     PrescriberWithOrgInvitation,
 )
 from itou.openid_connect.pro_connect.enums import ProConnectChannel
+from itou.prescribers.models import PrescriberOrganization
 from itou.users.enums import KIND_EMPLOYER, KIND_LABOR_INSPECTOR, KIND_PRESCRIBER
 from itou.users.models import User
 from itou.utils import constants as global_constants
@@ -126,7 +129,7 @@ class BaseInviteUserView(UserPassesTestMixin, TemplateView):
     template_name = "invitations_views/create.html"
 
     def setup(self, request, *args, **kwargs):
-        self.organization = getattr(request, "current_organization", None)
+        self.organization = self.get_organization(request)
         if self.organization is None:
             raise PermissionDenied
         self.invitation_left = MAX_PENDING_INVITATION - self.organization.invitations.pending().count()
@@ -138,6 +141,10 @@ class BaseInviteUserView(UserPassesTestMixin, TemplateView):
             return HttpResponseRedirect(self.back_url)
 
         return super().dispatch(request, *args, **kwargs)
+
+    def get_organization(self, request):
+        """Return the organization the invitations are sent for, by default the current one."""
+        return getattr(request, "current_organization", None)
 
     def get_form_kwargs(self):
         raise NotImplementedError
@@ -192,8 +199,46 @@ class InvitePrescriberView(BaseInviteUserView):
     form_post_url = reverse_lazy("invitations_views:invite_prescriber_with_org")
     back_url = reverse_lazy("prescribers_views:members")
 
+    def get_organization(self, request):
+        """Return the organization given in the `organization` GET parameter, or else the current one.
+
+        An invitation request e-mail links to this view with the requested organization, which may not be the one
+        currently selected by its recipient. Membership is checked in `dispatch`.
+        """
+        self.requested_organization = None
+        if organization_uid := request.GET.get("organization"):
+            try:
+                organization_uid = uuid.UUID(organization_uid)
+            except ValueError:
+                raise Http404("Organisation inconnue.") from None
+            self.requested_organization = get_object_or_404(PrescriberOrganization, uid=organization_uid)
+            self.form_post_url = reverse(
+                "invitations_views:invite_prescriber_with_org", query={"organization": organization_uid}
+            )
+            return self.requested_organization
+        return super().get_organization(request)
+
+    def dispatch(self, request, *args, **kwargs):
+        organization = self.requested_organization
+        if organization is not None and organization != getattr(request, "current_organization", None):
+            if organization not in getattr(request, "organizations", []):
+                messages.error(
+                    request,
+                    f"Vous n’êtes pas membre de « {organization.display_name} » : "
+                    "vous ne pouvez pas y ajouter de collaborateur.",
+                )
+                return redirect("dashboard:index")
+            # Switch to the requested organization, so that the navigation and the back URL match it
+            request.session[global_constants.ITOU_SESSION_CURRENT_ORGANIZATION_KEY] = (
+                organization.organization_switch_key
+            )
+            if request.method == "GET":
+                return HttpResponseRedirect(request.get_full_path())
+        return super().dispatch(request, *args, **kwargs)
+
     def test_func(self):
-        return self.request.from_prescriber
+        # A requested organization is a prescriber organization of the user, checked in `dispatch`
+        return self.request.from_prescriber or self.requested_organization is not None
 
     def get_initial_data(self):
         request_invitation_form = signup_forms.PrescriberRequestInvitationForm(data=self.request.GET)

@@ -17,6 +17,8 @@ PRO_CONNECT_ENDPOINT_LOGOUT = f"{settings.PRO_CONNECT_BASE_URL}/session/end"
 PRO_CONNECT_TIMEOUT = 60
 
 PRO_CONNECT_SESSION_KEY = "pro_connect"
+# Key of the France Travail structure SAFIR code (`structureTravail` claim) in the ProConnect session data
+PRO_CONNECT_SESSION_SAFIR_CODE_KEY = "structure_travail"
 
 # ProConnect tells us what identity provider is used behind.
 # the full list is here : https://grist.numerique.gouv.fr/o/docs/3kQ829mp7bTy
