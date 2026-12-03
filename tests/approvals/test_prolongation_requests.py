@@ -216,7 +216,6 @@ def test_clean_declared_by_coherence():
     )
 
 
-@pytest.mark.xfail(strict=True, reason="To be fixed")
 def test_prolongation_request_cannot_overlap_existing_pass(client, faker):
     old_approval = ApprovalFactory(start_at="2022-01-19", end_at="2023-01-18", with_jobapplication=True)
 

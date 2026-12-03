@@ -1664,7 +1664,6 @@ def test_new_pass_cannot_overlap_prolonged_old_pass():
         ApprovalFactory(start_at="2023-04-02", end_at="2024-04-01", user=old_approval.user)
 
 
-@pytest.mark.xfail(strict=True, reason="To be fixed")
 def test_prolonged_old_pass_cannot_overlap_new_pass():
     # An approval expired:
     old_approval = ApprovalFactory(start_at="2021-03-25", end_at="2023-03-24")
@@ -1675,3 +1674,33 @@ def test_prolonged_old_pass_cannot_overlap_new_pass():
     # Someone created a prolongation for it:
     with pytest.raises(IntegrityError):
         ProlongationFactory(approval=old_approval, start_at="2023-03-23", end_at="2033-03-23")
+
+
+def psql_tells_it_creates_an_overlap(prolongation):
+    with transaction.atomic():
+        try:
+            prolongation.save()
+            return False
+        except IntegrityError:
+            return True
+        finally:
+            transaction.set_rollback(True)
+
+
+@pytest.mark.parametrize("end_at", ["2022-02-01", "2022-12-01", "2022-12-31", "2023-01-01", "2023-02-01"])
+@pytest.mark.django_db(transaction=True)
+def test_prolongation_creates_an_overlap(end_at):
+    """Ensure that PostgreSQL and our Python implementation do agree on overlapping semantics."""
+    approval = ApprovalFactory(
+        start_at=datetime.date.fromisoformat("2021-01-01"), end_at=datetime.date.fromisoformat("2022-01-01")
+    )
+    ApprovalFactory(
+        start_at=datetime.date.fromisoformat("2023-01-01"),
+        end_at=datetime.date.fromisoformat("2024-01-01"),
+        user=approval.user,
+    )
+
+    prolongation = Prolongation(
+        approval=approval, start_at=datetime.date(2022, 1, 1), end_at=datetime.date.fromisoformat(end_at)
+    )
+    assert bool(prolongation.overlaps_with()) == psql_tells_it_creates_an_overlap(prolongation)

@@ -1494,7 +1494,6 @@ def test_suspension_inconsistency_check(admin_client):
     )
 
 
-@pytest.mark.xfail(strict=True, reason="To be fixed")
 def test_cannot_move_approval_end_date_if_overlaps(admin_client):
     job_seeker = JobSeekerFactory()
     ApprovalFactory(user=job_seeker, start_at="2024-01-01", end_at="2025-12-31")
@@ -1506,12 +1505,12 @@ def test_cannot_move_approval_end_date_if_overlaps(admin_client):
         "start_at": "09/11/2025",
         "initial-start_at": "2026-02-01",
     }
-    admin_client.post(change_url, data=data)
+    response = admin_client.post(change_url, data=data)
+    assert "Cette modification entraînerait un chevauchement avec le PASS IAE" in response.text
     approval.refresh_from_db()
     assert approval.start_at == date(2026, 2, 1)
 
 
-@pytest.mark.xfail(strict=True, reason="To be fixed")
 def test_cannot_create_prolongation_causing_overlap(admin_client):
     job_seeker = JobSeekerFactory()
     approval = ApprovalFactory(user=job_seeker, start_at="2024-01-01", end_at="2025-12-31", with_jobapplication=True)
@@ -1527,7 +1526,8 @@ def test_cannot_create_prolongation_causing_overlap(admin_client):
         "declared_by": str(declared_by.pk),
         "declared_by_siae": str(siae.pk),
     }
-    admin_client.post(url, data=data)
+    response = admin_client.post(url, data=data)
+    assert "Cette prolongation induit un chevauchement" in response.text
     approval.refresh_from_db()
     assert approval.end_at == date(2025, 12, 31)
     assert not Prolongation.objects.exists()

@@ -359,6 +359,7 @@
                              "approvals_approval"."origin_sender_kind" AS "col17",
                              "approvals_approval"."origin_prescriber_organization_kind" AS "col18",
                              "approvals_approval"."public_id" AS "col19",
+                             "approvals_approval"."duplicate" AS "col20",
                              COALESCE(
                                         (SELECT COALESCE("U0"."end_date", %s) AS "end_date_or_today"
                                          FROM "companies_contract" "U0"
@@ -487,6 +488,7 @@
                           "approvals_approval"."origin_sender_kind",
                           "approvals_approval"."origin_prescriber_organization_kind",
                           "approvals_approval"."public_id",
+                          "approvals_approval"."duplicate",
                           COALESCE(
                                      (SELECT COALESCE("U0"."end_date", %s) AS "end_date_or_today"
                                       FROM "companies_contract" "U0"
@@ -964,6 +966,7 @@
                              "approvals_approval"."origin_sender_kind" AS "col17",
                              "approvals_approval"."origin_prescriber_organization_kind" AS "col18",
                              "approvals_approval"."public_id" AS "col19",
+                             "approvals_approval"."duplicate" AS "col20",
                              COALESCE(
                                         (SELECT COALESCE("U0"."end_date", %s) AS "end_date_or_today"
                                          FROM "companies_contract" "U0"
@@ -1092,6 +1095,7 @@
                           "approvals_approval"."origin_sender_kind",
                           "approvals_approval"."origin_prescriber_organization_kind",
                           "approvals_approval"."public_id",
+                          "approvals_approval"."duplicate",
                           COALESCE(
                                      (SELECT COALESCE("U0"."end_date", %s) AS "end_date_or_today"
                                       FROM "companies_contract" "U0"
@@ -1571,7 +1575,8 @@
                              "approvals_approval"."origin_siae_kind" AS "col16",
                              "approvals_approval"."origin_sender_kind" AS "col17",
                              "approvals_approval"."origin_prescriber_organization_kind" AS "col18",
-                             "approvals_approval"."public_id" AS "col19"
+                             "approvals_approval"."public_id" AS "col19",
+                             "approvals_approval"."duplicate" AS "col20"
              FROM "approvals_approval"
              WHERE EXISTS
                  (SELECT %s AS "a"
@@ -1668,6 +1673,7 @@
                           "approvals_approval"."origin_sender_kind",
                           "approvals_approval"."origin_prescriber_organization_kind",
                           "approvals_approval"."public_id",
+                          "approvals_approval"."duplicate",
                           "users_user"."id",
                           "users_user"."password",
                           "users_user"."last_login",

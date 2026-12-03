@@ -3,6 +3,7 @@
     "fields": {
       "created_at": "2023-05-11T16:19:27.898Z",
       "created_by": null,
+      "duplicate": false,
       "eligibility_diagnosis": null,
       "end_at": "2025-12-31",
       "number": "XXXXX0000001",
@@ -26,6 +27,7 @@
     "fields": {
       "created_at": "2023-05-12T09:43:56.359Z",
       "created_by": null,
+      "duplicate": false,
       "eligibility_diagnosis": null,
       "end_at": "2025-12-31",
       "number": "XXXXX0000002",
@@ -49,6 +51,7 @@
     "fields": {
       "created_at": "2023-05-12T09:44:40.518Z",
       "created_by": null,
+      "duplicate": false,
       "eligibility_diagnosis": null,
       "end_at": "2025-12-31",
       "number": "XXXXX0000003",
@@ -72,6 +75,7 @@
     "fields": {
       "created_at": "2023-05-12T09:45:17.857Z",
       "created_by": null,
+      "duplicate": false,
       "eligibility_diagnosis": null,
       "end_at": "2028-12-30",
       "number": "XXXXX0000004",
@@ -95,6 +99,7 @@
     "fields": {
       "created_at": "2023-05-12T09:45:57.397Z",
       "created_by": null,
+      "duplicate": false,
       "eligibility_diagnosis": null,
       "end_at": "2025-12-31",
       "number": "XXXXX0000005",
@@ -118,6 +123,7 @@
     "fields": {
       "created_at": "2025-06-11T13:25:52.191Z",
       "created_by": null,
+      "duplicate": false,
       "eligibility_diagnosis": 24,
       "end_at": "2025-06-10",
       "number": "999990000001",
@@ -141,6 +147,7 @@
     "fields": {
       "created_at": "2025-07-24T12:10:22.703Z",
       "created_by": null,
+      "duplicate": false,
       "eligibility_diagnosis": 25,
       "end_at": "2027-07-31",
       "number": "999990000002",
@@ -164,6 +171,7 @@
     "fields": {
       "created_at": "2025-07-24T13:46:02.942Z",
       "created_by": null,
+      "duplicate": false,
       "eligibility_diagnosis": 31,
       "end_at": "2027-07-31",
       "number": "999990000003",
@@ -187,6 +195,7 @@
     "fields": {
       "created_at": "2025-07-24T14:35:40.398Z",
       "created_by": null,
+      "duplicate": false,
       "eligibility_diagnosis": 29,
       "end_at": "2026-08-14",
       "number": "999990000005",
@@ -210,6 +219,7 @@
     "fields": {
       "created_at": "2025-07-24T14:36:16.059Z",
       "created_by": null,
+      "duplicate": false,
       "eligibility_diagnosis": 35,
       "end_at": "2025-10-31",
       "number": "999990000006",
@@ -233,6 +243,7 @@
     "fields": {
       "created_at": "2025-07-28T09:10:25.743Z",
       "created_by": null,
+      "duplicate": false,
       "eligibility_diagnosis": 44,
       "end_at": "2025-12-31",
       "number": "999990000007",
@@ -256,6 +267,7 @@
     "fields": {
       "created_at": "2025-07-28T09:11:38.899Z",
       "created_by": null,
+      "duplicate": false,
       "eligibility_diagnosis": 34,
       "end_at": "2027-07-31",
       "number": "999990000008",
@@ -279,6 +291,7 @@
     "fields": {
       "created_at": "2025-07-28T09:21:53.186Z",
       "created_by": null,
+      "duplicate": false,
       "eligibility_diagnosis": 37,
       "end_at": "2025-05-31",
       "number": "999990000009",
@@ -302,6 +315,7 @@
     "fields": {
       "created_at": "2025-07-28T09:27:08.482Z",
       "created_by": null,
+      "duplicate": false,
       "eligibility_diagnosis": 36,
       "end_at": "2029-03-30",
       "number": "999990000010",
@@ -325,6 +339,7 @@
     "fields": {
       "created_at": "2025-07-31T08:25:25.014Z",
       "created_by": null,
+      "duplicate": false,
       "eligibility_diagnosis": 30,
       "end_at": "2027-09-14",
       "number": "999990000011",
@@ -348,6 +363,7 @@
     "fields": {
       "created_at": "2025-07-31T08:49:35.399Z",
       "created_by": null,
+      "duplicate": false,
       "eligibility_diagnosis": 51,
       "end_at": "2027-08-31",
       "number": "999990000012",
