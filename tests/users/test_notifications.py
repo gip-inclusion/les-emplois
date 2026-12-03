@@ -58,3 +58,6 @@ def test_pro_support_report_forwarded(snapshot):
     assert email.reply_to == [prescriber.email]
     assert email.subject == snapshot(name="subject")
     assert email.body == snapshot(name="body")
+
+    report.forwarded_to_organization_email = True
+    assert notification.build().cc == [organization.email]

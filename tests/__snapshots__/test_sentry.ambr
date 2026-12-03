@@ -278,6 +278,7 @@
     'first_opened_at': False,
     'first_read_at': False,
     'forwarded_at': False,
+    'forwarded_to_organization_email': False,
     'from_email': True,
     'from_state': False,
     'full_name_search_vector': True,

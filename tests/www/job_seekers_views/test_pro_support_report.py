@@ -806,8 +806,8 @@ def test_pro_support_report_contract_situation(
     assertContains(response, f"<strong>{expected}</strong>", html=True, count=1)
 
 
-def advisor_organization(report, authorized=True, ended=False):
-    organization = PrescriberOrganizationFactory(with_membership=True, authorized=authorized)
+def advisor_organization(report, authorized=True, ended=False, **kwargs):
+    organization = PrescriberOrganizationFactory(with_membership=True, authorized=authorized, **kwargs)
     JobSeekerAssignmentFactory(
         job_seeker=report.job_seeker,
         professional=organization.members.get(),
