@@ -82,10 +82,10 @@ class UserFactory(factory.django.DjangoModelFactory):
             public_id="c0fee70e-cf34-4d37-919d-a1ae3e3bf7e5",
         )
 
-    username = factory.Sequence("user_name{}".format)
+    username = factory.Sequence("user_name2_{}".format)
     first_name = factory.Faker("first_name")
     last_name = factory.Faker("last_name")
-    email = factory.Sequence("email{}@domain.com".format)
+    email = factory.Sequence("email_2{}@domain.com".format)
     identity_provider = IdentityProvider.DJANGO
     password = factory.LazyAttribute(default_password)
     phone = factory.Faker("phone_number", locale="fr_FR")

@@ -20,6 +20,7 @@ from itou.otp.models import ItouStaticDevice, ItouTOTPDevice
 from itou.users.enums import UserKind
 from itou.users.models import IdentityProvider, JobSeekerAssignment, User
 from itou.utils.models import PkSupportRemark
+from tests.approvals.factories import ApprovalFactory
 from tests.cities.factories import create_city_saint_andre
 from tests.companies.factories import CompanyFactory, CompanyMembershipFactory, ContractFactory
 from tests.insertion.factories import OrientationFactory
@@ -359,6 +360,30 @@ class TestTransferUserData:
         to_user_remark = PkSupportRemark.objects.filter(content_type=user_content_type, object_id=to_user.pk).first()
         remark = to_user_remark.remark
         assert "- AFFECTATIONS USAGERS" in remark
+
+    def test_transfer_with_overlapping_approvals(self, admin_client):
+        approval_1 = ApprovalFactory(start_at="2024-01-01", end_at="2026-01-01")
+        approval_2 = ApprovalFactory(start_at="2025-01-01", end_at="2027-01-01")
+
+        transfer_url = reverse(
+            "admin:transfer_user_data", kwargs={"from_user_pk": approval_1.user.pk, "to_user_pk": approval_2.user.pk}
+        )
+
+        # First try, approvals are overalpping, transfer will fail:
+        response = admin_client.post(transfer_url, data={"fields_to_transfer": ["approvals"]})
+        assert "Cette modification entraînerait un chevauchement" in response.text
+        approval_1.refresh_from_db()
+        approval_2.refresh_from_db()
+        assert approval_1.user != approval_2.user
+
+        # Second try, approvals are still overalpping, but are allowed to, transfer will succeed:
+        approval_1.duplicate = True
+        approval_1.save()
+        response = admin_client.post(transfer_url, data={"fields_to_transfer": ["approvals"]})
+        assert "Cette modification entraînerait un chevauchement" not in response.text
+        approval_1.refresh_from_db()
+        approval_2.refresh_from_db()
+        assert approval_1.user == approval_2.user
 
 
 def test_app_model_change_url(admin_client):

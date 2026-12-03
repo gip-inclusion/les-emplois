@@ -234,6 +234,7 @@ class ApprovalAdmin(
                     "number",
                     "start_at",
                     "end_at",
+                    "duplicate",
                     "get_remainder_display",
                     "user",
                     "eligibility_diagnosis",

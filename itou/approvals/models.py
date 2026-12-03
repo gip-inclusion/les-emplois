@@ -51,8 +51,8 @@ class CommonApprovalMixin(models.Model):
     # obtain a new one except from an "authorized prescriber".
     WAITING_PERIOD_YEARS = 2
 
-    start_at = models.DateField(verbose_name="date de début", default=timezone.localdate, db_index=True)
-    end_at = models.DateField(verbose_name="date de fin", default=timezone.localdate, db_index=True)
+    start_at = models.DateField(verbose_name="date de début", default=timezone.localdate, db_index=True)  # inclusive
+    end_at = models.DateField(verbose_name="date de fin", default=timezone.localdate, db_index=True)  # inclusive
     created_at = models.DateTimeField(verbose_name="date de création", default=timezone.now)
 
     number = models.CharField(
@@ -174,6 +174,10 @@ class ApprovalQuerySet(models.QuerySet):
                 )
             )
         )
+
+    def overlaps(self, start_at, end_at):
+        """All approvals overlaping with range [start_at, end_at]."""
+        return self.filter(start_at__lte=end_at, end_at__gte=start_at)
 
 
 class PENotificationMixin(models.Model):
@@ -481,6 +485,13 @@ class Approval(PENotificationMixin, CommonApprovalMixin):
         unique=True,
     )
 
+    duplicate = models.BooleanField(
+        "doublon",
+        help_text="Autorise ce PASS IAE à être un doublon (suite à une fusion de comptes).",
+        blank=True,
+        default=False,
+    )
+
     objects = ApprovalQuerySet.as_manager()
 
     class Meta:
@@ -494,7 +505,24 @@ class Approval(PENotificationMixin, CommonApprovalMixin):
                 | models.Q(origin__in=[Origin.PE_APPROVAL, Origin.AI_STOCK], eligibility_diagnosis=None),
                 violation_error_message="Incohérence entre l'origine du PASS IAE "
                 "et la présence d'un diagnostic d'éligibilité",
-            )
+            ),
+            ExclusionConstraint(
+                name="exclude_approval_overlapping_dates",
+                condition=Q(duplicate=False),
+                expressions=(
+                    ("user", RangeOperators.EQUAL),
+                    (
+                        # [start_at, end_at] (inclusive start, inclusive end).
+                        DateRange(
+                            "start_at",
+                            "end_at",
+                            RangeBoundary(inclusive_lower=True, inclusive_upper=True),
+                        ),
+                        RangeOperators.OVERLAPS,
+                    ),
+                ),
+                violation_error_message="La période chevauche un PASS IAE existant pour cet usager.",
+            ),
         ]
         permissions = [
             ("export_ft_api_rejections", "Can export PASS IAE rejected by FT's API"),
@@ -582,7 +610,24 @@ class Approval(PENotificationMixin, CommonApprovalMixin):
                 f"Un agrément dans le futur ou en cours de validité existe déjà "
                 f"pour {self.user.get_full_name()} ({self.user.email})."
             )
+        if overlap := self.overlaps_with():
+            raise ValidationError(
+                f"Cette modification entraînerait un chevauchement avec le PASS IAE {overlap.number}."
+            )
         super().clean()
+
+    def overlaps_with(self) -> Approval | None:
+        """Return an approval that overlaps with self (for the same user) or None."""
+        if self.user_id is None:
+            return None
+        if self.duplicate:
+            return None
+        return (
+            Approval.objects.exclude(pk=self.pk)
+            .exclude(duplicate=True)
+            .filter(user=self.user)
+            .overlaps(self.start_at, self.end_at)
+        ).first()
 
     @property
     def is_valid(self):
@@ -1509,6 +1554,10 @@ class CommonProlongation(models.Model):
             ),
         ]
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._old_values = self.__dict__.copy()
+
     def __str__(self):
         return f"{self.pk} {self.start_at:%d/%m/%Y} - {self.end_at:%d/%m/%Y} [{self.approval.number}]"
 
@@ -1549,6 +1598,9 @@ class CommonProlongation(models.Model):
                 "La date de début doit être la même que la date de fin du PASS IAE "
                 f"« {self.approval.end_at:%d/%m/%Y} »."
             )
+
+        if overlap := self.overlaps_with():
+            raise ValidationError(f"Cette prolongation cause un chevauchement avec le PASS IAE {overlap.number}.")
 
         # Contact fields coherence: can't use constraints on these ones
         if self.reason in PROLONGATION_REPORT_FILE_REASONS:
@@ -1591,6 +1643,25 @@ class CommonProlongation(models.Model):
         used = Prolongation.objects.get_cumulative_duration_for(approval_id, ignore=ignore)
         remaining_days = max_cumulative_duration - used
         return start_at + remaining_days
+
+    def overlaps_with(self) -> Approval | None:
+        """Return the overlapped approval that this prolongation would hit, if any."""
+        if self.approval.duplicate:
+            return None
+        if self.pk:
+            new_end_at = (
+                self.approval.end_at
+                - (self._old_values["end_at"] - self._old_values["start_at"])
+                + (self.end_at - self.start_at)
+            )
+        else:
+            new_end_at = self.approval.end_at + (self.end_at - self.start_at)
+        return (
+            Approval.objects.exclude(pk=self.approval.pk)
+            .exclude(duplicate=True)
+            .filter(user=self.approval.user)
+            .overlaps(self.approval.start_at, new_end_at)
+        ).first()
 
 
 class ProlongationRequest(CommonProlongation):

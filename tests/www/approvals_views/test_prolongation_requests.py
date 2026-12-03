@@ -577,7 +577,6 @@ def test_request_report_file_denied_to_unauthorized_prescribers(client, xlsx_fil
     assert response.status_code == 404
 
 
-@pytest.mark.xfail(strict=True, reason="To be fixed")
 def test_grant_view_overlapping_newer_approval(client):
     old_approval = ApprovalFactory(start_at="2022-01-19", end_at="2023-01-18")
     prolongation_request = ProlongationRequestFactory(
