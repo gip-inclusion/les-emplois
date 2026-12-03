@@ -1,5 +1,5 @@
 # serializer version: 1
-# name: test_membership_detail[company_membership]
+# name: test_membership_detail_hide_and_display_contact_info[company_membership][SQL queries]
   dict({
     'num_queries': 13,
     'queries': list([
@@ -486,7 +486,120 @@
     ]),
   })
 # ---
-# name: test_membership_detail[prescriber_membership]
+# name: test_membership_detail_hide_and_display_contact_info[company_membership][contact info]
+  '''
+  <div class="col-12" id="membership-contact-info">
+      <div class="c-box mb-3 mb-md-4">
+          <h3>
+              Coordonnées
+          </h3>
+          <ul class="fs-sm list-unstyled mb-0">
+              <li>
+                  <i aria-hidden="true" class="ri-mail-line fw-normal me-2">
+                  </i>
+                  <a aria-label="Contact par mail" class="text-truncate" href="mailto:jean.michel@test.local">
+                      jean.michel@test.local
+                  </a>
+                  <button class="btn-link fw-medium ms-1" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="jean.michel@test.local" type="button">
+                      <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+                      </i>
+                      <span class="visually-hidden">
+                          Copier
+                      </span>
+                  </button>
+              </li>
+              <li>
+                  <i aria-hidden="true" class="ri-phone-line fw-normal me-2">
+                  </i>
+                  <a class="text-break" href="tel:0701020304">
+                      0701020304
+                  </a>
+                  <button class="btn-link fw-medium ms-1" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="0701020304" type="button">
+                      <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+                      </i>
+                      <span class="visually-hidden">
+                          Copier
+                      </span>
+                  </button>
+              </li>
+          </ul>
+      </div>
+      <div class="c-box c-box--organization mb-3 mb-md-4">
+          <div class="c-box--organization__summary">
+              <i aria-hidden="true" class="ri-community-line">
+              </i>
+              <div>
+                  <span>
+                      Entreprise d'insertion
+                  </span>
+                  <span class="d-block h3">
+                      ACME Inc.
+                  </span>
+              </div>
+          </div>
+          <div class="c-box--organization__detail">
+              <hr class="my-4"/>
+              <ul class="c-box--organization__list-contact">
+                  <li>
+                      <i aria-hidden="true" class="ri-map-pin-2-line fw-normal me-2">
+                      </i>
+                      <address class="m-0">
+                          112 rue de la Croix-Nivert, 75015 Paris
+                      </address>
+                      <button class="btn-link fw-medium ms-1" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="112 rue de la Croix-Nivert, 75015 Paris" type="button">
+                          <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+                          </i>
+                          <span class="visually-hidden">
+                              Copier
+                          </span>
+                      </button>
+                  </li>
+                  <li>
+                      <i aria-hidden="true" class="ri-mail-line fw-normal me-2">
+                      </i>
+                      <a aria-label="Contact par mail" class="text-truncate" href="mailto:contact@acmeinc.com">
+                          contact@acmeinc.com
+                      </a>
+                      <button class="btn-link fw-medium ms-1" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="contact@acmeinc.com" type="button">
+                          <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+                          </i>
+                          <span class="visually-hidden">
+                              Copier
+                          </span>
+                      </button>
+                  </li>
+                  <li>
+                      <i aria-hidden="true" class="ri-phone-line fw-normal me-2">
+                      </i>
+                      <a class="text-break" href="tel:0612345678">
+                          0612345678
+                      </a>
+                      <button class="btn-link fw-medium ms-1" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="0612345678" type="button">
+                          <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+                          </i>
+                          <span class="visually-hidden">
+                              Copier
+                          </span>
+                      </button>
+                  </li>
+                  <li>
+                      <i aria-hidden="true" class="ri-global-line fw-normal me-2">
+                      </i>
+                      <a aria-label="Site web (ouverture dans un nouvel onglet)" class="btn-link fw-medium has-external-link" href="https://example.com" rel="noopener" target="_blank">
+                          https://example.com
+                      </a>
+                  </li>
+              </ul>
+              <a class="btn btn-secondary btn-block mt-3" href="/company/[PK of Company]/card">
+                  Voir la fiche structure
+              </a>
+          </div>
+      </div>
+  </div>
+  
+  '''
+# ---
+# name: test_membership_detail_hide_and_display_contact_info[prescriber_membership][SQL queries]
   dict({
     'num_queries': 13,
     'queries': list([
@@ -948,4 +1061,114 @@
       }),
     ]),
   })
+# ---
+# name: test_membership_detail_hide_and_display_contact_info[prescriber_membership][contact info]
+  '''
+  <div class="col-12" id="membership-contact-info">
+      <div class="c-box mb-3 mb-md-4">
+          <h3>
+              Coordonnées
+          </h3>
+          <ul class="fs-sm list-unstyled mb-0">
+              <li>
+                  <i aria-hidden="true" class="ri-mail-line fw-normal me-2">
+                  </i>
+                  <a aria-label="Contact par mail" class="text-truncate" href="mailto:pierre.dupont@test.local">
+                      pierre.dupont@test.local
+                  </a>
+                  <button class="btn-link fw-medium ms-1" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="pierre.dupont@test.local" type="button">
+                      <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+                      </i>
+                      <span class="visually-hidden">
+                          Copier
+                      </span>
+                  </button>
+              </li>
+              <li>
+                  <i aria-hidden="true" class="ri-phone-line fw-normal me-2">
+                  </i>
+                  <a class="text-break" href="tel:0612345678">
+                      0612345678
+                  </a>
+                  <button class="btn-link fw-medium ms-1" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="0612345678" type="button">
+                      <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+                      </i>
+                      <span class="visually-hidden">
+                          Copier
+                      </span>
+                  </button>
+              </li>
+          </ul>
+      </div>
+      <div class="c-box c-box--organization mb-3 mb-md-4">
+          <div class="c-box--organization__summary">
+              <i aria-hidden="true" class="ri-community-line">
+              </i>
+              <div>
+                  <span>
+                      France Travail
+                  </span>
+                  <span class="d-block h3">
+                      Pres. Org.
+                  </span>
+              </div>
+          </div>
+          <div class="c-box--organization__detail">
+              <hr class="my-4"/>
+              <ul class="c-box--organization__list-contact">
+                  <li>
+                      <i aria-hidden="true" class="ri-map-pin-2-line fw-normal me-2">
+                      </i>
+                      <address class="m-0">
+                          39 rue d'Artois, 75008 Paris
+                      </address>
+                      <button class="btn-link fw-medium ms-1" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="39 rue d'Artois, 75008 Paris" type="button">
+                          <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+                          </i>
+                          <span class="visually-hidden">
+                              Copier
+                          </span>
+                      </button>
+                  </li>
+                  <li>
+                      <i aria-hidden="true" class="ri-mail-line fw-normal me-2">
+                      </i>
+                      <a aria-label="Contact par mail" class="text-truncate" href="mailto:contact@Presorg.fr">
+                          contact@Presorg.fr
+                      </a>
+                      <button class="btn-link fw-medium ms-1" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="contact@Presorg.fr" type="button">
+                          <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+                          </i>
+                          <span class="visually-hidden">
+                              Copier
+                          </span>
+                      </button>
+                  </li>
+                  <li>
+                      <i aria-hidden="true" class="ri-phone-line fw-normal me-2">
+                      </i>
+                      <a class="text-break" href="tel:0612345678">
+                          0612345678
+                      </a>
+                      <button class="btn-link fw-medium ms-1" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="0612345678" type="button">
+                          <i aria-hidden="true" class="ri-file-copy-line fw-normal">
+                          </i>
+                          <span class="visually-hidden">
+                              Copier
+                          </span>
+                      </button>
+                  </li>
+                  <li>
+                      <i aria-hidden="true" class="ri-global-line fw-normal me-2">
+                      </i>
+                      <a aria-label="Site web (ouverture dans un nouvel onglet)" class="btn-link fw-medium has-external-link" href="https://example.com" rel="noopener" target="_blank">
+                          https://example.com
+                      </a>
+                  </li>
+              </ul>
+          </div>
+      </div>
+  </div>
+  
+  '''
 # ---

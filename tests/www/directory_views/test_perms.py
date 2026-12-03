@@ -58,7 +58,28 @@ class MembershipDetail:
         assert response.status_code == 200
 
 
-DIRECTORY_VIEWS = [Directory, MembershipDetail]
+class DisplayContactInfo:
+    urlname = "directory:display_contact_info"
+
+    @staticmethod
+    def request(client, directory_membership):
+        return client.get(
+            reverse(
+                DisplayContactInfo.urlname,
+                kwargs={
+                    "membership_kind": MEMBERSHIP_TO_KIND[directory_membership._meta.model],
+                    "membership_id": directory_membership.id,
+                    "mode": "email",
+                },
+            )
+        )
+
+    @staticmethod
+    def assertion(response):
+        assert response.status_code == 200
+
+
+DIRECTORY_VIEWS = [Directory, MembershipDetail, DisplayContactInfo]
 
 
 def directory_authorized_prescriber():

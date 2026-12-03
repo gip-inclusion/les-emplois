@@ -21,17 +21,14 @@
     <section class="s-section">
         <div class="s-section__container container">
             <div class="s-section__row row">
-                <div class="col-12">
+                <div class="col-12" id="membership-contact-info">
                     <div class="c-box mb-3 mb-md-4">
                         <h3>Coordonnées</h3>
                         <ul class="fs-sm list-unstyled mb-0">
                             <li>
                                 <i class="ri-mail-line fw-normal me-2" aria-hidden="true"></i>
                                 {% if membership.user.email %}
-                                    <a href="mailto:{{ membership.user.email }}"
-                                       aria-label="Contact par mail"
-                                       class="text-truncate">{{ membership.user.email }}</a>
-                                    {% include "includes/copy_to_clipboard.html" with content=membership.user.email css_classes="btn-link fw-medium ms-1" only_icon=True only %}
+                                    {% include "directory/includes/button_display_contact_info.html" with membership=membership mode="email" only %}
                                 {% else %}
                                     <i class="text-disabled">Non renseigné</i>
                                 {% endif %}
@@ -39,9 +36,7 @@
                             <li>
                                 <i class="ri-phone-line fw-normal me-2" aria-hidden="true"></i>
                                 {% if membership.user.phone %}
-                                    <a href="tel:{{ membership.user.phone|cut:" " }}"
-                                       class="text-break">{{ membership.user.phone }}</a>
-                                    {% include "includes/copy_to_clipboard.html" with content=membership.user.phone|cut:" " css_classes="btn-link fw-medium ms-1" only_icon=True only %}
+                                    {% include "directory/includes/button_display_contact_info.html" with membership=membership mode="phone" only %}
                                 {% else %}
                                     <i class="text-disabled">Non renseigné</i>
                                 {% endif %}
@@ -70,10 +65,7 @@
                                     <li>
                                         <i class="ri-mail-line fw-normal me-2" aria-hidden="true"></i>
                                         {% if organization.email %}
-                                            <a href="mailto:{{ organization.email }}"
-                                               aria-label="Contact par mail"
-                                               class="text-truncate">{{ organization.email }}</a>
-                                            {% include "includes/copy_to_clipboard.html" with content=organization.email css_classes="btn-link fw-medium ms-1" only_icon=True only %}
+                                            {% include "directory/includes/button_display_contact_info.html" with membership=membership mode="org_email" only %}
                                         {% else %}
                                             <i class="text-disabled">Non renseigné</i>
                                         {% endif %}
@@ -81,9 +73,7 @@
                                     <li>
                                         <i class="ri-phone-line fw-normal me-2" aria-hidden="true"></i>
                                         {% if organization.phone %}
-                                            <a href="tel:{{ organization.phone|cut:" " }}"
-                                               class="text-break">{{ organization.phone }}</a>
-                                            {% include "includes/copy_to_clipboard.html" with content=organization.phone|cut:" " css_classes="btn-link fw-medium ms-1" only_icon=True only %}
+                                            {% include "directory/includes/button_display_contact_info.html" with membership=membership mode="org_phone" only %}
                                         {% else %}
                                             <i class="text-disabled">Non renseigné</i>
                                         {% endif %}

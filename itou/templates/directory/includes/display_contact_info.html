@@ -1,0 +1,11 @@
+{% if info %}
+    {% if "email" in mode %}
+        <a href="mailto:{{ info }}" aria-label="Contact par mail" class="text-truncate">{{ info }}</a>
+        {% include "includes/copy_to_clipboard.html" with content=info css_classes="btn-link fw-medium ms-1" only_icon=True only %}
+    {% elif "phone" in mode %}
+        <a href="tel:{{ info|cut:" " }}" class="text-break">{{ info }}</a>
+        {% include "includes/copy_to_clipboard.html" with content=info|cut:" " css_classes="btn-link fw-medium ms-1" only_icon=True only %}
+    {% endif %}
+{% else %}
+    <i class="text-disabled">Non renseigné</i>
+{% endif %}

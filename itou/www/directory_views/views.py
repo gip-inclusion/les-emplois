@@ -137,3 +137,37 @@ def membership_detail(request, membership_kind, membership_id, template_name="di
         "matomo_custom_title": "Annuaire pro - Fiche personne",
     }
     return render(request, template_name, context)
+
+
+class ContactInfoMode(enum.StrEnum):
+    USER_EMAIL = "email"
+    USER_PHONE = "phone"
+    ORG_EMAIL = "org_email"
+    ORG_PHONE = "org_phone"
+
+
+@check_request(can_access_directory)
+@readonly_view
+def display_contact_info(
+    request, membership_kind, membership_id, mode, template_name="directory/includes/display_contact_info.html"
+):
+    if mode not in ContactInfoMode:
+        raise Http404
+
+    if membership_kind not in (MembershipKind.COMPANY, MembershipKind.PRESCRIBER):
+        raise Http404
+
+    origin = request.current_organization.coords
+    membership = get_object_or_404(directory_membership_qs(membership_kind, origin), id=membership_id)
+
+    match mode:
+        case ContactInfoMode.USER_EMAIL:
+            info = membership.user.email
+        case ContactInfoMode.USER_PHONE:
+            info = membership.user.phone
+        case ContactInfoMode.ORG_EMAIL:
+            info = membership.get_organization().email
+        case ContactInfoMode.ORG_PHONE:
+            info = membership.get_organization().phone
+
+    return render(request, template_name, {"info": info, "mode": mode})
