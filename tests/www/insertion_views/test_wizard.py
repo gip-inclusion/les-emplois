@@ -31,7 +31,12 @@ from itou.www.insertion_views.views import DORA_CAMPAIGN_SESSION_KEY, Orientatio
 from itou.www.job_seekers_views.enums import JobSeekerSessionKinds
 from tests.companies.factories import CompanyFactory, CompanyMembershipFactory
 from tests.geo.factories import create_qpv
-from tests.insertion.factories import GenericReferenceItemFactory, MobilizationEventFactory, ServiceFactory
+from tests.insertion.factories import (
+    DORA_INTERNAL_MOBILIZATION_KWARGS,
+    GenericReferenceItemFactory,
+    MobilizationEventFactory,
+    ServiceFactory,
+)
 from tests.prescribers.factories import PrescriberMembershipFactory
 from tests.users.factories import JobSeekerAssignmentFactory, JobSeekerFactory, PrescriberFactory
 from tests.utils.testing import get_session_name, parse_response_to_soup, pretty_indented
@@ -70,7 +75,7 @@ def test_orientation_wizard_happy_path(client, snapshot, mailoutbox):
         uid="test-orientation-wizard-uid",
         name="Service orientation wizard",
         updated_on="2025-01-15",
-        source__value="dora",
+        **DORA_INTERNAL_MOBILIZATION_KWARGS,
         structure__uid="test-structure-orientation-wizard-uid",
         structure__name="Structure orientation wizard",
         structure__updated_on="2025-01-15",
@@ -364,7 +369,7 @@ def test_orientation_select_job_seeker_redirects_when_external_link_preferred(cl
 )
 def test_orientation_select_job_seeker_dora_modal(client, query, shown):
     prescriber = PrescriberFactory()
-    service = ServiceFactory(source__value="dora")
+    service = ServiceFactory(**DORA_INTERNAL_MOBILIZATION_KWARGS)
     client.force_login(prescriber)
 
     response = client.get(
@@ -384,7 +389,7 @@ def test_orientation_select_job_seeker_dora_modal(client, query, shown):
 )
 def test_orientation_select_job_seeker_stores_dora_campaign(client, query, flagged):
     prescriber = PrescriberFactory()
-    service = ServiceFactory(source__value="dora")
+    service = ServiceFactory(**DORA_INTERNAL_MOBILIZATION_KWARGS)
     client.force_login(prescriber)
 
     client.get(
@@ -1025,7 +1030,7 @@ def test_conformity_step_when_api_particulier_is_down(client, respx_mock):
 
 def test_zendesk_widget_not_registered_without_the_campaign_param(client):
     prescriber = PrescriberFactory()
-    service = ServiceFactory(source__value="dora")
+    service = ServiceFactory(**DORA_INTERNAL_MOBILIZATION_KWARGS)
     client.force_login(prescriber)
 
     response = client.get(
@@ -1040,7 +1045,7 @@ def test_zendesk_widget_registered_on_every_orientation_tunnel_page(client):
     prescriber = PrescriberFactory()
     job_seeker = JobSeekerFactory()
     JobSeekerAssignmentFactory(job_seeker=job_seeker, professional=prescriber)
-    service = ServiceFactory(source__value="dora")
+    service = ServiceFactory(**DORA_INTERNAL_MOBILIZATION_KWARGS)
     client.force_login(prescriber)
 
     needle = "tarteaucitron.services.zendesk"
