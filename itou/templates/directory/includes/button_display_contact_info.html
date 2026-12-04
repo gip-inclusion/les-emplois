@@ -1,0 +1,16 @@
+<button type="button"
+        class="btn-link btn-ico"
+        hx-get="{% url "directory:display_contact_info" membership.kind membership.pk mode %}"
+        hx-swap="outerHTML">
+    <div class="stable-text">
+        {% if "email" in mode %}
+            <span>Afficher l’adresse e-mail</span>
+        {% else %}
+            <span>Afficher le téléphone</span>
+        {% endif %}
+    </div>
+    <div class="loading-text">
+        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+        <span>Affichage en cours</span>
+    </div>
+</button>

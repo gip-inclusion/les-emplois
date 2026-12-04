@@ -1,0 +1,12 @@
+{% load format_filters %}
+{% if info %}
+    {% if "phone" in mode %}
+        <strong class="text-truncate">{{ info|format_phone }}</strong>
+        {% include "includes/copy_to_clipboard.html" with content=info|cut:" " css_classes="btn-link fw-medium ms-1" only_icon=True only %}
+    {% else %}
+        <strong class="text-truncate">{{ info }}</strong>
+        {% include "includes/copy_to_clipboard.html" with content=info css_classes="btn-link fw-medium ms-1" only_icon=True only %}
+    {% endif %}
+{% else %}
+    <i class="text-disabled">Non renseigné</i>
+{% endif %}

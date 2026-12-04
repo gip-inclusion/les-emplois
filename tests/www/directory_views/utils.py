@@ -2,7 +2,15 @@ import random
 
 from django.contrib.gis.geos import Point
 
-from itou.www.directory_views.views import DIRECTORY_RADIUS_KM
+from itou.companies.models import CompanyMembership
+from itou.prescribers.models import PrescriberMembership
+from itou.www.directory_views.views import DIRECTORY_RADIUS_KM, MembershipKind
+
+
+MEMBERSHIP_TO_KIND = {
+    CompanyMembership: MembershipKind.COMPANY,
+    PrescriberMembership: MembershipKind.PRESCRIBER,
+}
 
 
 # https://stackoverflow.com/a/8477438

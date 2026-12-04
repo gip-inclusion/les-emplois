@@ -118,7 +118,27 @@ def test_card_display(client, snapshot):
         orienteur_membership,
     ]
 
-    page = parse_response_to_soup(response, "#people-search-results")
+    page = parse_response_to_soup(
+        response,
+        "#people-search-results",
+        replace_in_attr=[
+            (
+                "href",
+                f"/directory/company/{company_membership.pk}",
+                "/directory/company/[PK of CompanyMembership]",
+            ),
+            (
+                "href",
+                f"/directory/prescriber/{authorized_prescriber_membership.pk}",
+                "/directory/prescriber/[PK of PrescriberMembership]",
+            ),
+            (
+                "href",
+                f"/directory/prescriber/{orienteur_membership.pk}",
+                "/directory/prescriber/[PK of PrescriberMembership]",
+            ),
+        ],
+    )
     assert page.prettify() == snapshot
 
 
