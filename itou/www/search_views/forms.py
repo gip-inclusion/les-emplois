@@ -14,6 +14,7 @@ from itou.common_apps.address.departments import (
     format_district,
 )
 from itou.companies.enums import CompanyKind, ContractType, JobSourceTag
+from itou.insertion.search import THEMATIC_ALIASES
 from itou.jobs.models import ROME_DOMAINS
 from itou.prescribers.enums import PrescriberOrganizationCategory
 from itou.search.models import MAX_SAVED_SEARCHES_COUNT, SavedSearch
@@ -236,10 +237,23 @@ class ServiceSearchForm(forms.Form):
         label="Entrez un mot-clé",
         widget=forms.TextInput(attrs={"placeholder": "Mot-clé, nom de structure, thématique"}),
         required=False,
+        strip=True,
+    )
+    use_keyword = forms.BooleanField(
+        label="Services qui contiennent le mot-clé",
+        initial=True,
+        required=False,
+        widget=forms.CheckboxInput(attrs={"class": "d-none"}),
     )
     categories = forms.MultipleChoiceField(
         choices=[(c.value, c.label) for c in data_inclusion_v1.Categorie],
         label="Thématique",
+        widget=forms.CheckboxSelectMultiple,
+        required=False,
+    )
+    thematics = forms.MultipleChoiceField(
+        choices=[(t.value, t.label) for t in data_inclusion_v1.Thematique],
+        label="Besoins",
         widget=forms.CheckboxSelectMultiple,
         required=False,
     )
@@ -262,16 +276,32 @@ class ServiceSearchForm(forms.Form):
         widget=forms.CheckboxSelectMultiple,
     )
 
-    def __init__(self, data=None, *args, **kwargs):
+    def __init__(self, data=None, keyword_from_get=None, *args, **kwargs):
         if data is not None:
             data = data.copy()
             data.setdefault("reception", self.base_fields["reception"].initial)
-
         super().__init__(data, *args, **kwargs)
+
+        if keyword_from_get or data is not None and data.get("keyword"):
+            keyword = keyword_from_get or data.get("keyword")  # FIXME: security issue?
+            self.fields["use_keyword"].label = f"Services qui contiennent « {keyword} »"
+
+            filtered_choices = [
+                choice
+                for choice in self.fields["thematics"]._choices
+                if any(synonym.casefold() == keyword.casefold() for synonym in THEMATIC_ALIASES.get(choice[0], []))
+            ]
+
+            sorted_choices = {
+                c: [choice for choice in filtered_choices if choice[0].startswith(c.value)]
+                for c in data_inclusion_v1.Categorie
+            }
+            sorted_choices = {c: v for c, v in sorted_choices.items() if v}
+            self.fields["thematics"].choices = sorted_choices
 
     def clean(self):
         cleaned_data = super().clean()
-        if not cleaned_data.get("city") and not cleaned_data.get("keyword"):
+        if not cleaned_data.get("city") and (not cleaned_data.get("keyword") or not cleaned_data.get("use_keyword")):
             raise forms.ValidationError("Veuillez renseigner une ville et/ou un mot-clé.")
 
 

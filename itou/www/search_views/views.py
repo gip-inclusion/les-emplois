@@ -8,7 +8,7 @@ from django.conf import settings
 from django.contrib.auth.decorators import login_not_required
 from django.contrib.gis.db.models.functions import Distance
 from django.db.models import Case, F, Prefetch, Q, When
-from django.http import HttpResponseRedirect, QueryDict
+from django.http import Http404, HttpResponseRedirect, QueryDict
 from django.shortcuts import render
 from django.template.response import TemplateResponse
 from django.urls import reverse
@@ -419,19 +419,25 @@ def _must_refresh_funding_labels_filter(request):
 @readonly_view
 def search_services_results(request, template_name="search/services/results.html"):
     city, keyword = None, None
-    form = ServiceSearchForm(data=request.GET or None)
+    form = ServiceSearchForm(
+        data=request.GET or None,
+        auto_id="id_services_%s",  # a js script is shared between search_home.html and the services/results.html
+    )
     services = Service.objects.none()
     display_funding_labels_filter = False
 
     if form.is_valid():
         city = form.cleaned_data["city"]
-        keyword = form.cleaned_data["keyword"]
-        if categories := form.cleaned_data["categories"]:
-            thematics = [
-                t.value for t in data_inclusion_v1.Thematique if any([t.value.startswith(c) for c in categories])
-            ]
-        else:
-            thematics = [t.value for t in data_inclusion_v1.Thematique]
+        keyword = form.cleaned_data["keyword"] if form.cleaned_data["use_keyword"] else None
+
+        thematics = form.cleaned_data["thematics"]
+        if not thematics:
+            if categories := form.cleaned_data["categories"]:
+                thematics = [
+                    t.value for t in data_inclusion_v1.Thematique if any([t.value.startswith(c) for c in categories])
+                ]
+            else:
+                thematics = [t.value for t in data_inclusion_v1.Thematique]
         reception = form.cleaned_data["reception"]
         if reception == form.RECEPTION_ALL_VALUE:
             reception = ""
@@ -488,6 +494,31 @@ def search_services_results(request, template_name="search/services/results.html
         request,
         "search/services/includes/results.html" if request.htmx and not request.htmx.boosted else template_name,
         context,
+    )
+
+
+@login_not_required
+@readonly_view
+def search_services_dropdown(request):
+    if not request.htmx:
+        raise Http404
+    context = {}
+    action = "show"  # default for now: always show
+    data = request.GET.copy()
+    if data.get("keyword"):
+        [keyword] = data.pop("keyword")
+        form = ServiceSearchForm(
+            data=data or None,
+            keyword_from_get=keyword,
+            auto_id="id_services_%s",  # a js script is shared between search_home.html and the services/results.html
+        )
+        context |= {"form": form}
+    context |= {"action": action}
+    print(context)
+    return TemplateResponse(
+        request,
+        "search/services/includes/search_form.html#keyword-dropdown",
+        context=context,
     )
 
 
