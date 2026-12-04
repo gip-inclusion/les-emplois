@@ -146,11 +146,12 @@ class TestOrganizationTransfer:
             prescribers_models.PrescriberOrganization: {
                 (insertion_models.MobilizationEmail, "sender_prescriber_organization"),
                 (insertion_models.MobilizationEvent, "prescriber_organization"),
-                (users_models.User, "authorization_status_set"),
                 (users_models.User, "created_prescriber_organization_set"),
                 (users_models.User, "prescriberorganization"),  # handled through `PrescriberMembership`
                 (City, "prescriberorganization"),
                 (NotificationSettings, "prescriber_organization"),
+                (prescribers_models.PrescriberAuthorizationLog, "organization"),
+                (prescribers_models.PrescriberAuthorizationLog, "user_prescriber_organization"),
             },
         }
 

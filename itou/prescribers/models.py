@@ -3,7 +3,7 @@ from django.contrib.contenttypes.fields import GenericRelation
 from django.contrib.postgres.search import TrigramSimilarity
 from django.core.exceptions import ValidationError
 from django.db import models
-from django.db.models import Exists, OuterRef
+from django.db.models import Exists, OuterRef, Q
 from django.urls import reverse
 from django.utils.http import urlencode
 
@@ -20,6 +20,8 @@ from itou.prescribers.enums import (
     DGFT_SAFIR_CODE,
     DRFT_SAFIR_CODES,
     DTFT_SAFIR_CODE_TO_DEPARTMENTS,
+    PrescriberAuthorizationLogSource,
+    PrescriberAuthorizationLogStatus,
     PrescriberAuthorizationStatus,
     PrescriberOrganizationKind,
     categories_for_kind,
@@ -178,15 +180,6 @@ class PrescriberOrganization(AddressMixin, OrganizationAbstract):
         choices=PrescriberAuthorizationStatus.choices,
         default=PrescriberAuthorizationStatus.NOT_SET,
     )
-    authorization_updated_at = models.DateTimeField(verbose_name="date de MAJ du statut de l'habilitation", null=True)
-    authorization_updated_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        verbose_name="dernière MAJ de l'habilitation par",
-        related_name="authorization_status_set",
-        null=True,
-        blank=True,
-        on_delete=models.RESTRICT,  # Only staff can update it, and we shouldn't delete one of those accounts
-    )
 
     # Use the generic relation to let NotificationSettings being collected on deletion
     notification_settings = GenericRelation(
@@ -252,14 +245,6 @@ class PrescriberOrganization(AddressMixin, OrganizationAbstract):
             ),
         ]
 
-    def save(self, *args, **kwargs):
-        if (
-            self.authorization_status == PrescriberAuthorizationStatus.VALIDATED
-            and self.kind == PrescriberOrganizationKind.ODC
-        ):
-            self.is_brsa = True
-        return super().save(*args, **kwargs)
-
     def clean(self, *args, **kwargs):
         super().clean()
         self.clean_code_safir_pole_emploi()
@@ -285,6 +270,14 @@ class PrescriberOrganization(AddressMixin, OrganizationAbstract):
     @property
     def is_authorized(self):
         return self.authorization_status == PrescriberAuthorizationStatus.VALIDATED
+
+    @property
+    def authorization_validator(self):
+        if self.kind == PrescriberOrganizationKind.ODC:
+            return "le service social du Conseil départemental"
+        if self.kind == PrescriberOrganizationKind.OHPD:
+            return "votre DDETS"
+        return "notre équipe"
 
     @property
     def accompaniment_categories(self):
@@ -389,6 +382,141 @@ class PrescriberOrganization(AddressMixin, OrganizationAbstract):
 
     def get_documentation_link(self):
         return "https://aide.emplois.inclusion.beta.gouv.fr/hc/fr/articles/14737265161617"
+
+    def accept_authorization(self, request, source):
+        self.authorization_logs.create(
+            user=request.user,
+            source=source,
+            authorization_kind=self.kind,
+            new_status=PrescriberAuthorizationStatus.VALIDATED,
+        )
+        self.authorization_status = PrescriberAuthorizationStatus.VALIDATED
+        if self.kind == PrescriberOrganizationKind.ODC:
+            # This field will be removed soon
+            self.is_brsa = True
+            self.save(update_fields=["authorization_status", "updated_at", "is_brsa"])
+        else:
+            self.save(update_fields=["authorization_status", "updated_at"])
+        self.validated_prescriber_organization_email().send()
+
+    def refuse_authorization(self, request, source):
+        self.authorization_logs.create(
+            user=request.user,
+            source=source,
+            authorization_kind=self.kind,
+            new_status=PrescriberAuthorizationStatus.REFUSED,
+        )
+        self.authorization_status = PrescriberAuthorizationStatus.REFUSED
+        self.kind = PrescriberOrganizationKind.OTHER
+        if self.is_brsa:
+            # This field will be removed soon
+            self.is_brsa = False
+            self.save(update_fields=["authorization_status", "kind", "updated_at", "is_brsa"])
+        else:
+            self.save(update_fields=["authorization_status", "kind", "updated_at"])
+        self.refused_prescriber_organization_email().send()
+
+
+class PrescriberAuthorizationLog(models.Model):
+    organization = models.ForeignKey(
+        PrescriberOrganization, on_delete=models.CASCADE, related_name="authorization_logs"
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name="authored_authorization_logs",
+        null=True,
+        on_delete=models.RESTRICT,  # For traceability and accountability
+    )
+    user_prescriber_organization = models.ForeignKey(
+        "PrescriberOrganization",
+        verbose_name="organisation prescriptrice à l'origine de la MAJ de l'habilitation",
+        related_name="authored_authorization_logs",
+        null=True,
+        blank=True,
+        on_delete=models.RESTRICT,  # For traceability and accountability
+    )
+    user_institution = models.ForeignKey(
+        "institutions.Institution",
+        verbose_name="institution à l'origine de la MAJ de l'habilitation",
+        related_name="authored_authorization_logs",
+        null=True,
+        blank=True,
+        on_delete=models.RESTRICT,  # For traceability and accountability
+    )
+    timestamp = models.DateTimeField(
+        verbose_name="date de MAJ du statut de l'habilitation",
+        null=True,
+        auto_now_add=True,
+    )
+    authorization_kind = models.CharField(
+        verbose_name="type d'habilitation",
+        choices=PrescriberOrganizationKind.choices,
+    )
+    new_status = models.CharField(
+        verbose_name="nouveau statut de l'habilitation",
+        choices=PrescriberAuthorizationLogStatus.choices,
+    )
+    source = models.CharField(
+        verbose_name="source de l'action",
+        choices=PrescriberAuthorizationLogSource.choices,
+    )
+
+    @property
+    def updated_by_org(self):
+        return self.user_prescriber_organization or self.user_institution
+
+    class Meta:
+        verbose_name = "log de modification d'habilitations"
+        constraints = [
+            models.CheckConstraint(
+                name="user_prescriber_organization_and_user_institution_not_both_set",
+                condition=models.Q(user_prescriber_organization__isnull=True)
+                | models.Q(user_institution__isnull=True),
+                violation_error_message=(
+                    "Les champs user_prescriber_organization et user_institution ne peuvent pas "
+                    "être tous deux renseignés."
+                ),
+            ),
+            models.CheckConstraint(
+                name="prescriber_authorization_log_new_status_invalid",
+                condition=Q(new_status__in=PrescriberAuthorizationLogStatus.values),
+                violation_error_message='Le nouveau statut est nécessairement "Validé" ou "Refusé".',
+            ),
+            models.CheckConstraint(
+                name="prescriber_authorization_log_authorization_kind_invalid",
+                condition=~Q(authorization_kind__in=[PrescriberOrganizationKind.OTHER, ""]),
+                violation_error_message='Le type ne peut pas être "Autre" ou "".',
+            ),
+            models.CheckConstraint(
+                name="prescriber_authorization_log_source_user_consistency",
+                condition=Q(
+                    source__in=[PrescriberAuthorizationLogSource.ADMIN, PrescriberAuthorizationLogSource.PROFESSIONAL],
+                    user__isnull=False,
+                )
+                | Q(source=PrescriberAuthorizationLogSource.FT_SYNC, user__isnull=True),
+                violation_error_message="La source et le champ user ne sont pas cohérents.",
+            ),
+            models.CheckConstraint(
+                name="prescriber_authorization_log_user_org_consistency",
+                condition=Q(
+                    Q(user_prescriber_organization__isnull=True, user_institution__isnull=True)
+                    & ~Q(source=PrescriberAuthorizationLogSource.PROFESSIONAL)
+                )
+                | Q(
+                    ~Q(user_prescriber_organization__isnull=True, user_institution__isnull=True)
+                    & Q(source=PrescriberAuthorizationLogSource.PROFESSIONAL),
+                ),
+                violation_error_message=(
+                    "Un des champs user_prescriber_organization ou user_institution doit être renseigné "
+                    'quand la source est "PROFESSIONAL".'
+                ),
+            ),
+            models.CheckConstraint(
+                name="prescriber_authorization_log_has_source",
+                violation_error_message="La source est incorrecte.",
+                condition=models.Q(source__in=PrescriberAuthorizationLogSource),
+            ),
+        ]
 
 
 class PrescriberMembership(MembershipAbstract):

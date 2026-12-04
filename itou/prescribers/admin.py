@@ -1,16 +1,26 @@
 from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied
-from django.db.models import Count
+from django.db.models import Count, F, OuterRef, Q, Subquery
 from django.http import HttpResponseRedirect
 from django.urls import path, reverse
-from django.utils.timezone import now
 
 from itou.common_apps.organizations.admin import HasMembersFilter, MembersInline, OrganizationAdmin
 from itou.common_apps.organizations.views import BaseTransferView
 from itou.prescribers.admin_forms import PrescriberOrganizationAdminForm
-from itou.prescribers.enums import PrescriberAuthorizationStatus, PrescriberOrganizationKind
-from itou.prescribers.models import PrescriberMembership, PrescriberOrganization
-from itou.utils.admin import CreatedOrUpdatedByMixin, ItouGISMixin, PkSupportRemarkInline
+from itou.prescribers.enums import (
+    PrescriberAuthorizationLogSource,
+    PrescriberAuthorizationStatus,
+    PrescriberOrganizationKind,
+)
+from itou.prescribers.models import PrescriberAuthorizationLog, PrescriberMembership, PrescriberOrganization
+from itou.utils.admin import (
+    CreatedOrUpdatedByMixin,
+    InconsistencyCheckMixin,
+    ItouGISMixin,
+    ItouTabularInline,
+    PkSupportRemarkInline,
+    ReadonlyMixin,
+)
 from itou.utils.apis.exceptions import GeocodingDataError
 
 
@@ -115,8 +125,23 @@ class PrescriberOrganizationMembersInline(MembersInline):
         )
 
 
+class PrescriberAuthorizationLogInline(ReadonlyMixin, ItouTabularInline):
+    model = PrescriberAuthorizationLog
+    extra = 0
+    fields = (
+        "timestamp",
+        "user",
+        "user_prescriber_organization",
+        "user_institution",
+        "new_status",
+        "authorization_kind",
+    )
+    readonly_fields = fields
+    fk_name = "organization"
+
+
 @admin.register(PrescriberOrganization)
-class PrescriberOrganizationAdmin(ItouGISMixin, CreatedOrUpdatedByMixin, OrganizationAdmin):
+class PrescriberOrganizationAdmin(InconsistencyCheckMixin, ItouGISMixin, CreatedOrUpdatedByMixin, OrganizationAdmin):
     class Media:
         css = {"all": ("css/itou-admin.css",)}
 
@@ -164,8 +189,6 @@ class PrescriberOrganizationAdmin(ItouGISMixin, CreatedOrUpdatedByMixin, Organiz
                     "created_at",
                     "updated_at",
                     "authorization_status",
-                    "authorization_updated_at",
-                    "authorization_updated_by",
                     "is_searchable",
                 )
             },
@@ -174,6 +197,7 @@ class PrescriberOrganizationAdmin(ItouGISMixin, CreatedOrUpdatedByMixin, Organiz
     inlines = (
         PrescriberOrganizationMembersInline,
         PkSupportRemarkInline,
+        PrescriberAuthorizationLogInline,
     )
     list_display = ("pk", "siret", "name", "kind", "post_code", "city", "department", "is_authorized", "member_count")
     list_display_links = ("pk", "name")
@@ -196,8 +220,6 @@ class PrescriberOrganizationAdmin(ItouGISMixin, CreatedOrUpdatedByMixin, Organiz
         "updated_at",
         "is_authorized",
         "authorization_status",
-        "authorization_updated_at",
-        "authorization_updated_by",
         "geocoding_score",
     )
     search_fields = (
@@ -210,6 +232,30 @@ class PrescriberOrganizationAdmin(ItouGISMixin, CreatedOrUpdatedByMixin, Organiz
         "post_code",
         "address_line_1",
     )
+
+    INCONSISTENCY_CHECKS = [
+        (
+            "Status d'habilitation incorrect",
+            lambda q: (
+                q.filter(
+                    authorization_status__in=[
+                        PrescriberAuthorizationStatus.VALIDATED,
+                        PrescriberAuthorizationStatus.REFUSED,
+                    ]
+                )
+                .annotate(
+                    last_log_status=Subquery(
+                        PrescriberAuthorizationLog.objects.filter(
+                            organization=OuterRef("pk"),
+                        )
+                        .order_by("-timestamp")
+                        .values("new_status")[:1]
+                    )
+                )
+                .filter(Q(last_log_status=None) | ~Q(authorization_status=F("last_log_status")))
+            ),
+        ),
+    ]
 
     def save_model(self, request, obj, form, change):
         if change:
@@ -259,24 +305,7 @@ class PrescriberOrganizationAdmin(ItouGISMixin, CreatedOrUpdatedByMixin, Organiz
         if "_authorization_action_refuse" in request.POST:
             # Same checks in change_form template to display the button
             if request.user.is_itou_admin or obj.has_pending_authorization():
-                if (
-                    self.get_queryset(request)
-                    .filter(siret=obj.siret, kind=PrescriberOrganizationKind.OTHER)
-                    .exclude(pk=obj.pk)
-                    .exists()
-                ):
-                    msg = (
-                        "Impossible de refuser cette habilitation: cela changerait son type vers « Autre » "
-                        "et une autre organisation de type « Autre » a le même SIRET."
-                    )
-                    self.message_user(request, msg, messages.ERROR)
-                    return HttpResponseRedirect(request.get_full_path())
-                obj.authorization_status = PrescriberAuthorizationStatus.REFUSED
-                obj.authorization_updated_at = now()
-                obj.authorization_updated_by = request.user
-                obj.kind = PrescriberOrganizationKind.OTHER
-                obj.save()
-                obj.refused_prescriber_organization_email().send()
+                obj.refuse_authorization(request, source=PrescriberAuthorizationLogSource.ADMIN)
             else:
                 raise PermissionDenied()
 
@@ -290,11 +319,7 @@ class PrescriberOrganizationAdmin(ItouGISMixin, CreatedOrUpdatedByMixin, Organiz
                     )
                     self.message_user(request, msg, messages.ERROR)
                     return HttpResponseRedirect(request.get_full_path())
-                obj.authorization_status = PrescriberAuthorizationStatus.VALIDATED
-                obj.authorization_updated_at = now()
-                obj.authorization_updated_by = request.user
-                obj.save()
-                obj.validated_prescriber_organization_email().send()
+                obj.accept_authorization(request, source=PrescriberAuthorizationLogSource.ADMIN)
             else:
                 raise PermissionDenied()
 

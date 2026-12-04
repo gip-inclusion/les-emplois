@@ -202,14 +202,14 @@
       'model': 'otp.ResetRequestTransitionLog',
     }),
     dict({
+      'field': 'user',
+      'hidden': False,
+      'model': 'prescribers.PrescriberAuthorizationLog',
+    }),
+    dict({
       'field': 'updated_by',
       'hidden': False,
       'model': 'prescribers.PrescriberMembership',
-    }),
-    dict({
-      'field': 'authorization_updated_by',
-      'hidden': False,
-      'model': 'prescribers.PrescriberOrganization',
     }),
     dict({
       'field': 'created_by',

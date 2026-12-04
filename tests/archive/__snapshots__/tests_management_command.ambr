@@ -1183,8 +1183,8 @@
                               LIMIT 1)
                            OR EXISTS
                              (SELECT %s AS "a"
-                              FROM "prescribers_prescriberorganization" "U0"
-                              WHERE "U0"."authorization_updated_by_id" = ("users_user"."id")
+                              FROM "prescribers_prescriberauthorizationlog" "U0"
+                              WHERE "U0"."user_id" = ("users_user"."id")
                               LIMIT 1)
                            OR EXISTS
                              (SELECT %s AS "a"
@@ -2121,17 +2121,25 @@
           'Command.execute[utils/command.py]',
         ]),
         'sql': '''
-          SELECT "prescribers_prescriberorganization"."id"
-          FROM "prescribers_prescriberorganization"
-          WHERE "prescribers_prescriberorganization"."authorization_updated_by_id" IN (%s,
-                                                                                       %s,
-                                                                                       %s,
-                                                                                       %s,
-                                                                                       %s,
-                                                                                       %s,
-                                                                                       %s,
-                                                                                       %s,
-                                                                                       %s)
+          SELECT "prescribers_prescriberauthorizationlog"."id",
+                 "prescribers_prescriberauthorizationlog"."organization_id",
+                 "prescribers_prescriberauthorizationlog"."user_id",
+                 "prescribers_prescriberauthorizationlog"."user_prescriber_organization_id",
+                 "prescribers_prescriberauthorizationlog"."user_institution_id",
+                 "prescribers_prescriberauthorizationlog"."timestamp",
+                 "prescribers_prescriberauthorizationlog"."authorization_kind",
+                 "prescribers_prescriberauthorizationlog"."new_status",
+                 "prescribers_prescriberauthorizationlog"."source"
+          FROM "prescribers_prescriberauthorizationlog"
+          WHERE "prescribers_prescriberauthorizationlog"."user_id" IN (%s,
+                                                                       %s,
+                                                                       %s,
+                                                                       %s,
+                                                                       %s,
+                                                                       %s,
+                                                                       %s,
+                                                                       %s,
+                                                                       %s)
           ORDER BY RANDOM() ASC
         ''',
       }),
