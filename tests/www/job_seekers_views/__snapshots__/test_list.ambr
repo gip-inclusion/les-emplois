@@ -837,13 +837,8 @@
       }),
       dict({
         'origin': list([
-          'Approval.is_suspended[approvals/models.py]',
-          'Approval.state[approvals/models.py]',
-          'approval_state_badge[utils/templatetags/badges.py]',
-          'SimpleNode[eligibility/includes/iae/eligibility_badge.html]',
-          'IfNode[eligibility/includes/iae/eligibility_badge.html]',
-          'WithNode[eligibility/includes/iae/eligibility_badge.html]',
-          'IncludeNode[job_seekers_views/includes/eligibility_diagnosis.html]',
+          'EligibilityDiagnosis.considered_to_expire_at[eligibility/models/iae.py]',
+          'VariableNode[job_seekers_views/includes/eligibility_diagnosis.html]',
           'IfNode[job_seekers_views/includes/eligibility_diagnosis.html]',
           'IncludeNode[job_seekers_views/details.html]',
           'IfNode[job_seekers_views/details.html]',
@@ -851,11 +846,28 @@
           'ExtendsNode[job_seekers_views/details.html]',
         ]),
         'sql': '''
-          SELECT %s AS "a"
-          FROM "approvals_suspension"
-          WHERE ("approvals_suspension"."approval_id" = %s
-                 AND "approvals_suspension"."end_at" >= %s
-                 AND "approvals_suspension"."start_at" <= %s)
+          SELECT "approvals_approval"."id",
+                 "approvals_approval"."start_at",
+                 "approvals_approval"."end_at",
+                 "approvals_approval"."created_at",
+                 "approvals_approval"."number",
+                 "approvals_approval"."pe_notification_status",
+                 "approvals_approval"."pe_notification_time",
+                 "approvals_approval"."pe_notification_endpoint",
+                 "approvals_approval"."pe_notification_exit_code",
+                 "approvals_approval"."user_id",
+                 "approvals_approval"."created_by_id",
+                 "approvals_approval"."origin",
+                 "approvals_approval"."eligibility_diagnosis_id",
+                 "approvals_approval"."updated_at",
+                 "approvals_approval"."origin_siae_siret",
+                 "approvals_approval"."origin_siae_kind",
+                 "approvals_approval"."origin_sender_kind",
+                 "approvals_approval"."origin_prescriber_organization_kind",
+                 "approvals_approval"."public_id"
+          FROM "approvals_approval"
+          WHERE "approvals_approval"."eligibility_diagnosis_id" = %s
+          ORDER BY "approvals_approval"."id" ASC
           LIMIT 1
         ''',
       }),
@@ -1966,13 +1978,8 @@
       }),
       dict({
         'origin': list([
-          'Approval.is_suspended[approvals/models.py]',
-          'Approval.state[approvals/models.py]',
-          'approval_state_badge[utils/templatetags/badges.py]',
-          'SimpleNode[eligibility/includes/iae/eligibility_badge.html]',
-          'IfNode[eligibility/includes/iae/eligibility_badge.html]',
-          'WithNode[eligibility/includes/iae/eligibility_badge.html]',
-          'IncludeNode[job_seekers_views/includes/eligibility_diagnosis.html]',
+          'EligibilityDiagnosis.considered_to_expire_at[eligibility/models/iae.py]',
+          'VariableNode[job_seekers_views/includes/eligibility_diagnosis.html]',
           'IfNode[job_seekers_views/includes/eligibility_diagnosis.html]',
           'IncludeNode[job_seekers_views/details.html]',
           'IfNode[job_seekers_views/details.html]',
@@ -1980,11 +1987,28 @@
           'ExtendsNode[job_seekers_views/details.html]',
         ]),
         'sql': '''
-          SELECT %s AS "a"
-          FROM "approvals_suspension"
-          WHERE ("approvals_suspension"."approval_id" = %s
-                 AND "approvals_suspension"."end_at" >= %s
-                 AND "approvals_suspension"."start_at" <= %s)
+          SELECT "approvals_approval"."id",
+                 "approvals_approval"."start_at",
+                 "approvals_approval"."end_at",
+                 "approvals_approval"."created_at",
+                 "approvals_approval"."number",
+                 "approvals_approval"."pe_notification_status",
+                 "approvals_approval"."pe_notification_time",
+                 "approvals_approval"."pe_notification_endpoint",
+                 "approvals_approval"."pe_notification_exit_code",
+                 "approvals_approval"."user_id",
+                 "approvals_approval"."created_by_id",
+                 "approvals_approval"."origin",
+                 "approvals_approval"."eligibility_diagnosis_id",
+                 "approvals_approval"."updated_at",
+                 "approvals_approval"."origin_siae_siret",
+                 "approvals_approval"."origin_siae_kind",
+                 "approvals_approval"."origin_sender_kind",
+                 "approvals_approval"."origin_prescriber_organization_kind",
+                 "approvals_approval"."public_id"
+          FROM "approvals_approval"
+          WHERE "approvals_approval"."eligibility_diagnosis_id" = %s
+          ORDER BY "approvals_approval"."id" ASC
           LIMIT 1
         ''',
       }),

@@ -2571,74 +2571,60 @@
                                               </li>
                                           </ul>
                                       </div>
-                                      <div class="c-box mb-3 mb-md-4">
-                                          <div class="row">
-                                              <div class="col-12 col-sm">
-                                                  <h3 class="mb-2 mb-md-0">
-                                                      Éligibilité public prioritaire GEIQ
-                                                  </h3>
-                                              </div>
-                                              <div class="col-12 col-sm-auto">
-                                                  <span class="badge badge-sm rounded-pill bg-warning-lighter text-warning">
-                                                      <i aria-hidden="true" class="ri-error-warning-line">
-                                                      </i>
-                                                      Éligibilité GEIQ non confirmée
+                                      <ul class="list-data mb-3">
+                                          <li>
+                                              <small>
+                                                  Renseigné par
+                                              </small>
+                                              <div>
+                                                  <strong>
+                                                      MICHEL Jean (ACME Inc.)
+                                                  </strong>
+                                                  <span class="d-block text-muted fs-sm">
+                                                      Le 14/08/2024
                                                   </span>
                                               </div>
-                                          </div>
-                                          <p class="fs-sm">
-                                              Renseignée le 14/08/2024 par MICHEL Jean
-                                          </p>
-                                          <ul class="list-data mb-3">
-                                              <li>
-                                                  <small>
-                                                      Durée de validité
-                                                  </small>
-                                                  <strong>
-                                                      du 14/08/2024 au 14/02/2025
-                                                  </strong>
-                                              </li>
-                                              <li>
-                                                  <small>
-                                                      Critères administratifs
-                                                      <i aria-label="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic, elle a peut-être changé depuis cette date." class="ri-information-line text-info" data-bs-title="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic, elle a peut-être changé depuis cette date." data-bs-toggle="tooltip" role="button" tabindex="0">
-                                                      </i>
-                                                  </small>
-                                                  <i class="text-disabled">
-                                                      Le prescripteur habilité n’a pas renseigné de critères.
+                                          </li>
+                                          <li>
+                                              <small>
+                                                  Durée de validité
+                                              </small>
+                                              <strong>
+                                                  du 14/08/2024 au 14/02/2025
+                                              </strong>
+                                          </li>
+                                          <li>
+                                              <small>
+                                                  Critères administratifs
+                                                  <i aria-label="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic, elle a peut-être changé depuis cette date." class="ri-information-line text-info" data-bs-title="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic, elle a peut-être changé depuis cette date." data-bs-toggle="tooltip" role="button" tabindex="0">
                                                   </i>
-                                              </li>
-                                              <li>
-                                                  <small>
-                                                      Type
-                                                  </small>
-                                                  <strong>
-                                                      GEIQ
-                                                  </strong>
-                                              </li>
-                                          </ul>
-                                          <div class="alert alert-info mt-4" role="status">
-                                              <div class="row">
-                                                  <div class="col-auto pe-0">
-                                                      <i aria-hidden="true" class="ri-information-line ri-xl text-info">
-                                                      </i>
-                                                  </div>
-                                                  <div class="col">
-                                                      <p class="mb-2">
-                                                          <strong>
-                                                              Aide à l'accompagement GEIQ
-                                                          </strong>
-                                                      </p>
-                                                      <p class="mb-0">
-                                                          Les critères que vous avez sélectionnés vous donnent droit en cas d’embauche,
+                                              </small>
+                                              <i class="text-disabled">
+                                                  Le prescripteur habilité n’a pas renseigné de critères.
+                                              </i>
+                                          </li>
+                                      </ul>
+                                      <div class="alert alert-info mt-4" role="status">
+                                          <div class="row">
+                                              <div class="col-auto pe-0">
+                                                  <i aria-hidden="true" class="ri-information-line ri-xl text-info">
+                                                  </i>
+                                              </div>
+                                              <div class="col">
+                                                  <p class="mb-2">
+                                                      <strong>
+                                                          Aide à l'accompagement GEIQ
+                                                      </strong>
+                                                  </p>
+                                                  <p class="mb-0">
+                                                      Les critères que vous avez sélectionnés vous donnent droit en cas d’embauche,
               
               à une aide financière de l’État s’élevant à
-                                                          <b>
-                                                              0 €
-                                                          </b>
-                                                          (sous réserve de la contractualisation initialement prévue et de l’enveloppe disponible).
-                                                      </p>
-                                                  </div>
+                                                      <b>
+                                                          0 €
+                                                      </b>
+                                                      (sous réserve de la contractualisation initialement prévue et de l’enveloppe disponible).
+                                                  </p>
                                               </div>
                                           </div>
                                       </div>
@@ -2941,54 +2927,39 @@
                                               </li>
                                           </ul>
                                       </div>
-                                      <div class="c-box mb-3 mb-md-4">
-                                          <div class="row">
-                                              <div class="col-12 col-sm">
-                                                  <h3 class="mb-2 mb-md-0">
-                                                      Éligibilité à l'IAE
-                                                  </h3>
-                                              </div>
-                                              <div class="col-12 col-sm-auto">
-                                                  <span class="badge badge-sm rounded-pill bg-success-lighter text-success">
-                                                      <i aria-hidden="true" class="ri-check-line">
-                                                      </i>
-                                                      Éligible à l’IAE
+                                      <ul class="list-data mb-3">
+                                          <li>
+                                              <small>
+                                                  Confirmé par
+                                              </small>
+                                              <div>
+                                                  <strong>
+                                                      MICHEL Jean (ACME Inc.)
+                                                  </strong>
+                                                  <span class="d-block text-muted fs-sm">
+                                                      Le 14/08/2024
                                                   </span>
                                               </div>
-                                          </div>
-                                          <p class="fs-sm text-success">
-                                              Confirmée le 14/08/2024 par MICHEL Jean
-              (ACME Inc.).
-                                          </p>
-                                          <ul class="list-data mb-3">
-                                              <li>
-                                                  <small>
-                                                      Durée de validité
-                                                  </small>
-                                                  <strong>
-                                                      du 14/08/2024 au 14/02/2025
-                                                  </strong>
-                                              </li>
-                                              <li>
-                                                  <small>
-                                                      Critères administratifs
-                                                      <i aria-label="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic, elle a peut-être changé depuis cette date." class="ri-information-line text-info" data-bs-title="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic ayant permis la délivrance d’un PASS IAE, elle a peut-être changé depuis cette date." data-bs-toggle="tooltip" role="button" tabindex="0">
-                                                      </i>
-                                                  </small>
-                                                  <i class="text-disabled">
-                                                      Le prescripteur habilité n’a pas renseigné de critères.
+                                          </li>
+                                          <li>
+                                              <small>
+                                                  Durée de validité
+                                              </small>
+                                              <strong>
+                                                  du 14/08/2024 au 14/02/2025
+                                              </strong>
+                                          </li>
+                                          <li>
+                                              <small>
+                                                  Critères administratifs
+                                                  <i aria-label="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic, elle a peut-être changé depuis cette date." class="ri-information-line text-info" data-bs-title="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic ayant permis la délivrance d’un PASS IAE, elle a peut-être changé depuis cette date." data-bs-toggle="tooltip" role="button" tabindex="0">
                                                   </i>
-                                              </li>
-                                              <li>
-                                                  <small>
-                                                      Type
-                                                  </small>
-                                                  <strong>
-                                                      Employeur
-                                                  </strong>
-                                              </li>
-                                          </ul>
-                                      </div>
+                                              </small>
+                                              <i class="text-disabled">
+                                                  Le prescripteur habilité n’a pas renseigné de critères.
+                                              </i>
+                                          </li>
+                                      </ul>
                                   </div>
                                   <div class="col-12 col-xxl-4 col-xxxl-3 order-2 order-xxl-3">
                                       <div class="c-box c-box--accompagnateur mb-3 mb-md-4" id="last-advisor-7614fc4b-aef9-4694-ab17-12324300180a">
@@ -3601,106 +3572,72 @@
                                               </li>
                                           </ul>
                                       </div>
-                                      <div class="c-box mb-3 mb-md-4">
-                                          <div class="row">
-                                              <div class="col-12 col-sm">
-                                                  <h3 class="mb-2 mb-md-0">
-                                                      Éligibilité à l'IAE
-                                                  </h3>
-                                              </div>
-                                              <div class="col-12 col-sm-auto">
-                                                  <span class="badge badge-sm rounded-pill bg-success-lighter text-success">
-                                                      <i aria-hidden="true" class="ri-check-line">
-                                                      </i>
-                                                      Éligible à l’IAE
+                                      <ul class="list-data mb-3">
+                                          <li>
+                                              <small>
+                                                  Confirmé par
+                                              </small>
+                                              <div>
+                                                  <strong>
+                                                      DUPONT Pierre (Pres. Org.)
+                                                  </strong>
+                                                  <span class="d-block text-muted fs-sm">
+                                                      Le 14/08/2024
                                                   </span>
                                               </div>
-                                          </div>
-                                          <p class="fs-sm text-success">
-                                              Confirmée le 14/08/2024 par DUPONT Pierre
-              
-              
-                  (Pres. Org.).
-                                          </p>
-                                          <ul class="list-data mb-3">
-                                              <li>
-                                                  <small>
-                                                      Durée de validité
-                                                  </small>
-                                                  <strong>
-                                                      du 14/08/2024 au 14/02/2025
-                                                  </strong>
-                                              </li>
-                                              <li>
-                                                  <small>
-                                                      Critères administratifs
-                                                      <i aria-label="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic, elle a peut-être changé depuis cette date." class="ri-information-line text-info" data-bs-title="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic ayant permis la délivrance d’un PASS IAE, elle a peut-être changé depuis cette date." data-bs-toggle="tooltip" role="button" tabindex="0">
-                                                      </i>
-                                                  </small>
-                                                  <i class="text-disabled">
-                                                      Le prescripteur habilité n’a pas renseigné de critères.
+                                          </li>
+                                          <li>
+                                              <small>
+                                                  Durée de validité
+                                              </small>
+                                              <strong>
+                                                  du 14/08/2024 au 14/02/2025
+                                              </strong>
+                                          </li>
+                                          <li>
+                                              <small>
+                                                  Critères administratifs
+                                                  <i aria-label="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic, elle a peut-être changé depuis cette date." class="ri-information-line text-info" data-bs-title="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic ayant permis la délivrance d’un PASS IAE, elle a peut-être changé depuis cette date." data-bs-toggle="tooltip" role="button" tabindex="0">
                                                   </i>
-                                              </li>
-                                              <li>
-                                                  <small>
-                                                      Type
-                                                  </small>
+                                              </small>
+                                              <i class="text-disabled">
+                                                  Le prescripteur habilité n’a pas renseigné de critères.
+                                              </i>
+                                          </li>
+                                      </ul>
+                                      <ul class="list-data mb-3">
+                                          <li>
+                                              <small>
+                                                  Confirmé par
+                                              </small>
+                                              <div>
                                                   <strong>
-                                                      Prescripteur habilité
+                                                      DUPONT Pierre (Pres. Org.)
                                                   </strong>
-                                              </li>
-                                          </ul>
-                                      </div>
-                                      <div class="c-box mb-3 mb-md-4">
-                                          <div class="row">
-                                              <div class="col-12 col-sm">
-                                                  <h3 class="mb-2 mb-md-0">
-                                                      Éligibilité public prioritaire GEIQ
-                                                  </h3>
-                                              </div>
-                                              <div class="col-12 col-sm-auto">
-                                                  <span class="badge badge-sm rounded-pill bg-success-lighter text-success">
-                                                      <i aria-hidden="true" class="ri-check-line">
-                                                      </i>
-                                                      Éligibilité GEIQ confirmée
+                                                  <span class="d-block text-muted fs-sm">
+                                                      Le 14/08/2024
                                                   </span>
                                               </div>
-                                          </div>
-                                          <p class="fs-sm text-success">
-                                              Confirmée le 14/08/2024 par DUPONT Pierre
-              
-              
-                  (Pres. Org.).
-                                          </p>
-                                          <ul class="list-data mb-3">
-                                              <li>
-                                                  <small>
-                                                      Durée de validité
-                                                  </small>
-                                                  <strong>
-                                                      du 14/08/2024 au 14/02/2025
-                                                  </strong>
-                                              </li>
-                                              <li>
-                                                  <small>
-                                                      Critères administratifs
-                                                      <i aria-label="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic, elle a peut-être changé depuis cette date." class="ri-information-line text-info" data-bs-title="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic, elle a peut-être changé depuis cette date." data-bs-toggle="tooltip" role="button" tabindex="0">
-                                                      </i>
-                                                  </small>
-                                                  <i class="text-disabled">
-                                                      Le prescripteur habilité n’a pas renseigné de critères.
+                                          </li>
+                                          <li>
+                                              <small>
+                                                  Durée de validité
+                                              </small>
+                                              <strong>
+                                                  du 14/08/2024 au 14/02/2025
+                                              </strong>
+                                          </li>
+                                          <li>
+                                              <small>
+                                                  Critères administratifs
+                                                  <i aria-label="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic, elle a peut-être changé depuis cette date." class="ri-information-line text-info" data-bs-title="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic, elle a peut-être changé depuis cette date." data-bs-toggle="tooltip" role="button" tabindex="0">
                                                   </i>
-                                              </li>
-                                              <li>
-                                                  <small>
-                                                      Type
-                                                  </small>
-                                                  <strong>
-                                                      Prescripteur habilité
-                                                  </strong>
-                                              </li>
-                                          </ul>
-                                      </div>
+                                              </small>
+                                              <i class="text-disabled">
+                                                  Le prescripteur habilité n’a pas renseigné de critères.
+                                              </i>
+                                          </li>
+                                      </ul>
                                   </div>
                                   <div class="col-12 col-xxl-4 col-xxxl-3 order-2 order-xxl-3">
                                       <div class="c-box c-box--accompagnateur mb-3 mb-md-4" id="last-advisor-7614fc4b-aef9-4694-ab17-12324300180a">
@@ -4108,6 +4045,98 @@
   
   '''
 # ---
+# name: TestDiagnosisTab.test_new_tab
+  '''
+  <div aria-labelledby="diagnosis-tab-title" class="tab-pane fade show active" id="diagnosis-tab" role="tabpanel">
+      <div class="c-box mb-3 mb-md-4">
+          <div class="row mb-3">
+              <div class="col-12 col-sm">
+                  <h3 class="mb-0">
+                      Diagnostic d’éligibilité IAE
+                  </h3>
+              </div>
+              <div class="col-12 col-sm-auto mt-2 mt-sm-0 d-flex align-items-center">
+                  <a class="btn btn-ico btn-secondary" href="/eligibility/update/iae/7614fc4b-aef9-4694-ab17-12324300180a?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                      <i aria-hidden="true" class="ri-checkbox-circle-line fw-normal">
+                      </i>
+                      <span>
+                          Mettre à jour son éligibilité IAE
+                      </span>
+                  </a>
+              </div>
+          </div>
+          <ul class="list-data mb-3">
+              <li>
+                  <small>
+                      Confirmé par
+                  </small>
+                  <div>
+                      <strong>
+                          (Autre org)
+                      </strong>
+                      <span class="d-block text-muted fs-sm">
+                          Le 30/11/2026
+                      </span>
+                  </div>
+              </li>
+              <li>
+                  <small>
+                      Durée de validité
+                  </small>
+                  <strong>
+                      du 30/11/2026 au 30/05/2027
+                  </strong>
+              </li>
+              <li>
+                  <small>
+                      Critères administratifs
+                      <i aria-label="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic, elle a peut-être changé depuis cette date." class="ri-information-line text-info" data-bs-title="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic ayant permis la délivrance d’un PASS IAE, elle a peut-être changé depuis cette date." data-bs-toggle="tooltip" role="button" tabindex="0">
+                      </i>
+                  </small>
+                  <i class="text-disabled">
+                      Le prescripteur habilité n’a pas renseigné de critères.
+                  </i>
+              </li>
+          </ul>
+          <hr class="my-4"/>
+          <h3>
+              Orientations
+          </h3>
+          <div>
+              <ul class="list-group mb-3">
+                  <li class="list-group-item d-lg-flex flex-lg-row justify-content-lg-between align-items-lg-start">
+                      <div class="mb-1 mb-lg-0">
+                          <span class="d-block text-muted fs-sm">
+                              Le 29/11/2026 · par DUPONT Pierre (Pres. Org.)
+                          </span>
+                          <a class="btn-link" href="/insertion/orientations/11111111-1111-1111-1111-111111111111/?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                              Service 1 · (Structure 1)
+                          </a>
+                      </div>
+                      <span class="badge rounded-pill text-nowrap badge-sm bg-info">
+                          En cours de traitement
+                      </span>
+                  </li>
+                  <li class="list-group-item d-lg-flex flex-lg-row justify-content-lg-between align-items-lg-start">
+                      <div class="mb-1 mb-lg-0">
+                          <span class="d-block text-muted fs-sm">
+                              Le 28/11/2026 · par MARTIN Coralie (Pres. Org.)
+                          </span>
+                          <a class="btn-link" href="/insertion/orientations/11111111-1111-1111-1111-222222222222/?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Ddiagnosis">
+                              Service 2 · (Structure 2)
+                          </a>
+                      </div>
+                      <span class="badge rounded-pill text-nowrap badge-sm bg-info">
+                          En cours de traitement
+                      </span>
+                  </li>
+              </ul>
+          </div>
+      </div>
+  </div>
+  
+  '''
+# ---
 # name: TestDiagnosisTab.test_single_geiq_diag_from_prescriber[snapshot with diag and details]
   '''
   <main class="s-main" id="main" role="main">
@@ -4328,82 +4357,65 @@
                                               </li>
                                           </ul>
                                       </div>
-                                      <div class="c-box mb-3 mb-md-4">
-                                          <div class="row">
-                                              <div class="col-12 col-sm">
-                                                  <h3 class="mb-2 mb-md-0">
-                                                      Éligibilité public prioritaire GEIQ
-                                                  </h3>
-                                              </div>
-                                              <div class="col-12 col-sm-auto">
-                                                  <span class="badge badge-sm rounded-pill bg-success-lighter text-success">
-                                                      <i aria-hidden="true" class="ri-check-line">
-                                                      </i>
-                                                      Éligibilité GEIQ confirmée
+                                      <ul class="list-data mb-3">
+                                          <li>
+                                              <small>
+                                                  Confirmé par
+                                              </small>
+                                              <div>
+                                                  <strong>
+                                                      DUPONT Pierre (Pres. Org.)
+                                                  </strong>
+                                                  <span class="d-block text-muted fs-sm">
+                                                      Le 14/08/2024
                                                   </span>
                                               </div>
-                                          </div>
-                                          <p class="fs-sm text-success">
-                                              Confirmée le 14/08/2024 par DUPONT Pierre
-              
-              
-                  (Pres. Org.).
-                                          </p>
-                                          <ul class="list-data mb-3">
-                                              <li>
-                                                  <small>
-                                                      Durée de validité
-                                                  </small>
-                                                  <strong>
-                                                      du 14/08/2024 au 14/02/2025
-                                                  </strong>
-                                              </li>
-                                              <li>
-                                                  <small>
-                                                      Critères administratifs
-                                                      <i aria-label="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic, elle a peut-être changé depuis cette date." class="ri-information-line text-info" data-bs-title="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic, elle a peut-être changé depuis cette date." data-bs-toggle="tooltip" role="button" tabindex="0">
-                                                      </i>
-                                                  </small>
-                                                  <ul>
-                                                      <li>
-                                                          Allocataire de l'Allocation aux Adultes Handicapés (AAH)
-                                                      </li>
-                                                      <li>
-                                                          Problème de mobilité
-                                                      </li>
-                                                  </ul>
-                                              </li>
-                                              <li>
-                                                  <small>
-                                                      Type
-                                                  </small>
-                                                  <strong>
-                                                      Prescripteur habilité
-                                                  </strong>
-                                              </li>
-                                          </ul>
-                                          <div class="alert alert-info mt-4" role="status">
-                                              <div class="row">
-                                                  <div class="col-auto pe-0">
-                                                      <i aria-hidden="true" class="ri-information-line ri-xl text-info">
-                                                      </i>
-                                                  </div>
-                                                  <div class="col">
-                                                      <p class="mb-2">
-                                                          <strong>
-                                                              Aide à l'accompagement GEIQ
-                                                          </strong>
-                                                      </p>
-                                                      <p class="mb-0">
-                                                          Ce diagnostic émis par un prescripteur habilité vous donnera droit en cas d’embauche,
+                                          </li>
+                                          <li>
+                                              <small>
+                                                  Durée de validité
+                                              </small>
+                                              <strong>
+                                                  du 14/08/2024 au 14/02/2025
+                                              </strong>
+                                          </li>
+                                          <li>
+                                              <small>
+                                                  Critères administratifs
+                                                  <i aria-label="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic, elle a peut-être changé depuis cette date." class="ri-information-line text-info" data-bs-title="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic, elle a peut-être changé depuis cette date." data-bs-toggle="tooltip" role="button" tabindex="0">
+                                                  </i>
+                                              </small>
+                                              <ul>
+                                                  <li>
+                                                      Allocataire de l'Allocation aux Adultes Handicapés (AAH)
+                                                  </li>
+                                                  <li>
+                                                      Problème de mobilité
+                                                  </li>
+                                              </ul>
+                                          </li>
+                                      </ul>
+                                      <div class="alert alert-info mt-4" role="status">
+                                          <div class="row">
+                                              <div class="col-auto pe-0">
+                                                  <i aria-hidden="true" class="ri-information-line ri-xl text-info">
+                                                  </i>
+                                              </div>
+                                              <div class="col">
+                                                  <p class="mb-2">
+                                                      <strong>
+                                                          Aide à l'accompagement GEIQ
+                                                      </strong>
+                                                  </p>
+                                                  <p class="mb-0">
+                                                      Ce diagnostic émis par un prescripteur habilité vous donnera droit en cas d’embauche,
               
               à une aide financière de l’État s’élevant à
-                                                          <b>
-                                                              1400 €
-                                                          </b>
-                                                          (sous réserve de la contractualisation initialement prévue et de l’enveloppe disponible).
-                                                      </p>
-                                                  </div>
+                                                      <b>
+                                                          1400 €
+                                                      </b>
+                                                      (sous réserve de la contractualisation initialement prévue et de l’enveloppe disponible).
+                                                  </p>
                                               </div>
                                           </div>
                                       </div>
@@ -4713,61 +4725,44 @@
                                               </li>
                                           </ul>
                                       </div>
-                                      <div class="c-box mb-3 mb-md-4">
-                                          <div class="row">
-                                              <div class="col-12 col-sm">
-                                                  <h3 class="mb-2 mb-md-0">
-                                                      Éligibilité public prioritaire GEIQ
-                                                  </h3>
-                                              </div>
-                                              <div class="col-12 col-sm-auto">
-                                                  <span class="badge badge-sm rounded-pill bg-success-lighter text-success">
-                                                      <i aria-hidden="true" class="ri-check-line">
-                                                      </i>
-                                                      Éligibilité GEIQ confirmée
+                                      <ul class="list-data mb-3">
+                                          <li>
+                                              <small>
+                                                  Confirmé par
+                                              </small>
+                                              <div>
+                                                  <strong>
+                                                      DUPONT Pierre (Pres. Org.)
+                                                  </strong>
+                                                  <span class="d-block text-muted fs-sm">
+                                                      Le 14/08/2024
                                                   </span>
                                               </div>
-                                          </div>
-                                          <p class="fs-sm text-success">
-                                              Confirmée le 14/08/2024 par DUPONT Pierre
-              
-              
-                  (Pres. Org.).
-                                          </p>
-                                          <ul class="list-data mb-3">
-                                              <li>
-                                                  <small>
-                                                      Durée de validité
-                                                  </small>
-                                                  <strong>
-                                                      du 14/08/2024 au 14/02/2025
-                                                  </strong>
-                                              </li>
-                                              <li>
-                                                  <small>
-                                                      Critères administratifs
-                                                      <i aria-label="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic, elle a peut-être changé depuis cette date." class="ri-information-line text-info" data-bs-title="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic, elle a peut-être changé depuis cette date." data-bs-toggle="tooltip" role="button" tabindex="0">
-                                                      </i>
-                                                  </small>
-                                                  <ul>
-                                                      <li>
-                                                          Allocataire de l'Allocation aux Adultes Handicapés (AAH)
-                                                      </li>
-                                                      <li>
-                                                          Problème de mobilité
-                                                      </li>
-                                                  </ul>
-                                              </li>
-                                              <li>
-                                                  <small>
-                                                      Type
-                                                  </small>
-                                                  <strong>
-                                                      Prescripteur habilité
-                                                  </strong>
-                                              </li>
-                                          </ul>
-                                      </div>
+                                          </li>
+                                          <li>
+                                              <small>
+                                                  Durée de validité
+                                              </small>
+                                              <strong>
+                                                  du 14/08/2024 au 14/02/2025
+                                              </strong>
+                                          </li>
+                                          <li>
+                                              <small>
+                                                  Critères administratifs
+                                                  <i aria-label="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic, elle a peut-être changé depuis cette date." class="ri-information-line text-info" data-bs-title="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic, elle a peut-être changé depuis cette date." data-bs-toggle="tooltip" role="button" tabindex="0">
+                                                  </i>
+                                              </small>
+                                              <ul>
+                                                  <li>
+                                                      Allocataire de l'Allocation aux Adultes Handicapés (AAH)
+                                                  </li>
+                                                  <li>
+                                                      Problème de mobilité
+                                                  </li>
+                                              </ul>
+                                          </li>
+                                      </ul>
                                   </div>
                                   <div class="col-12 col-xxl-4 col-xxxl-3 order-2 order-xxl-3">
                                       <div class="c-box c-box--accompagnateur mb-3 mb-md-4" id="last-advisor-7614fc4b-aef9-4694-ab17-12324300180a">
@@ -5366,61 +5361,44 @@
                                               </li>
                                           </ul>
                                       </div>
-                                      <div class="c-box mb-3 mb-md-4">
-                                          <div class="row">
-                                              <div class="col-12 col-sm">
-                                                  <h3 class="mb-2 mb-md-0">
-                                                      Éligibilité à l'IAE
-                                                  </h3>
-                                              </div>
-                                              <div class="col-12 col-sm-auto">
-                                                  <span class="badge badge-sm rounded-pill bg-success-lighter text-success">
-                                                      <i aria-hidden="true" class="ri-check-line">
-                                                      </i>
-                                                      Éligible à l’IAE
+                                      <ul class="list-data mb-3">
+                                          <li>
+                                              <small>
+                                                  Confirmé par
+                                              </small>
+                                              <div>
+                                                  <strong>
+                                                      DUPONT Pierre (Pres. Org.)
+                                                  </strong>
+                                                  <span class="d-block text-muted fs-sm">
+                                                      Le 14/08/2024
                                                   </span>
                                               </div>
-                                          </div>
-                                          <p class="fs-sm text-success">
-                                              Confirmée le 14/08/2024 par DUPONT Pierre
-              
-              
-                  (Pres. Org.).
-                                          </p>
-                                          <ul class="list-data mb-3">
-                                              <li>
-                                                  <small>
-                                                      Durée de validité
-                                                  </small>
-                                                  <strong>
-                                                      du 14/08/2024 au 14/02/2025
-                                                  </strong>
-                                              </li>
-                                              <li>
-                                                  <small>
-                                                      Critères administratifs
-                                                      <i aria-label="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic, elle a peut-être changé depuis cette date." class="ri-information-line text-info" data-bs-title="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic ayant permis la délivrance d’un PASS IAE, elle a peut-être changé depuis cette date." data-bs-toggle="tooltip" role="button" tabindex="0">
-                                                      </i>
-                                                  </small>
-                                                  <ul>
-                                                      <li>
-                                                          Bénéficiaire du RSA
-                                                      </li>
-                                                      <li>
-                                                          Résident ZRR/ZFRR
-                                                      </li>
-                                                  </ul>
-                                              </li>
-                                              <li>
-                                                  <small>
-                                                      Type
-                                                  </small>
-                                                  <strong>
-                                                      Prescripteur habilité
-                                                  </strong>
-                                              </li>
-                                          </ul>
-                                      </div>
+                                          </li>
+                                          <li>
+                                              <small>
+                                                  Durée de validité
+                                              </small>
+                                              <strong>
+                                                  du 14/08/2024 au 14/02/2025
+                                              </strong>
+                                          </li>
+                                          <li>
+                                              <small>
+                                                  Critères administratifs
+                                                  <i aria-label="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic, elle a peut-être changé depuis cette date." class="ri-information-line text-info" data-bs-title="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic ayant permis la délivrance d’un PASS IAE, elle a peut-être changé depuis cette date." data-bs-toggle="tooltip" role="button" tabindex="0">
+                                                  </i>
+                                              </small>
+                                              <ul>
+                                                  <li>
+                                                      Bénéficiaire du RSA
+                                                  </li>
+                                                  <li>
+                                                      Résident ZRR/ZFRR
+                                                  </li>
+                                              </ul>
+                                          </li>
+                                      </ul>
                                   </div>
                                   <div class="col-12 col-xxl-4 col-xxxl-3 order-2 order-xxl-3">
                                       <div class="c-box c-box--accompagnateur mb-3 mb-md-4" id="last-advisor-7614fc4b-aef9-4694-ab17-12324300180a">
@@ -5727,61 +5705,44 @@
                                               </li>
                                           </ul>
                                       </div>
-                                      <div class="c-box mb-3 mb-md-4">
-                                          <div class="row">
-                                              <div class="col-12 col-sm">
-                                                  <h3 class="mb-2 mb-md-0">
-                                                      Éligibilité à l'IAE
-                                                  </h3>
-                                              </div>
-                                              <div class="col-12 col-sm-auto">
-                                                  <span class="badge badge-sm rounded-pill bg-success-lighter text-success">
-                                                      <i aria-hidden="true" class="ri-check-line">
-                                                      </i>
-                                                      Éligible à l’IAE
+                                      <ul class="list-data mb-3">
+                                          <li>
+                                              <small>
+                                                  Confirmé par
+                                              </small>
+                                              <div>
+                                                  <strong>
+                                                      DUPONT Pierre (Pres. Org.)
+                                                  </strong>
+                                                  <span class="d-block text-muted fs-sm">
+                                                      Le 14/08/2024
                                                   </span>
                                               </div>
-                                          </div>
-                                          <p class="fs-sm text-success">
-                                              Confirmée le 14/08/2024 par DUPONT Pierre
-              
-              
-                  (Pres. Org.).
-                                          </p>
-                                          <ul class="list-data mb-3">
-                                              <li>
-                                                  <small>
-                                                      Durée de validité
-                                                  </small>
-                                                  <strong>
-                                                      du 14/08/2024 au 14/02/2025
-                                                  </strong>
-                                              </li>
-                                              <li>
-                                                  <small>
-                                                      Critères administratifs
-                                                      <i aria-label="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic, elle a peut-être changé depuis cette date." class="ri-information-line text-info" data-bs-title="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic ayant permis la délivrance d’un PASS IAE, elle a peut-être changé depuis cette date." data-bs-toggle="tooltip" role="button" tabindex="0">
-                                                      </i>
-                                                  </small>
-                                                  <ul>
-                                                      <li>
-                                                          Bénéficiaire du RSA
-                                                      </li>
-                                                      <li>
-                                                          Résident ZRR/ZFRR
-                                                      </li>
-                                                  </ul>
-                                              </li>
-                                              <li>
-                                                  <small>
-                                                      Type
-                                                  </small>
-                                                  <strong>
-                                                      Prescripteur habilité
-                                                  </strong>
-                                              </li>
-                                          </ul>
-                                      </div>
+                                          </li>
+                                          <li>
+                                              <small>
+                                                  Durée de validité
+                                              </small>
+                                              <strong>
+                                                  du 14/08/2024 au 14/02/2025
+                                              </strong>
+                                          </li>
+                                          <li>
+                                              <small>
+                                                  Critères administratifs
+                                                  <i aria-label="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic, elle a peut-être changé depuis cette date." class="ri-information-line text-info" data-bs-title="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic ayant permis la délivrance d’un PASS IAE, elle a peut-être changé depuis cette date." data-bs-toggle="tooltip" role="button" tabindex="0">
+                                                  </i>
+                                              </small>
+                                              <ul>
+                                                  <li>
+                                                      Bénéficiaire du RSA
+                                                  </li>
+                                                  <li>
+                                                      Résident ZRR/ZFRR
+                                                  </li>
+                                              </ul>
+                                          </li>
+                                      </ul>
                                   </div>
                                   <div class="col-12 col-xxl-4 col-xxxl-3 order-2 order-xxl-3">
                                       <div class="c-box c-box--accompagnateur mb-3 mb-md-4" id="last-advisor-7614fc4b-aef9-4694-ab17-12324300180a">
@@ -15180,56 +15141,39 @@
                                               </li>
                                           </ul>
                                       </div>
-                                      <div class="c-box mb-3 mb-md-4">
-                                          <div class="row">
-                                              <div class="col-12 col-sm">
-                                                  <h3 class="mb-2 mb-md-0">
-                                                      Éligibilité à l'IAE
-                                                  </h3>
-                                              </div>
-                                              <div class="col-12 col-sm-auto">
-                                                  <span class="badge badge-sm rounded-pill bg-success-lighter text-success">
-                                                      <i aria-hidden="true" class="ri-pass-valid-line">
-                                                      </i>
-                                                      PASS IAE valide
+                                      <ul class="list-data mb-3">
+                                          <li>
+                                              <small>
+                                                  Confirmé par
+                                              </small>
+                                              <div>
+                                                  <strong>
+                                                      DUPONT Pierre (Pres. Org.)
+                                                  </strong>
+                                                  <span class="d-block text-muted fs-sm">
+                                                      Le 14/08/2024
                                                   </span>
                                               </div>
-                                          </div>
-                                          <p class="fs-sm text-success">
-                                              Confirmée le 14/08/2024 par DUPONT Pierre
-              
-              
-                  (Pres. Org.).
-                                          </p>
-                                          <ul class="list-data mb-3">
-                                              <li>
-                                                  <small>
-                                                      Durée de validité
-                                                  </small>
-                                                  <strong>
-                                                      du 14/08/2024 au 14/02/2025
-                                                  </strong>
-                                              </li>
-                                              <li>
-                                                  <small>
-                                                      Critères administratifs
-                                                      <i aria-label="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic, elle a peut-être changé depuis cette date." class="ri-information-line text-info" data-bs-title="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic ayant permis la délivrance d’un PASS IAE, elle a peut-être changé depuis cette date." data-bs-toggle="tooltip" role="button" tabindex="0">
-                                                      </i>
-                                                  </small>
-                                                  <i class="text-disabled">
-                                                      Le prescripteur habilité n’a pas renseigné de critères.
+                                          </li>
+                                          <li>
+                                              <small>
+                                                  Durée de validité
+                                              </small>
+                                              <strong>
+                                                  du 14/08/2024 au 13/08/2026
+                                              </strong>
+                                          </li>
+                                          <li>
+                                              <small>
+                                                  Critères administratifs
+                                                  <i aria-label="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic, elle a peut-être changé depuis cette date." class="ri-information-line text-info" data-bs-title="Ces critères reflètent la situation de l’usager lors de l’établissement du diagnostic ayant permis la délivrance d’un PASS IAE, elle a peut-être changé depuis cette date." data-bs-toggle="tooltip" role="button" tabindex="0">
                                                   </i>
-                                              </li>
-                                              <li>
-                                                  <small>
-                                                      Type
-                                                  </small>
-                                                  <strong>
-                                                      Prescripteur habilité
-                                                  </strong>
-                                              </li>
-                                          </ul>
-                                      </div>
+                                              </small>
+                                              <i class="text-disabled">
+                                                  Le prescripteur habilité n’a pas renseigné de critères.
+                                              </i>
+                                          </li>
+                                      </ul>
                                   </div>
                                   <div class="col-12 col-xxl-4 col-xxxl-3 order-2 order-xxl-3">
                                       <div class="c-box c-box--pass bg-success-lightest border-success mb-3 mb-md-4">
@@ -16319,13 +16263,8 @@
       }),
       dict({
         'origin': list([
-          'Approval.is_suspended[approvals/models.py]',
-          'Approval.state[approvals/models.py]',
-          'approval_state_badge[utils/templatetags/badges.py]',
-          'SimpleNode[eligibility/includes/iae/eligibility_badge.html]',
-          'IfNode[eligibility/includes/iae/eligibility_badge.html]',
-          'WithNode[eligibility/includes/iae/eligibility_badge.html]',
-          'IncludeNode[job_seekers_views/includes/eligibility_diagnosis.html]',
+          'EligibilityDiagnosis.considered_to_expire_at[eligibility/models/iae.py]',
+          'VariableNode[job_seekers_views/includes/eligibility_diagnosis.html]',
           'IfNode[job_seekers_views/includes/eligibility_diagnosis.html]',
           'IncludeNode[job_seekers_views/details.html]',
           'IfNode[job_seekers_views/details.html]',
@@ -16333,11 +16272,28 @@
           'ExtendsNode[job_seekers_views/details.html]',
         ]),
         'sql': '''
-          SELECT %s AS "a"
-          FROM "approvals_suspension"
-          WHERE ("approvals_suspension"."approval_id" = %s
-                 AND "approvals_suspension"."end_at" >= %s
-                 AND "approvals_suspension"."start_at" <= %s)
+          SELECT "approvals_approval"."id",
+                 "approvals_approval"."start_at",
+                 "approvals_approval"."end_at",
+                 "approvals_approval"."created_at",
+                 "approvals_approval"."number",
+                 "approvals_approval"."pe_notification_status",
+                 "approvals_approval"."pe_notification_time",
+                 "approvals_approval"."pe_notification_endpoint",
+                 "approvals_approval"."pe_notification_exit_code",
+                 "approvals_approval"."user_id",
+                 "approvals_approval"."created_by_id",
+                 "approvals_approval"."origin",
+                 "approvals_approval"."eligibility_diagnosis_id",
+                 "approvals_approval"."updated_at",
+                 "approvals_approval"."origin_siae_siret",
+                 "approvals_approval"."origin_siae_kind",
+                 "approvals_approval"."origin_sender_kind",
+                 "approvals_approval"."origin_prescriber_organization_kind",
+                 "approvals_approval"."public_id"
+          FROM "approvals_approval"
+          WHERE "approvals_approval"."eligibility_diagnosis_id" = %s
+          ORDER BY "approvals_approval"."id" ASC
           LIMIT 1
         ''',
       }),

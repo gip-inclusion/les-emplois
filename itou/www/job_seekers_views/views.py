@@ -283,8 +283,76 @@ class NewJobSeekerDetailTabView(UserPassesTestMixin, ReadonlyViewMixin, DetailVi
             "sent_job_applications": sent_job_applications,
         }
 
-    def get_diagnosis_tab_context(self):
-        pass
+    def get_diagnosis_tab_context(self, context):
+        if self.active_tab != "diagnosis":
+            return {
+                "create_pro_support_report_url": None,
+                "orientations": [],
+                "pro_support_request_mailto": None,
+                "pro_support_report": None,
+            }
+
+        # Pro support report
+        # Job seeker card banner: the pro support report for the SIAE, a support request for the authorized prescriber.
+        contract_end_date = None
+        contract_ended = self.object.last_contract_ended_with_valid_approval
+        at_end_of_journey = self.object.contract_ending_soon or contract_ended
+        create_pro_support_report_url = None
+        pro_support_request_mailto = None
+        if can_fill_pro_support_report(self.request):
+            if at_end_of_journey and not self.object.last_contract_has_pro_support_report:
+                contract_end_date = self.object.last_contract_end_date
+                create_pro_support_report_url = reverse(
+                    "job_seekers_views:create_pro_support_report", kwargs={"public_id": self.object.public_id}
+                )
+        elif self.request.from_authorized_prescriber and at_end_of_journey:
+            if last_contract := self.object.contracts.order_by("-end_date").first():
+                contract_end_date = last_contract.end_date
+                company_email = last_contract.company.email if last_contract.company else None
+                # The job seeker's name is in the mail body: no action when it must stay masked.
+                if company_email and context["can_view_personal_information"]:
+                    pro_support_request_mailto = _build_pro_support_request_mailto(
+                        company_email, self.object.get_full_name(), contract_ended=contract_ended
+                    )
+
+        # Unless a report remains to be filled, the latest report the user can view replaces this banner.
+        pro_support_report = None
+        if not create_pro_support_report_url:
+            pro_support_reports = self.object.pro_support_reports.select_related("company").order_by("-created_at")
+            if self.request.from_employer:
+                pro_support_reports = pro_support_reports.filter(company=self.request.current_organization)
+            elif contract_end_date:
+                # The job seeker is at the end of their last contract: a report on a previous contract,
+                # or on a previous end date of this contract, would hide the request for a new report.
+                pro_support_reports = pro_support_reports.filter(contract=last_contract).covering_contract_end_date()
+            pro_support_report = pro_support_reports.first()
+            if pro_support_report and not can_view_pro_support_report(self.request, pro_support_report):
+                pro_support_report = None
+
+        # Orientations
+        orientation_kwargs = {"beneficiary": self.object} | (
+            {"sender_company": self.request.current_organization}
+            if self.request.from_employer
+            else {"sender_prescriber_organization": self.request.current_organization}
+        )
+        orientations_qs = Orientation.objects.filter(**orientation_kwargs)
+        if self.can_view_external:
+            orientations = self.object.orientations.annotate(
+                user_can_see_details=Exists(orientations_qs.filter(pk=OuterRef("pk")))
+            )
+        else:
+            orientations = orientations_qs.annotate(user_can_see_details=Value(True))
+
+        orientations = orientations.order_by("-updated_at", "-created_at", "-pk").select_related(
+            "beneficiary", "sender", "service", "service__structure"
+        )
+
+        return {
+            "create_pro_support_report_url": create_pro_support_report_url,
+            "orientations": orientations,
+            "pro_support_request_mailto": pro_support_request_mailto,
+            "pro_support_report": pro_support_report,
+        }
 
     def get_assignments_tab_context(self):
         pass
@@ -348,7 +416,7 @@ class NewJobSeekerDetailTabView(UserPassesTestMixin, ReadonlyViewMixin, DetailVi
             "services_search_url": build_services_search_url(self.request, job_seeker=self.object),
         }
 
-        context |= self.get_job_tab_context(context)
+        context |= self.get_job_tab_context(context) | self.get_diagnosis_tab_context(context)
 
         return context
 
