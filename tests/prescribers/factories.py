@@ -104,9 +104,7 @@ class PrescriberOrganizationFactory(factory.django.DjangoModelFactory):
                 log_kind = self.kind
             PrescriberAuthorizationLogFactory(
                 organization=self,
-                user=self.authorization_updated_by or ItouStaffFactory(),
                 new_status=self.authorization_status,
-                timestamp=self.authorization_updated_at,
                 authorization_kind=log_kind,
                 **kwargs,
             )
