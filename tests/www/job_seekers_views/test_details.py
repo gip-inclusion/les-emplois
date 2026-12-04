@@ -1948,7 +1948,7 @@ class TestAssignmentsTab(BaseJobSeekerDetailsTest):
         )
 
 
-class TestInformationsTab:
+class TestInformationsTab(BaseJobSeekerDetailsTest):
     @pytest.mark.parametrize("is_in_qpv,assertion", [(True, assertContains), (False, assertNotContains)])
     def test_address_qpv(self, client, is_in_qpv, assertion):
         create_qpv("QP075019")
@@ -1964,6 +1964,15 @@ class TestInformationsTab:
         client.force_login(authorized_prescriber)
         response = client.get(url)
         assertion(response, qpv_markup, html=True)
+
+    def test_tab(self, client, snapshot, job_seeker):
+        user = PrescriberFactory(
+            membership__organization__for_snapshot=True, membership__organization__authorized=True, for_snapshot=True
+        )
+
+        client.force_login(user)
+        response = client.get(f"{self.get_new_details_url(job_seeker)}?tab=informations")
+        assert pretty_indented(parse_response_to_soup(response, selector="#informations-tab")) == snapshot
 
 
 class TestLastAdvisor:

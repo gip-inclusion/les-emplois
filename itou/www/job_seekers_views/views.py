@@ -490,7 +490,11 @@ class NewJobSeekerDetailTabView(UserPassesTestMixin, ReadonlyViewMixin, DetailVi
             "services_search_url": build_services_search_url(self.request, job_seeker=self.object),
         }
 
-        context |= self.get_job_tab_context(context) | self.get_diagnosis_tab_context(context) | self.get_assignments_tab_context()
+        context |= (
+            self.get_job_tab_context(context)
+            | self.get_diagnosis_tab_context(context)
+            | self.get_assignments_tab_context()
+        )
 
         return context
 
