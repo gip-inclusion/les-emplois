@@ -24,12 +24,16 @@ from django.views.decorators.http import require_POST
 from django.views.generic import DetailView, TemplateView, View
 
 from itou.approvals.constants import APPROVAL_ENDING_SOON_DAYS
-from itou.approvals.enums import ProlongationRequestStatus
+from itou.approvals.enums import ApprovalStatus, ProlongationRequestStatus
 from itou.approvals.models import ProlongationRequest
+from itou.approvals.perms import can_view_approval_details
 from itou.approvals.utils import get_contracts
 from itou.asp.models import Country
 from itou.asp.utils import guess_birth_place_from_nir
+from itou.companies.enums import CompanyKind
 from itou.companies.models import Company, CompanyMembership, Contract, ProSupportReport
+from itou.companies.perms import can_view_all_contracts, can_view_contracts
+from itou.companies.utils import get_latest_contract
 from itou.eligibility.models.geiq import GEIQEligibilityDiagnosis
 from itou.eligibility.models.iae import EligibilityDiagnosis
 from itou.emails.utils import redact_email_address
@@ -132,6 +136,221 @@ def get_last_assignment(request, job_seeker, from_all_coworkers=False, archived=
         .order_by("-last_action_at")
         .first()
     )
+
+
+class NewJobSeekerDetailTabView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
+    model = User
+    queryset = (
+        User.objects.select_related("jobseeker_profile")
+        .filter(kind=UserKind.JOB_SEEKER)
+        .with_advisors_count(active=True)
+    )
+    slug_field = "public_id"
+    slug_url_kwarg = "public_id"
+    context_object_name = "job_seeker"
+
+    def test_func(self):
+        return self.request.from_prescriber or self.request.from_employer
+
+    @cached_property
+    def approval(self):
+        # This object is only used in 2 tabs so we don't want to make the queries in all tabs
+        if self.request.from_iae_actor:
+            return self.object.approvals.prefetch_related("suspension_set").order_by("-start_at").first()
+        return None
+
+    @property
+    def approval_missing_or_expired(self):
+        return self.approval is None or self.approval.is_valid is False
+
+    @cached_property
+    def appointments(self):
+        return _get_job_seeker_appointments(self.request, self.object)
+
+    @property
+    def active_tab(self):
+        active_tab = self.request.GET.get("tab")
+        if active_tab in ["job", "diagnosis", "assignments", "informations"]:
+            return active_tab
+        return "job"
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        if can_fill_pro_support_report(self.request):
+            return (
+                queryset.with_end_of_journey(siae=self.request.current_organization)
+                .with_last_contract_has_pro_support_report(siae=self.request.current_organization)
+                .with_last_contract_end_date(siae=self.request.current_organization)
+            )
+        return queryset.with_end_of_journey()
+
+    def get_template_names(self):
+        htmx_templates = {
+            "job": "job_seekers_views/includes/job_tab.html",
+            "diagnosis": "job_seekers_views/includes/diagnosis_tab.html",
+            "assignments": "job_seekers_views/includes/assignments_tab.html",
+            "informations": "job_seekers_views/includes/informations_tab.html",
+        }
+        return [self.request.htmx and htmx_templates.get(self.active_tab) or "job_seekers_views/new_details.html"]
+
+    @cached_property
+    def can_view_external(self):
+        return can_view_external_actions(self.object, self.request)
+
+    def get_job_tab_context(self, context):
+        if self.active_tab != "job":
+            return {
+                "ApprovalStatus": ApprovalStatus,
+                "can_view_approval_details": False,
+                "contracts": [],
+                "received_job_applications": [],
+                "sent_job_applications": [],
+            }
+
+        # Contracts
+        contracts = []
+        latest_contract = context["latest_contract"]
+        if context["can_view_contracts"]:
+            TWO_YEARS_AGO = timezone.localdate() - relativedelta(years=2)
+            if self.approval_missing_or_expired:
+                contracts = (
+                    self.object.contracts.select_related("company")
+                    .exclude(end_date__lt=TWO_YEARS_AGO)
+                    .order_by("-start_date")
+                )
+            else:
+                contracts = get_contracts(self.approval)
+
+            # An employer lacking an ongoing contract with the job seeker can only see their past contracts with them
+            if not context["can_view_all_contracts"]:
+                contracts = contracts.filter(company=self.request.current_organization)
+
+            if latest_contract:
+                latest_contract.display_details = True
+                if latest_contract.has_ended and latest_contract.end_date:
+                    SIX_MONTHS_AGO = timezone.localdate() - relativedelta(months=6)
+                    latest_contract.display_details = SIX_MONTHS_AGO < latest_contract.end_date
+                if latest_contract.display_details:
+                    latest_contract.job = getattr(
+                        JobApplication.objects.accepted()
+                        .select_related("hired_job")
+                        .filter(job_seeker=self.object, to_company=latest_contract.company)
+                        .order_by("-hiring_start_at")
+                        .first(),
+                        "hired_job",
+                        None,
+                    )
+
+        # Job applications
+        if self.request.from_employer:
+            # Retrieve the applications of the job seeker sent by the company or to the company
+            job_applications_qs = JobApplication.objects.for_company(self.request.current_organization).filter(
+                job_seeker=self.object
+            )
+        else:
+            # Retrieve the applications of the job seeker sent by the prescriber or their organization
+            job_applications_qs = self.object.job_applications.prescriptions_of(
+                self.request.user,
+                self.request.current_organization,
+            ) | xp_ref_iae_job_applications(self.request).filter(job_seeker=self.object)
+
+        if self.can_view_external:
+            job_applications = self.object.job_applications.annotate(
+                user_can_see_details=Exists(job_applications_qs.filter(pk=OuterRef("pk"))),
+            ).all()
+        else:
+            job_applications = job_applications_qs.annotate(user_can_see_details=Value(True)).all()
+
+        job_applications = job_applications.select_related(
+            "job_seeker", "to_company", "sender", "sender_company", "sender_prescriber_organization"
+        ).prefetch_related("selected_jobs")
+
+        if self.request.from_prescriber:
+            received_job_applications, sent_job_applications = [], job_applications
+        else:
+            received_job_applications, sent_job_applications = [], []
+            for job_app in job_applications:
+                if job_app.to_company.id == self.request.current_organization.pk:
+                    received_job_applications.append(job_app)
+                elif job_app.sender_company.id == self.request.current_organization.pk:
+                    sent_job_applications.append(job_app)
+
+        return {
+            "ApprovalStatus": ApprovalStatus,
+            "can_view_approval_details": self.approval and can_view_approval_details(self.request, self.approval),
+            "contracts": contracts,
+            "received_job_applications": received_job_applications,
+            "sent_job_applications": sent_job_applications,
+        }
+
+    def get_diagnosis_tab_context(self):
+        pass
+
+    def get_assignments_tab_context(self):
+        pass
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        # Create base context
+        approval_expires_soon = (
+            self.approval and self.approval.is_valid and self.approval.remainder.days < APPROVAL_ENDING_SOON_DAYS
+        )
+        iae_eligibility_diagnosis = None
+        can_edit_iae_eligibility = False
+
+        if self.request.from_iae_actor:
+            iae_eligibility_diagnosis = EligibilityDiagnosis.objects.last_considered_valid(
+                self.object,
+                for_siae=self.request.current_organization if self.request.from_employer else None,
+                prefetch=["selected_administrative_criteria__administrative_criteria"],
+            )
+            if iae_eligibility_diagnosis:
+                # The job_seeker object already contains a lot of information: no need to re-retrieve it
+                iae_eligibility_diagnosis.job_seeker = self.object
+
+        if self.request.from_authorized_prescriber and self.approval_missing_or_expired:
+            can_edit_iae_eligibility = True
+
+        geiq_eligibility_diagnosis = None
+        if self.request.from_prescriber or self.request.current_organization.kind == CompanyKind.GEIQ:
+            geiq_eligibility_diagnosis = (
+                GEIQEligibilityDiagnosis.objects.valid_diagnoses_for(
+                    self.object,
+                    for_geiq=self.request.current_organization if self.request.from_employer else None,
+                )
+                .prefetch_related("selected_administrative_criteria__administrative_criteria")
+                .first()
+            )
+
+        fallback_back_url = (
+            reverse("apply:list_prescriptions") if self.request.from_employer else reverse("job_seekers_views:list")
+        )
+
+        context |= {
+            "active_tab": self.active_tab,
+            "back_url": get_safe_url(self.request, "back_url", fallback_back_url),
+            "can_edit_personal_information": can_edit_personal_information(self.request, self.object),
+            "can_view_personal_information": can_view_personal_information(self.request, self.object),
+            "approval": self.approval,
+            "approval_expires_soon": approval_expires_soon,
+            "approval_missing_or_expired": self.approval_missing_or_expired,
+            "can_view_contracts": can_view_contracts(self.request),
+            "can_view_all_contracts": can_view_all_contracts(self.request, self.object),
+            "latest_contract": get_latest_contract(self.request, self.object),
+            "can_edit_iae_eligibility": can_edit_iae_eligibility,
+            "iae_eligibility_diagnosis": iae_eligibility_diagnosis,
+            "geiq_eligibility_diagnosis": geiq_eligibility_diagnosis,
+            "fiche_banner_extra_id": f"fin-de-contrat-fiche-{self.object.public_id}",
+            "matomo_custom_title": "Détail candidat",
+            "immersion_convention_url": immersion_convention_url(),
+            "immersion_search_url": immersion_search_url(self.object),
+            "services_search_url": build_services_search_url(self.request, job_seeker=self.object),
+        }
+
+        context |= self.get_job_tab_context(context)
+
+        return context
 
 
 class BaseJobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):

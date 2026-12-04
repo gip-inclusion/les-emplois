@@ -6830,6 +6830,682 @@
   
   '''
 # ---
+# name: TestJobTab.test_approval_display[EXPIRED]
+  '''
+  <html>
+      <head>
+      </head>
+      <body>
+          <div aria-labelledby="job-tab-title" class="tab-pane fade show active" id="job-tab" role="tabpanel">
+              <div class="c-box mb-3 mb-md-4">
+                  <div class="row mb-3">
+                      <div class="col-12 col-sm">
+                          <h3 class="mb-0">
+                              PASS IAE
+                              <i aria-label="PASS IAE : les emplois de l’inclusion, à jour." class="ri-information-line ri-xl text-info fw-medium" data-bs-title="PASS IAE : les emplois de l’inclusion, à jour." data-bs-toggle="tooltip" role="button" tabindex="0">
+                              </i>
+                          </h3>
+                      </div>
+                      <ul class="list-data">
+                          <li>
+                              <small>
+                                  PASS IAE
+                              </small>
+                              <div>
+                                  <div>
+                                      <div class="d-flex justify-content-between">
+                                          <strong>
+                                              30/11/24
+                                          </strong>
+                                          <strong>
+                                              29/11/26
+                                          </strong>
+                                      </div>
+                                      <div aria-valuemax="100" aria-valuemin="0" aria-valuenow="100" class="progress my-1" role="progressbar">
+                                          <div class="progress-bar bg-nuance-04" style="width: 100%">
+                                          </div>
+                                      </div>
+                                  </div>
+                                  <span class="d-block text-muted fs-sm">
+                                      Expiré depuis 29/11/2026 ·
+                                  
+                                  n° XXXXX 12 12345
+                                  </span>
+                              </div>
+                          </li>
+                      </ul>
+                      <hr class="my-4"/>
+                      <h3>
+                          Candidatures envoyées
+                      </h3>
+                      <i>
+                          Aucune candidature au cours des 2 dernières années
+                      </i>
+                  </div>
+              </div>
+          </div>
+      </body>
+  </html>
+  
+  '''
+# ---
+# name: TestJobTab.test_approval_display[FUTURE]
+  '''
+  <html>
+      <head>
+      </head>
+      <body>
+          <div aria-labelledby="job-tab-title" class="tab-pane fade show active" id="job-tab" role="tabpanel">
+              <div class="c-box mb-3 mb-md-4">
+                  <div class="row mb-3">
+                      <div class="col-12 col-sm">
+                          <h3 class="mb-0">
+                              PASS IAE
+                              <i aria-label="PASS IAE : les emplois de l’inclusion, à jour." class="ri-information-line ri-xl text-info fw-medium" data-bs-title="PASS IAE : les emplois de l’inclusion, à jour." data-bs-toggle="tooltip" role="button" tabindex="0">
+                              </i>
+                          </h3>
+                      </div>
+                      <ul class="list-data">
+                          <li>
+                              <small>
+                                  PASS IAE
+                              </small>
+                              <div>
+                                  <div>
+                                      <div class="d-flex justify-content-between">
+                                          <strong>
+                                              31/12/26
+                                          </strong>
+                                          <strong>
+                                              29/12/28
+                                          </strong>
+                                      </div>
+                                      <div aria-valuemax="100" aria-valuemin="0" aria-valuenow="0" class="progress my-1" role="progressbar">
+                                          <div class="progress-bar bg-success" style="width: 0%">
+                                          </div>
+                                      </div>
+                                  </div>
+                                  <span class="d-block text-muted fs-sm">
+                                      Valide (non démarré) · 730 jours (environ 1 an et 11 mois) restants · n° XXXXX 12 12345
+                                  </span>
+                              </div>
+                          </li>
+                      </ul>
+                      <hr class="my-4"/>
+                      <h3>
+                          Candidatures envoyées
+                      </h3>
+                      <i>
+                          Aucune candidature au cours des 2 dernières années
+                      </i>
+                  </div>
+              </div>
+          </div>
+      </body>
+  </html>
+  
+  '''
+# ---
+# name: TestJobTab.test_approval_display[None]
+  '''
+  <html>
+      <head>
+      </head>
+      <body>
+          <div aria-labelledby="job-tab-title" class="tab-pane fade show active" id="job-tab" role="tabpanel">
+              <div class="c-box mb-3 mb-md-4">
+                  <div class="row mb-3">
+                      <div class="col-12 col-sm">
+                          <h3 class="mb-0">
+                              PASS IAE
+                              <i aria-label="PASS IAE : les emplois de l’inclusion, à jour." class="ri-information-line ri-xl text-info fw-medium" data-bs-title="PASS IAE : les emplois de l’inclusion, à jour." data-bs-toggle="tooltip" role="button" tabindex="0">
+                              </i>
+                          </h3>
+                      </div>
+                      <ul class="list-data">
+                          <li>
+                              <small>
+                                  PASS IAE
+                              </small>
+                              <div>
+                                  <strong>
+                                      Pas de PASS IAE
+                                  </strong>
+                                  <span class="d-block text-muted fs-sm">
+                                      Éligibilité IAE à valider. Un diagnostic doit être réalisé.
+                                  </span>
+                              </div>
+                          </li>
+                      </ul>
+                      <hr class="my-4"/>
+                      <h3>
+                          Candidatures envoyées
+                      </h3>
+                      <i>
+                          Aucune candidature au cours des 2 dernières années
+                      </i>
+                  </div>
+              </div>
+          </div>
+      </body>
+  </html>
+  
+  '''
+# ---
+# name: TestJobTab.test_approval_display[SUSPENDED]
+  '''
+  <html>
+      <head>
+      </head>
+      <body>
+          <div aria-labelledby="job-tab-title" class="tab-pane fade show active" id="job-tab" role="tabpanel">
+              <div class="c-box mb-3 mb-md-4">
+                  <div class="row mb-3">
+                      <div class="col-12 col-sm">
+                          <h3 class="mb-0">
+                              PASS IAE
+                              <i aria-label="PASS IAE : les emplois de l’inclusion, à jour." class="ri-information-line ri-xl text-info fw-medium" data-bs-title="PASS IAE : les emplois de l’inclusion, à jour." data-bs-toggle="tooltip" role="button" tabindex="0">
+                              </i>
+                          </h3>
+                      </div>
+                      <ul class="list-data">
+                          <li>
+                              <small>
+                                  PASS IAE
+                              </small>
+                              <div>
+                                  <div>
+                                      <div class="d-flex justify-content-between">
+                                          <strong>
+                                              01/12/25
+                                          </strong>
+                                          <strong>
+                                              30/11/30
+                                          </strong>
+                                      </div>
+                                      <div aria-valuemax="100" aria-valuemin="0" aria-valuenow="20" class="progress my-1" role="progressbar">
+                                          <div class="progress-bar bg-nuance-04" style="width: 20%">
+                                          </div>
+                                      </div>
+                                  </div>
+                                  <span class="d-block text-muted fs-sm">
+                                      365 jours (environ 1 an) restants · en pause du 01/12/2026 au 30/11/2029 · n° XXXXX 12 12345
+                                  </span>
+                              </div>
+                          </li>
+                      </ul>
+                      <hr class="my-4"/>
+                      <h3>
+                          Candidatures envoyées
+                      </h3>
+                      <i>
+                          Aucune candidature au cours des 2 dernières années
+                      </i>
+                  </div>
+              </div>
+          </div>
+      </body>
+  </html>
+  
+  '''
+# ---
+# name: TestJobTab.test_approval_display[VALID]
+  '''
+  <html>
+      <head>
+      </head>
+      <body>
+          <div aria-labelledby="job-tab-title" class="tab-pane fade show active" id="job-tab" role="tabpanel">
+              <div class="c-box mb-3 mb-md-4">
+                  <div class="row mb-3">
+                      <div class="col-12 col-sm">
+                          <h3 class="mb-0">
+                              PASS IAE
+                              <i aria-label="PASS IAE : les emplois de l’inclusion, à jour." class="ri-information-line ri-xl text-info fw-medium" data-bs-title="PASS IAE : les emplois de l’inclusion, à jour." data-bs-toggle="tooltip" role="button" tabindex="0">
+                              </i>
+                          </h3>
+                      </div>
+                      <ul class="list-data">
+                          <li>
+                              <small>
+                                  PASS IAE
+                              </small>
+                              <div>
+                                  <div>
+                                      <div class="d-flex justify-content-between">
+                                          <strong>
+                                              01/12/26
+                                          </strong>
+                                          <strong>
+                                              29/11/28
+                                          </strong>
+                                      </div>
+                                      <div aria-valuemax="100" aria-valuemin="0" aria-valuenow="0" class="progress my-1" role="progressbar">
+                                          <div class="progress-bar bg-success" style="width: 0%">
+                                          </div>
+                                      </div>
+                                  </div>
+                                  <span class="d-block text-muted fs-sm">
+                                      730 jours (environ 1 an et 11 mois) restants · n° XXXXX 12 12345
+                                  </span>
+                              </div>
+                          </li>
+                      </ul>
+                      <hr class="my-4"/>
+                      <h3>
+                          Candidatures envoyées
+                      </h3>
+                      <i>
+                          Aucune candidature au cours des 2 dernières années
+                      </i>
+                  </div>
+              </div>
+          </div>
+      </body>
+  </html>
+  
+  '''
+# ---
+# name: TestJobTab.test_contracts_display[ended contract-unknown end date]
+  '''
+  <html>
+      <head>
+      </head>
+      <body>
+          <div aria-labelledby="job-tab-title" class="tab-pane fade show active" id="job-tab" role="tabpanel">
+              <div class="c-box mb-3 mb-md-4">
+                  <div class="row mb-3">
+                      <div class="col-12 col-sm">
+                          <h3 class="mb-0">
+                              Contrat et PASS IAE
+                              <i aria-label="Contrats : Extranet IAE 2.0 de l’ASP, données du 01/12/2026 (quelques jours de décalage possibles) · PASS IAE : les emplois de l’inclusion, à jour." class="ri-information-line ri-xl text-info fw-medium" data-bs-title="Contrats : Extranet IAE 2.0 de l’ASP, données du 01/12/2026 (quelques jours de décalage possibles) · PASS IAE : les emplois de l’inclusion, à jour." data-bs-toggle="tooltip" role="button" tabindex="0">
+                              </i>
+                          </h3>
+                      </div>
+                      <ul class="list-data">
+                          <li>
+                              <small>
+                                  Contrat
+                              </small>
+                              <div>
+                                  <strong>
+                                      Aucun contrat IAE en cours.
+                                  </strong>
+                                  <span class="d-block text-muted fs-sm">
+                                      Aucun contrat déclaré dans l’Extranet IAE 2.0 de l’ASP au cours des 2 dernières années.
+                                  </span>
+                              </div>
+                          </li>
+                      </ul>
+                      <hr class="my-3"/>
+                      <ul class="list-data">
+                          <li>
+                              <small>
+                                  PASS IAE
+                              </small>
+                              <div>
+                                  <strong>
+                                      Pas de PASS IAE
+                                  </strong>
+                                  <span class="d-block text-muted fs-sm">
+                                      Éligibilité IAE à valider. Un diagnostic doit être réalisé.
+                                  </span>
+                              </div>
+                          </li>
+                      </ul>
+                      <hr class="my-4"/>
+                      <h3>
+                          Candidatures envoyées
+                      </h3>
+                      <i>
+                          Aucune candidature au cours des 2 dernières années
+                      </i>
+                      <hr class="my-4"/>
+                      <h3>
+                          Contrats IAE
+                      </h3>
+                      <div>
+                          <ul class="list-group mb-3">
+                              <li class="list-group-item d-lg-flex flex-lg-row justify-content-lg-between align-items-lg-start">
+                                  <div class="mb-1 mb-lg-0">
+                                      <span class="d-block text-muted fs-sm">
+                                          Démarré le 01/01/2026, date de fin inconnue
+                                      </span>
+                                      <strong class="d-block">
+                                          Tralal’Hair (EI)
+                                      </strong>
+                                  </div>
+                              </li>
+                              <li class="list-group-item d-lg-flex flex-lg-row justify-content-lg-between align-items-lg-start">
+                                  <div class="mb-1 mb-lg-0">
+                                      <span class="d-block text-muted fs-sm">
+                                          Du 17/03/2025 au 21/10/2025
+                                      </span>
+                                      <strong class="d-block">
+                                          Faudra Tif Hair (EI)
+                                      </strong>
+                                  </div>
+                              </li>
+                              <li class="list-group-item d-lg-flex flex-lg-row justify-content-lg-between align-items-lg-start">
+                                  <div class="mb-1 mb-lg-0">
+                                      <span class="d-block text-muted fs-sm">
+                                          Du 07/06/2024 au 23/02/2025
+                                      </span>
+                                      <strong class="d-block">
+                                          Inter Planet Hair (EI)
+                                      </strong>
+                                  </div>
+                              </li>
+                          </ul>
+                      </div>
+                  </div>
+              </div>
+          </div>
+      </body>
+  </html>
+  
+  '''
+# ---
+# name: TestJobTab.test_contracts_display[ended contract-with end date]
+  '''
+  <html>
+      <head>
+      </head>
+      <body>
+          <div aria-labelledby="job-tab-title" class="tab-pane fade show active" id="job-tab" role="tabpanel">
+              <div class="c-box mb-3 mb-md-4">
+                  <div class="row mb-3">
+                      <div class="col-12 col-sm">
+                          <h3 class="mb-0">
+                              Contrat et PASS IAE
+                              <i aria-label="Contrats : Extranet IAE 2.0 de l’ASP, données du 01/12/2026 (quelques jours de décalage possibles) · PASS IAE : les emplois de l’inclusion, à jour." class="ri-information-line ri-xl text-info fw-medium" data-bs-title="Contrats : Extranet IAE 2.0 de l’ASP, données du 01/12/2026 (quelques jours de décalage possibles) · PASS IAE : les emplois de l’inclusion, à jour." data-bs-toggle="tooltip" role="button" tabindex="0">
+                              </i>
+                          </h3>
+                      </div>
+                      <ul class="list-data">
+                          <li>
+                              <small>
+                                  Contrat
+                              </small>
+                              <div>
+                                  <strong>
+                                      Aucun contrat IAE en cours.
+                                  </strong>
+                                  <span class="d-block text-muted fs-sm">
+                                      Aucun contrat déclaré dans l’Extranet IAE 2.0 de l’ASP au cours des 2 dernières années.
+                                  </span>
+                              </div>
+                          </li>
+                      </ul>
+                      <hr class="my-3"/>
+                      <ul class="list-data">
+                          <li>
+                              <small>
+                                  PASS IAE
+                              </small>
+                              <div>
+                                  <strong>
+                                      Pas de PASS IAE
+                                  </strong>
+                                  <span class="d-block text-muted fs-sm">
+                                      Éligibilité IAE à valider. Un diagnostic doit être réalisé.
+                                  </span>
+                              </div>
+                          </li>
+                      </ul>
+                      <hr class="my-4"/>
+                      <h3>
+                          Candidatures envoyées
+                      </h3>
+                      <i>
+                          Aucune candidature au cours des 2 dernières années
+                      </i>
+                      <hr class="my-4"/>
+                      <h3>
+                          Contrats IAE
+                      </h3>
+                      <div>
+                          <ul class="list-group mb-3">
+                              <li class="list-group-item d-lg-flex flex-lg-row justify-content-lg-between align-items-lg-start">
+                                  <div class="mb-1 mb-lg-0">
+                                      <span class="d-block text-muted fs-sm">
+                                          Du 01/01/2026 au 28/11/2026
+                                      </span>
+                                      <strong class="d-block">
+                                          Tralal’Hair (EI)
+                                      </strong>
+                                  </div>
+                              </li>
+                              <li class="list-group-item d-lg-flex flex-lg-row justify-content-lg-between align-items-lg-start">
+                                  <div class="mb-1 mb-lg-0">
+                                      <span class="d-block text-muted fs-sm">
+                                          Du 17/03/2025 au 21/10/2025
+                                      </span>
+                                      <strong class="d-block">
+                                          Faudra Tif Hair (EI)
+                                      </strong>
+                                  </div>
+                              </li>
+                              <li class="list-group-item d-lg-flex flex-lg-row justify-content-lg-between align-items-lg-start">
+                                  <div class="mb-1 mb-lg-0">
+                                      <span class="d-block text-muted fs-sm">
+                                          Du 07/06/2024 au 23/02/2025
+                                      </span>
+                                      <strong class="d-block">
+                                          Inter Planet Hair (EI)
+                                      </strong>
+                                  </div>
+                              </li>
+                          </ul>
+                      </div>
+                  </div>
+              </div>
+          </div>
+      </body>
+  </html>
+  
+  '''
+# ---
+# name: TestJobTab.test_contracts_display[ongoing contract-unknown end date]
+  '''
+  <html>
+      <head>
+      </head>
+      <body>
+          <div aria-labelledby="job-tab-title" class="tab-pane fade show active" id="job-tab" role="tabpanel">
+              <div class="c-box mb-3 mb-md-4">
+                  <div class="row mb-3">
+                      <div class="col-12 col-sm">
+                          <h3 class="mb-0">
+                              Contrat et PASS IAE
+                              <i aria-label="Contrats : Extranet IAE 2.0 de l’ASP, données du 01/12/2026 (quelques jours de décalage possibles) · PASS IAE : les emplois de l’inclusion, à jour." class="ri-information-line ri-xl text-info fw-medium" data-bs-title="Contrats : Extranet IAE 2.0 de l’ASP, données du 01/12/2026 (quelques jours de décalage possibles) · PASS IAE : les emplois de l’inclusion, à jour." data-bs-toggle="tooltip" role="button" tabindex="0">
+                              </i>
+                          </h3>
+                      </div>
+                      <ul class="list-data">
+                          <li>
+                              <small>
+                                  Contrat
+                              </small>
+                              <div>
+                                  <strong>
+                                      Aucun contrat IAE en cours.
+                                  </strong>
+                                  <span class="d-block text-muted fs-sm">
+                                      Aucun contrat déclaré dans l’Extranet IAE 2.0 de l’ASP au cours des 2 dernières années.
+                                  </span>
+                              </div>
+                          </li>
+                      </ul>
+                      <hr class="my-3"/>
+                      <ul class="list-data">
+                          <li>
+                              <small>
+                                  PASS IAE
+                              </small>
+                              <div>
+                                  <strong>
+                                      Pas de PASS IAE
+                                  </strong>
+                                  <span class="d-block text-muted fs-sm">
+                                      Éligibilité IAE à valider. Un diagnostic doit être réalisé.
+                                  </span>
+                              </div>
+                          </li>
+                      </ul>
+                      <hr class="my-4"/>
+                      <h3>
+                          Candidatures envoyées
+                      </h3>
+                      <i>
+                          Aucune candidature au cours des 2 dernières années
+                      </i>
+                      <hr class="my-4"/>
+                      <h3>
+                          Contrats IAE
+                      </h3>
+                      <div>
+                          <ul class="list-group mb-3">
+                              <li class="list-group-item d-lg-flex flex-lg-row justify-content-lg-between align-items-lg-start">
+                                  <div class="mb-1 mb-lg-0">
+                                      <span class="d-block text-muted fs-sm">
+                                          Depuis le 01/01/2026
+                                      </span>
+                                      <strong class="d-block">
+                                          Tralal’Hair (EI)
+                                      </strong>
+                                  </div>
+                              </li>
+                              <li class="list-group-item d-lg-flex flex-lg-row justify-content-lg-between align-items-lg-start">
+                                  <div class="mb-1 mb-lg-0">
+                                      <span class="d-block text-muted fs-sm">
+                                          Du 17/03/2025 au 21/10/2025
+                                      </span>
+                                      <strong class="d-block">
+                                          Faudra Tif Hair (EI)
+                                      </strong>
+                                  </div>
+                              </li>
+                              <li class="list-group-item d-lg-flex flex-lg-row justify-content-lg-between align-items-lg-start">
+                                  <div class="mb-1 mb-lg-0">
+                                      <span class="d-block text-muted fs-sm">
+                                          Du 07/06/2024 au 23/02/2025
+                                      </span>
+                                      <strong class="d-block">
+                                          Inter Planet Hair (EI)
+                                      </strong>
+                                  </div>
+                              </li>
+                          </ul>
+                      </div>
+                  </div>
+              </div>
+          </div>
+      </body>
+  </html>
+  
+  '''
+# ---
+# name: TestJobTab.test_contracts_display[ongoing contract-with end date]
+  '''
+  <html>
+      <head>
+      </head>
+      <body>
+          <div aria-labelledby="job-tab-title" class="tab-pane fade show active" id="job-tab" role="tabpanel">
+              <div class="c-box mb-3 mb-md-4">
+                  <div class="row mb-3">
+                      <div class="col-12 col-sm">
+                          <h3 class="mb-0">
+                              Contrat et PASS IAE
+                              <i aria-label="Contrats : Extranet IAE 2.0 de l’ASP, données du 01/12/2026 (quelques jours de décalage possibles) · PASS IAE : les emplois de l’inclusion, à jour." class="ri-information-line ri-xl text-info fw-medium" data-bs-title="Contrats : Extranet IAE 2.0 de l’ASP, données du 01/12/2026 (quelques jours de décalage possibles) · PASS IAE : les emplois de l’inclusion, à jour." data-bs-toggle="tooltip" role="button" tabindex="0">
+                              </i>
+                          </h3>
+                      </div>
+                      <ul class="list-data">
+                          <li>
+                              <small>
+                                  Contrat
+                              </small>
+                              <div>
+                                  <strong>
+                                      Aucun contrat IAE en cours.
+                                  </strong>
+                                  <span class="d-block text-muted fs-sm">
+                                      Aucun contrat déclaré dans l’Extranet IAE 2.0 de l’ASP au cours des 2 dernières années.
+                                  </span>
+                              </div>
+                          </li>
+                      </ul>
+                      <hr class="my-3"/>
+                      <ul class="list-data">
+                          <li>
+                              <small>
+                                  PASS IAE
+                              </small>
+                              <div>
+                                  <strong>
+                                      Pas de PASS IAE
+                                  </strong>
+                                  <span class="d-block text-muted fs-sm">
+                                      Éligibilité IAE à valider. Un diagnostic doit être réalisé.
+                                  </span>
+                              </div>
+                          </li>
+                      </ul>
+                      <hr class="my-4"/>
+                      <h3>
+                          Candidatures envoyées
+                      </h3>
+                      <i>
+                          Aucune candidature au cours des 2 dernières années
+                      </i>
+                      <hr class="my-4"/>
+                      <h3>
+                          Contrats IAE
+                      </h3>
+                      <div>
+                          <ul class="list-group mb-3">
+                              <li class="list-group-item d-lg-flex flex-lg-row justify-content-lg-between align-items-lg-start">
+                                  <div class="mb-1 mb-lg-0">
+                                      <span class="d-block text-muted fs-sm">
+                                          Depuis le 01/01/2026, fin prévue le 31/01/2027
+                                      </span>
+                                      <strong class="d-block">
+                                          Tralal’Hair (EI)
+                                      </strong>
+                                  </div>
+                              </li>
+                              <li class="list-group-item d-lg-flex flex-lg-row justify-content-lg-between align-items-lg-start">
+                                  <div class="mb-1 mb-lg-0">
+                                      <span class="d-block text-muted fs-sm">
+                                          Du 17/03/2025 au 21/10/2025
+                                      </span>
+                                      <strong class="d-block">
+                                          Faudra Tif Hair (EI)
+                                      </strong>
+                                  </div>
+                              </li>
+                              <li class="list-group-item d-lg-flex flex-lg-row justify-content-lg-between align-items-lg-start">
+                                  <div class="mb-1 mb-lg-0">
+                                      <span class="d-block text-muted fs-sm">
+                                          Du 07/06/2024 au 23/02/2025
+                                      </span>
+                                      <strong class="d-block">
+                                          Inter Planet Hair (EI)
+                                      </strong>
+                                  </div>
+                              </li>
+                          </ul>
+                      </div>
+                  </div>
+              </div>
+          </div>
+      </body>
+  </html>
+  
+  '''
+# ---
 # name: TestJobTab.test_display_contracts_when_no_valid_approval[authorized prescriber]
   '''
   <main class="s-main" id="main" role="main">
@@ -11724,6 +12400,1137 @@
       }),
     ]),
   })
+# ---
+# name: TestJobTab.test_job_tab_title_approval[authorized prescriber-expired approval]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div class="mb-3 mb-md-4">
+              <strong class="mb-1">
+                  Aucun contrat IAE en cours
+              </strong>
+          </div>
+          <div>
+              <strong class="mb-1 text-danger">
+                  PASS IAE expiré
+              </strong>
+              <span class="d-block text-muted fs-sm lh-sm">
+                  depuis le 01/11/2026
+              </span>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestJobTab.test_job_tab_title_approval[authorized prescriber-no approval]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div class="mb-3 mb-md-4">
+              <strong class="mb-1">
+                  Aucun contrat IAE en cours
+              </strong>
+          </div>
+          <div>
+              <strong class="mb-1">
+                  Aucun PASS IAE
+              </strong>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestJobTab.test_job_tab_title_approval[authorized prescriber-ongoing approval]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div class="mb-3 mb-md-4">
+              <strong class="mb-1">
+                  Aucun contrat IAE en cours
+              </strong>
+          </div>
+          <div>
+              <strong class="mb-1 text-success">
+                  PASS IAE valide
+              </strong>
+              <span class="d-block text-muted fs-sm lh-sm">
+                  jusqu’au 31/12/2026
+              </span>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestJobTab.test_job_tab_title_approval[geiq or opcs-expired approval]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div>
+              <strong class="mb-1">
+                  Aucun PASS IAE
+              </strong>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestJobTab.test_job_tab_title_approval[geiq or opcs-no approval]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div>
+              <strong class="mb-1">
+                  Aucun PASS IAE
+              </strong>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestJobTab.test_job_tab_title_approval[geiq or opcs-ongoing approval]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div>
+              <strong class="mb-1">
+                  Aucun PASS IAE
+              </strong>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestJobTab.test_job_tab_title_approval[iae employer-expired approval]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div class="mb-3 mb-md-4">
+              <strong class="mb-1">
+                  Aucun contrat IAE en cours
+              </strong>
+          </div>
+          <div>
+              <strong class="mb-1 text-danger">
+                  PASS IAE expiré
+              </strong>
+              <span class="d-block text-muted fs-sm lh-sm">
+                  depuis le 01/11/2026
+              </span>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestJobTab.test_job_tab_title_approval[iae employer-no approval]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div class="mb-3 mb-md-4">
+              <strong class="mb-1">
+                  Aucun contrat IAE en cours
+              </strong>
+          </div>
+          <div>
+              <strong class="mb-1">
+                  Aucun PASS IAE
+              </strong>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestJobTab.test_job_tab_title_approval[iae employer-ongoing approval]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div class="mb-3 mb-md-4">
+              <strong class="mb-1">
+                  Aucun contrat IAE en cours
+              </strong>
+          </div>
+          <div>
+              <strong class="mb-1 text-success">
+                  PASS IAE valide
+              </strong>
+              <span class="d-block text-muted fs-sm lh-sm">
+                  jusqu’au 31/12/2026
+              </span>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestJobTab.test_job_tab_title_approval[prescriber-expired approval]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div>
+              <strong class="mb-1 text-danger">
+                  PASS IAE expiré
+              </strong>
+              <span class="d-block text-muted fs-sm lh-sm">
+                  depuis le 01/11/2026
+              </span>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestJobTab.test_job_tab_title_approval[prescriber-no approval]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div>
+              <strong class="mb-1">
+                  Aucun PASS IAE
+              </strong>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestJobTab.test_job_tab_title_approval[prescriber-ongoing approval]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div>
+              <strong class="mb-1 text-success">
+                  PASS IAE valide
+              </strong>
+              <span class="d-block text-muted fs-sm lh-sm">
+                  jusqu’au 31/12/2026
+              </span>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestJobTab.test_job_tab_title_contract[authorized prescriber-finished contract]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div class="mb-3 mb-md-4">
+              <strong class="mb-1">
+                  Contrat terminé
+              </strong>
+              <span class="d-block text-muted fs-sm lh-sm">
+                  le 01/11/2026
+              </span>
+          </div>
+          <div>
+              <strong class="mb-1">
+                  Aucun PASS IAE
+              </strong>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestJobTab.test_job_tab_title_contract[authorized prescriber-no contract]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div class="mb-3 mb-md-4">
+              <strong class="mb-1">
+                  Aucun contrat IAE en cours
+              </strong>
+          </div>
+          <div>
+              <strong class="mb-1">
+                  Aucun PASS IAE
+              </strong>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestJobTab.test_job_tab_title_contract[authorized prescriber-ongoing contract]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div class="mb-3 mb-md-4">
+              <strong class="mb-1 text-success">
+                  Contrat en cours
+              </strong>
+              <span class="d-block text-muted fs-sm lh-sm">
+                  jusqu’au 31/12/2026
+              </span>
+          </div>
+          <div>
+              <strong class="mb-1">
+                  Aucun PASS IAE
+              </strong>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestJobTab.test_job_tab_title_contract[geiq or opcs-finished contract]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div>
+              <strong class="mb-1">
+                  Aucun PASS IAE
+              </strong>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestJobTab.test_job_tab_title_contract[geiq or opcs-no contract]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div>
+              <strong class="mb-1">
+                  Aucun PASS IAE
+              </strong>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestJobTab.test_job_tab_title_contract[geiq or opcs-ongoing contract]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div>
+              <strong class="mb-1">
+                  Aucun PASS IAE
+              </strong>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestJobTab.test_job_tab_title_contract[iae employer-finished contract]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div class="mb-3 mb-md-4">
+              <strong class="mb-1">
+                  Aucun contrat IAE en cours
+              </strong>
+          </div>
+          <div>
+              <strong class="mb-1">
+                  Aucun PASS IAE
+              </strong>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestJobTab.test_job_tab_title_contract[iae employer-no contract]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div class="mb-3 mb-md-4">
+              <strong class="mb-1">
+                  Aucun contrat IAE en cours
+              </strong>
+          </div>
+          <div>
+              <strong class="mb-1">
+                  Aucun PASS IAE
+              </strong>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestJobTab.test_job_tab_title_contract[iae employer-ongoing contract]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div class="mb-3 mb-md-4">
+              <strong class="mb-1">
+                  Aucun contrat IAE en cours
+              </strong>
+          </div>
+          <div>
+              <strong class="mb-1">
+                  Aucun PASS IAE
+              </strong>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestJobTab.test_job_tab_title_contract[prescriber-finished contract]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div>
+              <strong class="mb-1">
+                  Aucun PASS IAE
+              </strong>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestJobTab.test_job_tab_title_contract[prescriber-no contract]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div>
+              <strong class="mb-1">
+                  Aucun PASS IAE
+              </strong>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestJobTab.test_job_tab_title_contract[prescriber-ongoing contract]
+  '''
+  <a aria-controls="job-tab" aria-selected="true" class="nav-link active" data-bs-toggle="tab" href="#job-tab" id="job-tab-title" role="tab">
+      <div class="flex-grow-1">
+          <span class="h4 mb-0">
+              Emploi & PASS IAE
+          </span>
+          <hr/>
+          <div>
+              <strong class="mb-1">
+                  Aucun PASS IAE
+              </strong>
+          </div>
+      </div>
+      <div class="mt-3 mt-md-4 d-flex justify-content-end">
+          <i aria-hidden="true" class="ri-arrow-down-line ri-xl">
+          </i>
+      </div>
+  </a>
+  
+  '''
+# ---
+# name: TestJobTab.test_tab[authorized prescriber]
+  '''
+  <div aria-labelledby="job-tab-title" class="tab-pane fade show active" id="job-tab" role="tabpanel">
+      <div class="c-box mb-3 mb-md-4">
+          <div class="row mb-3">
+              <div class="col-12 col-sm">
+                  <h3 class="mb-0">
+                      Contrat et PASS IAE
+                      <i aria-label="Contrats : Extranet IAE 2.0 de l’ASP, données du 30/11/2026 (quelques jours de décalage possibles) · PASS IAE : les emplois de l’inclusion, à jour." class="ri-information-line ri-xl text-info fw-medium" data-bs-title="Contrats : Extranet IAE 2.0 de l’ASP, données du 30/11/2026 (quelques jours de décalage possibles) · PASS IAE : les emplois de l’inclusion, à jour." data-bs-toggle="tooltip" role="button" tabindex="0">
+                      </i>
+                  </h3>
+              </div>
+              <div class="col-12 col-sm-auto mt-2 mt-sm-0 d-flex align-items-center">
+                  <a class="btn btn-ico btn-secondary" href="/approvals/details/[Public ID of Approval]?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a">
+                      <i aria-hidden="true" class="ri-eye-line font-weight-medium">
+                      </i>
+                      <span>
+                          Afficher le PASS IAE
+                      </span>
+                  </a>
+              </div>
+              <ul class="list-data">
+                  <li>
+                      <small>
+                          Employeur
+                      </small>
+                      <strong>
+                          Aperture Science (EI)
+                      </strong>
+                  </li>
+                  <li>
+                      <small>
+                          Poste
+                      </small>
+                      <i class="text-disabled">
+                          Non renseigné
+                      </i>
+                  </li>
+                  <li>
+                      <small>
+                          Contrat
+                      </small>
+                      <div>
+                          <div>
+                              <div class="d-flex justify-content-between">
+                                  <strong>
+                                      01/01/24
+                                  </strong>
+                                  <strong>
+                                      31/12/26
+                                  </strong>
+                              </div>
+                              <div aria-valuemax="100" aria-valuemin="0" aria-valuenow="97" class="progress my-1" role="progressbar">
+                                  <div class="progress-bar bg-success" style="width: 97%">
+                                  </div>
+                              </div>
+                          </div>
+                          <span class="d-block text-muted fs-sm mt-2">
+                              32 jours (environ 1 mois) restants
+                          </span>
+                      </div>
+                  </li>
+              </ul>
+              <hr class="my-3"/>
+              <ul class="list-data">
+                  <li>
+                      <small>
+                          PASS IAE
+                      </small>
+                      <div>
+                          <div>
+                              <div class="d-flex justify-content-between">
+                                  <strong>
+                                      02/02/20
+                                  </strong>
+                                  <strong>
+                                      31/12/26
+                                  </strong>
+                              </div>
+                              <div aria-valuemax="100" aria-valuemin="0" aria-valuenow="98" class="progress my-1" role="progressbar">
+                                  <div class="progress-bar bg-warning" style="width: 98%">
+                                  </div>
+                              </div>
+                          </div>
+                          <span class="d-block text-muted fs-sm">
+                              32 jours (environ 1 mois) restants · n° 99999 99 99999
+                          </span>
+                      </div>
+                  </li>
+              </ul>
+              <hr class="my-4"/>
+              <h3>
+                  Candidatures envoyées
+              </h3>
+              <div>
+                  <ul class="list-group mb-3">
+                      <li class="list-group-item d-lg-flex flex-lg-row justify-content-lg-between align-items-lg-start">
+                          <div class="mb-1 mb-lg-0">
+                              <span class="d-block text-muted fs-sm">
+                                  Le 30/11/2026
+                              </span>
+                              <a class="btn-link" href="/apply/11111111-1111-1111-1111-111111111111/prescriber/details">
+                                  Buy n Large (EI) ·
+                                              
+                                                  
+                                                      Candidature spontanée
+                              </a>
+                              <span class="d-block text-muted fs-sm">
+                                  Envoyée par DUPONT Pierre
+                                          
+                                              (Pres. Org.)
+                              </span>
+                          </div>
+                          <span class="badge rounded-pill text-nowrap badge-sm bg-info" id="state_11111111-1111-1111-1111-111111111111">
+                              Nouvelle candidature
+                          </span>
+                      </li>
+                      <li class="list-group-item d-lg-flex flex-lg-row justify-content-lg-between align-items-lg-start">
+                          <div class="mb-1 mb-lg-0">
+                              <span class="d-block text-muted fs-sm">
+                                  Le 30/11/2026
+                              </span>
+                              <strong class="d-block">
+                                  Lucky Aide (EI) ·
+                                              
+                                                  
+                                                      Candidature spontanée
+                                  <i aria-label="Candidature réalisée par DOE Jane" class="ri-information-line ri-xl text-info fw-medium" data-bs-title="Candidature réalisée par DOE Jane" data-bs-toggle="tooltip" role="button" tabindex="0">
+                                  </i>
+                              </strong>
+                              <span class="d-block text-muted fs-sm">
+                                  Envoyée par DOE Jane
+                              </span>
+                          </div>
+                          <span class="badge rounded-pill text-nowrap badge-sm bg-info" id="state_11111111-1111-1111-1111-222222222222">
+                              Nouvelle candidature
+                          </span>
+                      </li>
+                      <li class="list-group-item d-lg-flex flex-lg-row justify-content-lg-between align-items-lg-start">
+                          <div class="mb-1 mb-lg-0">
+                              <span class="d-block text-muted fs-sm">
+                                  Le 30/11/2026
+                              </span>
+                              <strong class="d-block">
+                                  Wanagro (EI) ·
+                                              
+                                                  
+                                                      Candidature spontanée
+                                  <i aria-label="Candidature réalisée par une personne extérieure à votre organisation" class="ri-information-line ri-xl text-info fw-medium" data-bs-title="Candidature réalisée par une personne extérieure à votre organisation" data-bs-toggle="tooltip" role="button" tabindex="0">
+                                  </i>
+                              </strong>
+                              <span class="d-block text-muted fs-sm">
+                                  Envoyée par FOUILLIPEL Tripatou
+                                          
+                                              (Wanagro)
+                              </span>
+                          </div>
+                          <span class="badge rounded-pill text-nowrap badge-sm bg-info" id="state_11111111-1111-1111-1111-333333333333">
+                              Nouvelle candidature
+                          </span>
+                      </li>
+                  </ul>
+              </div>
+              <hr class="my-4"/>
+              <h3>
+                  Contrats IAE
+              </h3>
+              <div>
+                  <ul class="list-group mb-3">
+                      <li class="list-group-item d-lg-flex flex-lg-row justify-content-lg-between align-items-lg-start">
+                          <div class="mb-1 mb-lg-0">
+                              <span class="d-block text-muted fs-sm">
+                                  Depuis le 01/01/2024, fin prévue le 31/12/2026
+                              </span>
+                              <strong class="d-block">
+                                  Aperture Science (EI)
+                              </strong>
+                          </div>
+                      </li>
+                      <li class="list-group-item d-lg-flex flex-lg-row justify-content-lg-between align-items-lg-start">
+                          <div class="mb-1 mb-lg-0">
+                              <span class="d-block text-muted fs-sm">
+                                  Du 12/12/2022 au 09/09/2023
+                              </span>
+                              <strong class="d-block">
+                                  Faudra Tif Hair (EI)
+                              </strong>
+                          </div>
+                      </li>
+                      <li class="list-group-item d-lg-flex flex-lg-row justify-content-lg-between align-items-lg-start">
+                          <div class="mb-1 mb-lg-0">
+                              <span class="d-block text-muted fs-sm">
+                                  Du 02/02/2020 au 10/10/2022
+                              </span>
+                              <strong class="d-block">
+                                  Tralal’Hair (EI)
+                              </strong>
+                          </div>
+                      </li>
+                  </ul>
+              </div>
+          </div>
+      </div>
+  </div>
+  
+  '''
+# ---
+# name: TestJobTab.test_tab[geiq or opcs]
+  '''
+  <div aria-labelledby="job-tab-title" class="tab-pane fade show active" id="job-tab" role="tabpanel">
+      <div class="c-box mb-3 mb-md-4">
+          <div class="row mb-3">
+              <div class="col-12 col-sm">
+                  <h3 class="mb-0">
+                      PASS IAE
+                      <i aria-label="PASS IAE : les emplois de l’inclusion, à jour." class="ri-information-line ri-xl text-info fw-medium" data-bs-title="PASS IAE : les emplois de l’inclusion, à jour." data-bs-toggle="tooltip" role="button" tabindex="0">
+                      </i>
+                  </h3>
+              </div>
+              <ul class="list-data">
+                  <li>
+                      <small>
+                          PASS IAE
+                      </small>
+                      <div>
+                          <strong>
+                              Pas de PASS IAE
+                          </strong>
+                          <span class="d-block text-muted fs-sm">
+                              Éligibilité IAE à valider. Un diagnostic doit être réalisé.
+                          </span>
+                      </div>
+                  </li>
+              </ul>
+              <hr class="my-4"/>
+              <h3>
+                  Candidatures envoyées
+              </h3>
+              <div>
+                  <ul class="list-group mb-3">
+                      <li class="list-group-item d-lg-flex flex-lg-row justify-content-lg-between align-items-lg-start">
+                          <div class="mb-1 mb-lg-0">
+                              <span class="d-block text-muted fs-sm">
+                                  Le 30/11/2026
+                              </span>
+                              <a class="btn-link" href="/apply/11111111-1111-1111-1111-111111111111/prescriber/details">
+                                  Buy n Large (EI) ·
+                                              
+                                                  
+                                                      Candidature spontanée
+                              </a>
+                              <span class="d-block text-muted fs-sm">
+                                  Envoyée par MICHEL Jean
+                                          
+                                              (ACME Inc.)
+                              </span>
+                          </div>
+                          <span class="badge rounded-pill text-nowrap badge-sm bg-info" id="state_11111111-1111-1111-1111-111111111111">
+                              Nouvelle candidature
+                          </span>
+                      </li>
+                  </ul>
+              </div>
+              <hr class="my-4"/>
+              <h3>
+                  Candidatures reçues
+              </h3>
+              <i>
+                  Aucune candidature au cours des 2 dernières années
+              </i>
+          </div>
+      </div>
+  </div>
+  
+  '''
+# ---
+# name: TestJobTab.test_tab[iae employer]
+  '''
+  <div aria-labelledby="job-tab-title" class="tab-pane fade show active" id="job-tab" role="tabpanel">
+      <div class="c-box mb-3 mb-md-4">
+          <div class="row mb-3">
+              <div class="col-12 col-sm">
+                  <h3 class="mb-0">
+                      Contrat et PASS IAE
+                      <i aria-label="Contrats : Extranet IAE 2.0 de l’ASP, données du 30/11/2026 (quelques jours de décalage possibles) · PASS IAE : les emplois de l’inclusion, à jour." class="ri-information-line ri-xl text-info fw-medium" data-bs-title="Contrats : Extranet IAE 2.0 de l’ASP, données du 30/11/2026 (quelques jours de décalage possibles) · PASS IAE : les emplois de l’inclusion, à jour." data-bs-toggle="tooltip" role="button" tabindex="0">
+                      </i>
+                  </h3>
+              </div>
+              <div class="col-12 col-sm-auto mt-2 mt-sm-0 d-flex align-items-center">
+                  <a class="btn btn-ico btn-secondary" href="/approvals/details/[Public ID of Approval]?back_url=/job-seekers/new_details/7614fc4b-aef9-4694-ab17-12324300180a">
+                      <i aria-hidden="true" class="ri-eye-line font-weight-medium">
+                      </i>
+                      <span>
+                          Afficher le PASS IAE
+                      </span>
+                  </a>
+              </div>
+              <ul class="list-data">
+                  <li>
+                      <small>
+                          Employeur
+                      </small>
+                      <strong>
+                          ACME Inc. (EI)
+                      </strong>
+                  </li>
+                  <li>
+                      <small>
+                          Poste
+                      </small>
+                      <i class="text-disabled">
+                          Non renseigné
+                      </i>
+                  </li>
+                  <li>
+                      <small>
+                          Contrat
+                      </small>
+                      <div>
+                          <div>
+                              <div class="d-flex justify-content-between">
+                                  <strong>
+                                      01/01/24
+                                  </strong>
+                                  <strong>
+                                      31/12/26
+                                  </strong>
+                              </div>
+                              <div aria-valuemax="100" aria-valuemin="0" aria-valuenow="97" class="progress my-1" role="progressbar">
+                                  <div class="progress-bar bg-success" style="width: 97%">
+                                  </div>
+                              </div>
+                          </div>
+                          <span class="d-block text-muted fs-sm mt-2">
+                              32 jours (environ 1 mois) restants
+                          </span>
+                      </div>
+                  </li>
+              </ul>
+              <hr class="my-3"/>
+              <ul class="list-data">
+                  <li>
+                      <small>
+                          PASS IAE
+                      </small>
+                      <div>
+                          <div>
+                              <div class="d-flex justify-content-between">
+                                  <strong>
+                                      02/02/20
+                                  </strong>
+                                  <strong>
+                                      31/12/26
+                                  </strong>
+                              </div>
+                              <div aria-valuemax="100" aria-valuemin="0" aria-valuenow="98" class="progress my-1" role="progressbar">
+                                  <div class="progress-bar bg-warning" style="width: 98%">
+                                  </div>
+                              </div>
+                          </div>
+                          <span class="d-block text-muted fs-sm">
+                              32 jours (environ 1 mois) restants · n° 99999 99 99999
+                          </span>
+                      </div>
+                  </li>
+              </ul>
+              <hr class="my-4"/>
+              <h3>
+                  Candidatures envoyées
+              </h3>
+              <div>
+                  <ul class="list-group mb-3">
+                      <li class="list-group-item d-lg-flex flex-lg-row justify-content-lg-between align-items-lg-start">
+                          <div class="mb-1 mb-lg-0">
+                              <span class="d-block text-muted fs-sm">
+                                  Le 30/11/2026
+                              </span>
+                              <a class="btn-link" href="/apply/11111111-1111-1111-1111-111111111111/prescriber/details">
+                                  Buy n Large (EI) ·
+                                              
+                                                  
+                                                      Candidature spontanée
+                              </a>
+                              <span class="d-block text-muted fs-sm">
+                                  Envoyée par MICHEL Jean
+                                          
+                                              (ACME Inc.)
+                              </span>
+                          </div>
+                          <span class="badge rounded-pill text-nowrap badge-sm bg-info" id="state_11111111-1111-1111-1111-111111111111">
+                              Nouvelle candidature
+                          </span>
+                      </li>
+                  </ul>
+              </div>
+              <hr class="my-4"/>
+              <h3>
+                  Candidatures reçues
+              </h3>
+              <i>
+                  Aucune candidature au cours des 2 dernières années
+              </i>
+              <hr class="my-4"/>
+              <h3>
+                  Contrats IAE
+              </h3>
+              <div>
+                  <ul class="list-group mb-3">
+                      <li class="list-group-item d-lg-flex flex-lg-row justify-content-lg-between align-items-lg-start">
+                          <div class="mb-1 mb-lg-0">
+                              <span class="d-block text-muted fs-sm">
+                                  Depuis le 01/01/2024, fin prévue le 31/12/2026
+                              </span>
+                              <strong class="d-block">
+                                  ACME Inc. (EI)
+                              </strong>
+                          </div>
+                      </li>
+                      <li class="list-group-item d-lg-flex flex-lg-row justify-content-lg-between align-items-lg-start">
+                          <div class="mb-1 mb-lg-0">
+                              <span class="d-block text-muted fs-sm">
+                                  Du 12/12/2022 au 09/09/2023
+                              </span>
+                              <strong class="d-block">
+                                  Faudra Tif Hair (EI)
+                              </strong>
+                          </div>
+                      </li>
+                      <li class="list-group-item d-lg-flex flex-lg-row justify-content-lg-between align-items-lg-start">
+                          <div class="mb-1 mb-lg-0">
+                              <span class="d-block text-muted fs-sm">
+                                  Du 02/02/2020 au 10/10/2022
+                              </span>
+                              <strong class="d-block">
+                                  Tralal’Hair (EI)
+                              </strong>
+                          </div>
+                      </li>
+                  </ul>
+              </div>
+          </div>
+      </div>
+  </div>
+  
+  '''
+# ---
+# name: TestJobTab.test_tab[prescriber]
+  '''
+  <div aria-labelledby="job-tab-title" class="tab-pane fade show active" id="job-tab" role="tabpanel">
+      <div class="c-box mb-3 mb-md-4">
+          <div class="row mb-3">
+              <div class="col-12 col-sm">
+                  <h3 class="mb-0">
+                      PASS IAE
+                      <i aria-label="PASS IAE : les emplois de l’inclusion, à jour." class="ri-information-line ri-xl text-info fw-medium" data-bs-title="PASS IAE : les emplois de l’inclusion, à jour." data-bs-toggle="tooltip" role="button" tabindex="0">
+                      </i>
+                  </h3>
+              </div>
+              <ul class="list-data">
+                  <li>
+                      <small>
+                          PASS IAE
+                      </small>
+                      <div>
+                          <div>
+                              <div class="d-flex justify-content-between">
+                                  <strong>
+                                      02/02/20
+                                  </strong>
+                                  <strong>
+                                      31/12/26
+                                  </strong>
+                              </div>
+                              <div aria-valuemax="100" aria-valuemin="0" aria-valuenow="98" class="progress my-1" role="progressbar">
+                                  <div class="progress-bar bg-warning" style="width: 98%">
+                                  </div>
+                              </div>
+                          </div>
+                          <span class="d-block text-muted fs-sm">
+                              32 jours (environ 1 mois) restants · n° 99999 99 99999
+                          </span>
+                      </div>
+                  </li>
+              </ul>
+              <hr class="my-4"/>
+              <h3>
+                  Candidatures envoyées
+              </h3>
+              <div>
+                  <ul class="list-group mb-3">
+                      <li class="list-group-item d-lg-flex flex-lg-row justify-content-lg-between align-items-lg-start">
+                          <div class="mb-1 mb-lg-0">
+                              <span class="d-block text-muted fs-sm">
+                                  Le 30/11/2026
+                              </span>
+                              <a class="btn-link" href="/apply/11111111-1111-1111-1111-111111111111/prescriber/details">
+                                  Buy n Large (EI) ·
+                                              
+                                                  
+                                                      Candidature spontanée
+                              </a>
+                              <span class="d-block text-muted fs-sm">
+                                  Envoyée par DUPONT Pierre
+                                          
+                                              (Pres. Org.)
+                              </span>
+                          </div>
+                          <span class="badge rounded-pill text-nowrap badge-sm bg-info" id="state_11111111-1111-1111-1111-111111111111">
+                              Nouvelle candidature
+                          </span>
+                      </li>
+                  </ul>
+              </div>
+          </div>
+      </div>
+  </div>
+  
+  '''
 # ---
 # name: TestJobTab.test_with_approval_and_diagnosis_from_employer[HTML page]
   '''

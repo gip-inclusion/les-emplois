@@ -42,5 +42,7 @@ def can_view_all_contracts(request, job_seeker):
         if request.from_authorized_prescriber:
             return True
         if request.from_employer:
-            return Contract.objects.ongoing().filter(job_seeker=job_seeker, company=request.current_organization).exists()
+            return (
+                Contract.objects.ongoing().filter(job_seeker=job_seeker, company=request.current_organization).exists()
+            )
     return False

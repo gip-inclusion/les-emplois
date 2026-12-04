@@ -7,6 +7,11 @@ app_name = "job_seekers_views"
 
 urlpatterns = [
     path(
+        "new_details/<uuid:public_id>",
+        views.NewJobSeekerDetailTabView.as_view(),
+        name="new_details",
+    ),
+    path(
         "details/<uuid:public_id>",
         views.JobSeekerDetailTabView.as_view(),
         name="details",
