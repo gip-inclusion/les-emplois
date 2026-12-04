@@ -497,9 +497,9 @@
               <li>
                   <i aria-hidden="true" class="ri-mail-line fw-normal me-2">
                   </i>
-                  <a aria-label="Contact par mail" class="text-truncate" href="mailto:jean.michel@test.local">
+                  <strong class="text-truncate">
                       jean.michel@test.local
-                  </a>
+                  </strong>
                   <button class="btn-link fw-medium ms-1" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="jean.michel@test.local" type="button">
                       <i aria-hidden="true" class="ri-file-copy-line fw-normal">
                       </i>
@@ -511,9 +511,9 @@
               <li>
                   <i aria-hidden="true" class="ri-phone-line fw-normal me-2">
                   </i>
-                  <a class="text-break" href="tel:0701020304">
-                      0701020304
-                  </a>
+                  <strong class="text-truncate">
+                      07 01 02 03 04
+                  </strong>
                   <button class="btn-link fw-medium ms-1" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="0701020304" type="button">
                       <i aria-hidden="true" class="ri-file-copy-line fw-normal">
                       </i>
@@ -557,9 +557,9 @@
                   <li>
                       <i aria-hidden="true" class="ri-mail-line fw-normal me-2">
                       </i>
-                      <a aria-label="Contact par mail" class="text-truncate" href="mailto:contact@acmeinc.com">
+                      <strong class="text-truncate">
                           contact@acmeinc.com
-                      </a>
+                      </strong>
                       <button class="btn-link fw-medium ms-1" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="contact@acmeinc.com" type="button">
                           <i aria-hidden="true" class="ri-file-copy-line fw-normal">
                           </i>
@@ -571,9 +571,9 @@
                   <li>
                       <i aria-hidden="true" class="ri-phone-line fw-normal me-2">
                       </i>
-                      <a class="text-break" href="tel:0612345678">
-                          0612345678
-                      </a>
+                      <strong class="text-truncate">
+                          06 12 34 56 78
+                      </strong>
                       <button class="btn-link fw-medium ms-1" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="0612345678" type="button">
                           <i aria-hidden="true" class="ri-file-copy-line fw-normal">
                           </i>
@@ -1073,9 +1073,9 @@
               <li>
                   <i aria-hidden="true" class="ri-mail-line fw-normal me-2">
                   </i>
-                  <a aria-label="Contact par mail" class="text-truncate" href="mailto:pierre.dupont@test.local">
+                  <strong class="text-truncate">
                       pierre.dupont@test.local
-                  </a>
+                  </strong>
                   <button class="btn-link fw-medium ms-1" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="pierre.dupont@test.local" type="button">
                       <i aria-hidden="true" class="ri-file-copy-line fw-normal">
                       </i>
@@ -1087,9 +1087,9 @@
               <li>
                   <i aria-hidden="true" class="ri-phone-line fw-normal me-2">
                   </i>
-                  <a class="text-break" href="tel:0612345678">
-                      0612345678
-                  </a>
+                  <strong class="text-truncate">
+                      06 12 34 56 78
+                  </strong>
                   <button class="btn-link fw-medium ms-1" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="0612345678" type="button">
                       <i aria-hidden="true" class="ri-file-copy-line fw-normal">
                       </i>
@@ -1133,9 +1133,9 @@
                   <li>
                       <i aria-hidden="true" class="ri-mail-line fw-normal me-2">
                       </i>
-                      <a aria-label="Contact par mail" class="text-truncate" href="mailto:contact@Presorg.fr">
+                      <strong class="text-truncate">
                           contact@Presorg.fr
-                      </a>
+                      </strong>
                       <button class="btn-link fw-medium ms-1" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="contact@Presorg.fr" type="button">
                           <i aria-hidden="true" class="ri-file-copy-line fw-normal">
                           </i>
@@ -1147,9 +1147,9 @@
                   <li>
                       <i aria-hidden="true" class="ri-phone-line fw-normal me-2">
                       </i>
-                      <a class="text-break" href="tel:0612345678">
-                          0612345678
-                      </a>
+                      <strong class="text-truncate">
+                          06 12 34 56 78
+                      </strong>
                       <button class="btn-link fw-medium ms-1" data-bs-placement="top" data-bs-title="Copié !" data-bs-toggle="tooltip" data-bs-trigger="manual" data-it-clipboard-button="copy" data-it-copy-to-clipboard="0612345678" type="button">
                           <i aria-hidden="true" class="ri-file-copy-line fw-normal">
                           </i>
