@@ -142,4 +142,6 @@
     <script src="{% static 'js/plateforme_accueil_embed.js' %}"></script>
     <script src="{% static 'js/services_search_resize_dropdowns.js' %}"></script>
     <script src="{% static 'js/services_search_dropdown.js' %}"></script>
+    <!-- Needed to use CheckboxNestedSelectMultiple. -->
+    {{ services_search_form.media.js }}
 {% endblock %}
