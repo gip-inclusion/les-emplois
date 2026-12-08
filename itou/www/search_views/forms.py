@@ -4,6 +4,7 @@ from django.core.exceptions import ObjectDoesNotExist
 from django.http import QueryDict
 from django.urls import reverse_lazy
 from django.utils.datastructures import MultiValueDict
+from django.utils.html import format_html
 from django.utils.text import format_lazy
 from django_select2.forms import Select2Widget
 from itoutils.django.decoupage_administratif.models import EPCI, Department, Region
@@ -244,6 +245,7 @@ class ServiceSearchLocationField(forms.Field):
 
 class ServiceSearchForm(forms.Form):
     RECEPTION_ALL_VALUE = "tous"
+    MAX_KEYWORD_LENGTH = 50
 
     loc = ServiceSearchLocationField(
         label="Ville",
@@ -262,6 +264,11 @@ class ServiceSearchForm(forms.Form):
     keyword = forms.CharField(
         label="Entrez un mot-clé",
         widget=forms.TextInput(attrs={"placeholder": "Mot-clé, nom de structure, thématique"}),
+        required=False,
+    )
+    use_keyword = forms.BooleanField(
+        label="Services qui contiennent le mot-clé",
+        initial=True,
         required=False,
     )
     categories = forms.MultipleChoiceField(
@@ -296,10 +303,17 @@ class ServiceSearchForm(forms.Form):
 
         super().__init__(data, *args, **kwargs)
 
+        if data is not None and data.get("keyword"):
+            keyword = data.get("keyword")
+            keyword = keyword.strip()[: self.MAX_KEYWORD_LENGTH]
+            self.fields["use_keyword"].label = format_html(
+                'Services qui contiennent « <strong class="text-tertiary">{}</strong> »', keyword
+            )
+
     def clean(self):
         cleaned_data = super().clean()
-        if not cleaned_data.get("loc") and not cleaned_data.get("keyword"):
-            raise forms.ValidationError("Veuillez renseigner une ville et/ou un mot-clé.")
+        if not cleaned_data.get("loc") and (not cleaned_data.get("keyword") or not cleaned_data.get("use_keyword")):
+            raise forms.ValidationError("Veuillez renseigner une localisation et/ou un mot-clé.")
 
 
 class NewSavedSearchForm(forms.ModelForm):
