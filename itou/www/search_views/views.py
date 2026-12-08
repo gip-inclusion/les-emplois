@@ -429,16 +429,20 @@ def search_services_results(request, template_name="search/services/results.html
     display_funding_labels_filter = False
     display_dropdown = False
     if data := form.data:
-        display_dropdown = len(data.get("keyword", "")) >= 4
+        display_dropdown = len(data.get("keyword", "")) >= 4 or bool(form.fields["thematics"].choices)
 
     if form.is_valid():
         loc = form.cleaned_data["loc"]
         keyword = form.cleaned_data["keyword"] if form.cleaned_data["use_keyword"] else None
-        if categories := form.cleaned_data["categories"]:
+
+        categories = form.cleaned_data["categories"]
+        thematics = form.cleaned_data["thematics"]
+        if categories:
+            data_inclusion_thematics_values = [t.value for t in data_inclusion_v1.Thematique]
             thematics = [
-                t.value for t in data_inclusion_v1.Thematique if any([t.value.startswith(c) for c in categories])
+                t for t in thematics or data_inclusion_thematics_values if any([t.startswith(c) for c in categories])
             ]
-        else:
+        if not thematics:
             thematics = [t.value for t in data_inclusion_v1.Thematique]
 
         reception = form.cleaned_data["reception"]
@@ -542,7 +546,7 @@ def search_services_dropdown(request):
             data=data or {"keyword": keyword},
             auto_id="id_services_%s",  # a js script is shared between search_home.html and the services/results.html
         )
-        display_dropdown = len(keyword) >= 4
+        display_dropdown = len(keyword) >= 4 or bool(form.fields["thematics"].choices)
         context |= {"display_dropdown": display_dropdown, "form": form}
     return TemplateResponse(request, "search/services/includes/search_form.html#keyword-dropdown", context=context)
 

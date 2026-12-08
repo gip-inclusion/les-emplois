@@ -8,6 +8,7 @@ from django.utils.html import format_html
 from django.utils.text import format_lazy
 from django_select2.forms import Select2Widget
 from itoutils.django.decoupage_administratif.models import EPCI, Department, Region
+from unidecode import unidecode
 
 from itou.cities.models import City
 from itou.common_apps.address.departments import (
@@ -17,10 +18,11 @@ from itou.common_apps.address.departments import (
     format_district,
 )
 from itou.companies.enums import CompanyKind, ContractType, JobSourceTag
+from itou.insertion.search import THEMATIC_ALIASES
 from itou.jobs.models import ROME_DOMAINS
 from itou.prescribers.enums import PrescriberOrganizationCategory
 from itou.search.models import MAX_SAVED_SEARCHES_COUNT, SavedSearch
-from itou.utils.widgets import RemoteAutocompleteSelect2Widget
+from itou.utils.widgets import CheckboxNestedSelectMultiple, RemoteAutocompleteSelect2Widget
 
 
 class CompanySearchForm(forms.Form):
@@ -246,6 +248,17 @@ class ServiceSearchLocationField(forms.Field):
 class ServiceSearchForm(forms.Form):
     RECEPTION_ALL_VALUE = "tous"
     MAX_KEYWORD_LENGTH = 50
+    THEMATICS_BY_CATEGORY = [
+        (
+            category.label,
+            [
+                (thematic.value, thematic.label)
+                for thematic in data_inclusion_v1.Thematique
+                if thematic.value.startswith(category.value)
+            ],
+        )
+        for category in data_inclusion_v1.Categorie
+    ]
 
     loc = ServiceSearchLocationField(
         label="Ville",
@@ -277,6 +290,11 @@ class ServiceSearchForm(forms.Form):
         widget=forms.CheckboxSelectMultiple,
         required=False,
     )
+    thematics = forms.MultipleChoiceField(
+        label="Besoins",
+        widget=CheckboxNestedSelectMultiple,
+        required=False,
+    )
     reception = forms.ChoiceField(
         choices=[(t.value, t.label) for t in data_inclusion_v1.ModeAccueil] + [(RECEPTION_ALL_VALUE, "Tous")],
         initial=data_inclusion_v1.ModeAccueil.EN_PRESENTIEL.value,
@@ -296,6 +314,29 @@ class ServiceSearchForm(forms.Form):
         widget=forms.CheckboxSelectMultiple,
     )
 
+    @staticmethod
+    def _normalize_keyword(keyword):
+        return (
+            unidecode(keyword)  # like unaccent
+            .casefold()
+            .replace("-", " ")  # catch keywords like `auto-école` together with `auto école`
+        )
+
+    def _thematic_matches_keyword(self, thematic, keyword):
+        category_value, thematic_value = thematic.split("--")
+        thematic_synonyms = [
+            self._normalize_keyword(synonym) for synonym in set(THEMATIC_ALIASES.get(thematic, {})) | {thematic_value}
+        ]
+        category_synonyms = [
+            self._normalize_keyword(synonym)
+            for synonym in set(THEMATIC_ALIASES.get(category_value, {})) | {category_value}
+        ]
+
+        return any(
+            synonym == keyword or (len(keyword) >= 4 and keyword in synonym)
+            for synonym in thematic_synonyms + category_synonyms
+        )
+
     def __init__(self, data=None, *args, **kwargs):
         if data is not None:
             data = data.copy()
@@ -303,12 +344,50 @@ class ServiceSearchForm(forms.Form):
 
         super().__init__(data, *args, **kwargs)
 
+        self.fields["thematics"].choices = self.THEMATICS_BY_CATEGORY
+
         if data is not None and data.get("keyword"):
             keyword = data.get("keyword")
             keyword = keyword.strip()[: self.MAX_KEYWORD_LENGTH]
             self.fields["use_keyword"].label = format_html(
                 'Services qui contiennent « <strong class="text-tertiary">{}</strong> »', keyword
             )
+
+            filtered_choices = [
+                (category[0], thematics)
+                for category in self.fields["thematics"]._choices
+                if (
+                    thematics := [
+                        thematic
+                        for thematic in category[1]
+                        if self._thematic_matches_keyword(thematic[0], self._normalize_keyword(keyword))
+                    ]
+                )
+            ][0:5]
+            self.fields["thematics"].choices = filtered_choices
+        else:
+            self.fields["thematics"].choices = []
+
+        if isinstance(self.data, QueryDict):
+            suggested_thematics = []
+            for _category, category_choices in self.fields["thematics"].choices:
+                suggested_thematics += [value for value, _label in category_choices]
+            self.data.setlist("thematics", [t for t in self.data.getlist("thematics") if t in suggested_thematics])
+
+        if isinstance(self.data, QueryDict) and (thematics := self.data.getlist("thematics")):
+            # If thematics are selected, only allow filtering on their categories, as filtering on other categories
+            # will not return any result.
+            filtered_categories_choices = [
+                (c.value, c.label)
+                for c in data_inclusion_v1.Categorie
+                if any(t.startswith(c.value) for t in thematics)
+            ]
+            self.fields["categories"].choices = filtered_categories_choices
+            self.data.setlist(
+                "categories", [c for c in self.data.getlist("categories") if c in dict(filtered_categories_choices)]
+            )
+        else:
+            self.data["use_keyword"] = True
 
     def clean(self):
         cleaned_data = super().clean()
