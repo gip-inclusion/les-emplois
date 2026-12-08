@@ -105,7 +105,7 @@
                                     <form action="{% url 'search:services_results' %}"
                                           role="search"
                                           aria-label="Rechercher un service d’insertion">
-                                        {% include "search/services/includes/search_form.html" with form=services_search_form is_home=True only %}
+                                        {% include "search/services/includes/search_form.html" with form=services_search_form is_home=True display_dropdown=False only %}
                                     </form>
                                 </div>
                             </div>
@@ -140,5 +140,6 @@
 
 {% block extra_script_files %}
     <script src="{% static 'js/plateforme_accueil_embed.js' %}"></script>
-    <script src="{% static 'js/services_search_select2.js' %}"></script>
+    <script src="{% static 'js/services_search_resize_dropdowns.js' %}"></script>
+    <script src="{% static 'js/services_search_dropdown.js' %}"></script>
 {% endblock %}
