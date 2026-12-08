@@ -81,6 +81,7 @@ jobs:
           && vars.CLAUDE_SECURITY_REVIEW_AUTO == 'true'
           && github.event.pull_request.draft == false
           && github.actor != 'dependabot[bot]'
+          && github.actor != 'github-actions[bot]'
         )
       )
     runs-on: ubuntu-latest
