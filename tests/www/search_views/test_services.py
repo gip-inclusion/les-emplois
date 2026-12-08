@@ -1,3 +1,4 @@
+from unittest import mock
 from urllib.parse import urlencode
 
 import pytest
@@ -10,6 +11,7 @@ from pytest_django.asserts import assertContains, assertNotContains, assertQuery
 
 from itou.insertion.enums import GenericReferenceItemKind
 from itou.insertion.models import Service
+from itou.insertion.search import THEMATIC_ALIASES
 from itou.www.search_views.forms import ServiceSearchForm
 from tests.cities.factories import create_city_geispolsheim, create_city_vannes
 from tests.insertion.factories import (
@@ -521,32 +523,72 @@ class TestSearchServices:
             ),
             (
                 {"loc": "vannes-56", "keyword": "formation"},
-                [
-                    "2 résultats",
-                    "Service de formation de Vannes",
-                    "Service de mobilité",
-                ],  # FIXME: will change when we handle thematics
-                ["Veuillez renseigner une localisation et/ou un mot-clé."],
+                ["1 résultat", "Service de formation de Vannes"],
+                ["Veuillez renseigner une ville et/ou un mot-clé.", "Service de mobilité"],
             ),
             (
                 {"loc": "", "keyword": "formation"},
-                [
-                    "0 résultat",
-                    "Veuillez renseigner une localisation et/ou un mot-clé.",
-                ],  # FIXME: will change when we handle thematics
-                ["Service de formation de Vannes", "Service de mobilité"],
+                ["1 résultat", "Service de formation de Vannes"],
+                ["Veuillez renseigner une ville et/ou un mot-clé.", "Service de mobilité"],
             ),
             (
                 {"loc": "", "keyword": "formation", "use_keyword": "on"},
                 ["1 résultat", "Service de formation de Vannes"],
                 ["Veuillez renseigner une localisation et/ou un mot-clé.", "Service de mobilité"],
             ),
+            (
+                {
+                    "loc": "",
+                    "keyword": "formation",
+                    "thematics": ["se-former--trouver-sa-formation"],
+                },
+                ["0 résultat", "Veuillez renseigner une localisation et/ou un mot-clé."],
+                ["Service de formation de Vannes", "Service de mobilité"],
+            ),
+            (
+                {
+                    "loc": "",
+                    "keyword": "formation",
+                    "use_keyword": "on",
+                    "thematics": ["se-former--trouver-sa-formation"],
+                },
+                ["1 résultat", "Service de formation de Vannes"],
+                ["Veuillez renseigner une localisation et/ou un mot-clé.", "Service de mobilité"],
+            ),
+            (
+                {
+                    "loc": "vannes-56",
+                    "keyword": "formation",
+                    "thematics": ["se-former--trouver-sa-formation"],
+                },
+                ["1 résultat", "Service de formation de Vannes"],
+                ["Veuillez renseigner une localisation et/ou un mot-clé.", "Service de mobilité"],
+            ),
         ],
-        ids=["with_use_keyword", "no_use_keyword", "no_loc_no_use_keyword", "no_loc_with_use_keyword"],
+        ids=[
+            "with_use_keyword",
+            "no_use_keyword",
+            "no_loc_no_use_keyword",
+            "no_loc_with_use_keyword",
+            "no_loc_no_use_keyword_thematics",
+            "no_loc_with_use_keyword_thematics",
+            "no_use_keyword_thematics",
+        ],
     )
-    def test_search_use_keyword(self, client, data, expected, unexpected):
+    def test_search_use_keyword_or_thematics(self, client, data, expected, unexpected):
         vannes = create_city_vannes()
-        ServiceFactory(coordinates=vannes.coords, city="Vannes", name="Service de formation de Vannes")
+        thematic_formation = GenericReferenceItemFactory(
+            kind=GenericReferenceItemKind.THEMATIC,
+            value="se-former--trouver-sa-formation",
+            label="Trouver sa formation",
+        )
+
+        ServiceFactory(
+            coordinates=vannes.coords,
+            city="Vannes",
+            name="Service de formation de Vannes",
+            thematics=[thematic_formation],
+        )
         ServiceFactory(
             coordinates=vannes.coords, city="Vannes", structure__name="Structure mobile", name="Service de mobilité"
         )
@@ -556,7 +598,8 @@ class TestSearchServices:
         [assertContains(response, item) for item in expected]
         [assertNotContains(response, item) for item in unexpected]
 
-    def test_search_keyword_dropdown_htmx(self, client, htmx_client):
+    @pytest.mark.parametrize("keyword", [KEYWORD, "fle"], ids=["keyword_long_enoug", "short_keyword_matches_synonym"])
+    def test_search_keyword_dropdown_htmx(self, client, htmx_client, keyword):
         """
         Check that the dropdown is identical after HTMX and after a full load.
         The rest of the page (results, reset link…) is not necessarily equal, as only the dropdown is refreshed.
@@ -565,14 +608,14 @@ class TestSearchServices:
 
         simulated_page = parse_response_to_soup(client.get(self.URL))
         keyword_input = simulated_page.find("input", attrs={"name": "keyword"})
-        keyword_input["value"] = KEYWORD
+        keyword_input["value"] = keyword
 
         update_page_with_htmx(
             simulated_page,
             f"input[hx-get='{dropdown_url}']",
-            htmx_client.get(dropdown_url, {"keyword": KEYWORD}),
+            htmx_client.get(dropdown_url, {"keyword": keyword}),
         )
-        fresh_page = parse_response_to_soup(client.get(self.URL, {"keyword": KEYWORD}))
+        fresh_page = parse_response_to_soup(client.get(self.URL, {"keyword": keyword}))
 
         # This is done by js
         dropown_menu = fresh_page.find("div", {"id": "keyword-dropdown"})
@@ -598,7 +641,11 @@ class TestSearchServicesDropdown:
         response = client.get(self.get_url(), headers=headers)
         assert response.status_code == 200 if is_htmx else 403
 
-    @pytest.mark.parametrize("keyword", ["", "a", "abc", "abcd"])
+    @pytest.mark.parametrize(
+        "keyword",
+        ["", "a", "abc", "abcd", "fle"],
+        ids=["0 char hidden", "1 char hidden", "3 chars hidden", "4 chars displayed", "3 chars match displayed"],
+    )
     def test_display(self, client, keyword, snapshot):
         headers = {"HX-Request": "true"}
         response = client.get(self.get_url(data={"keyword": keyword}), headers=headers)
@@ -619,3 +666,18 @@ class TestSearchServicesDropdown:
 
         assertContains(response, expected)
         assertNotContains(response, keyword)
+
+    def test_display_5_categories_at_most(self, client):
+        headers = {"HX-Request": "true"}
+        aliases = {f"aide{i}--sous-aide{i}": ("aide",) for i in range(1, 7)}
+        thematics_by_category = [(f"Aide {i}", [(f"aide{i}--sous-aide{i}", f"Sous-aide {i}")]) for i in range(1, 7)]
+
+        with (
+            mock.patch.dict(THEMATIC_ALIASES, aliases, clear=True),
+            mock.patch.object(ServiceSearchForm, "THEMATICS_BY_CATEGORY", thematics_by_category),
+        ):
+            response = client.get(self.get_url(data={"keyword": "aide"}), headers=headers)
+
+        for i in range(1, 5):
+            assertContains(response, f"aide{i}--")
+        assertNotContains(response, "aide6--")

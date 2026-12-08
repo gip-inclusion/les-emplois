@@ -545,28 +545,28 @@
   
   '''
 # ---
-# name: TestSearchServicesDropdown.test_display[]
+# name: TestSearchServicesDropdown.test_display[0 char hidden]
   '''
   <div class="dropdown-menu show" id="keyword-dropdown">
   </div>
   
   '''
 # ---
-# name: TestSearchServicesDropdown.test_display[a]
+# name: TestSearchServicesDropdown.test_display[1 char hidden]
   '''
   <div class="dropdown-menu show" id="keyword-dropdown">
   </div>
   
   '''
 # ---
-# name: TestSearchServicesDropdown.test_display[abc]
+# name: TestSearchServicesDropdown.test_display[3 chars hidden]
   '''
   <div class="dropdown-menu show" id="keyword-dropdown">
   </div>
   
   '''
 # ---
-# name: TestSearchServicesDropdown.test_display[abcd]
+# name: TestSearchServicesDropdown.test_display[3 chars match displayed]
   '''
   <div class="dropdown-menu show" id="keyword-dropdown">
       <div class="dropdown-indicator">
@@ -578,7 +578,61 @@
                   <li class="dropdown-item">
                       <div class="mb-0">
                           <div class="form-check">
-                              <input class="form-check-input is-valid" id="id_services_use_keyword" name="use_keyword" type="checkbox"/>
+                              <input checked="" class="form-check-input is-valid" id="id_services_use_keyword" name="use_keyword" type="checkbox"/>
+                              <label class="form-check-label" for="id_services_use_keyword">
+                                  Services qui contiennent «
+                                  <strong class="text-tertiary">
+                                      fle
+                                  </strong>
+                                  »
+                              </label>
+                          </div>
+                      </div>
+                  </li>
+              </ul>
+          </fieldset>
+          <hr class="dropdown-divider"/>
+          <fieldset>
+              <legend class="dropdown-header">
+                  Recherche par thématiques et besoins suggérés
+              </legend>
+              <div class="dropdown-item">
+                  <div class="form-check">
+                      <input class="form-check-input" id="nested-check-id-group-0" type="checkbox"/>
+                      <label class="form-check-label" for="nested-check-id-group-0">
+                          Lecture, écriture et calcul
+                      </label>
+                  </div>
+              </div>
+              <ul class="list-unstyled mb-0">
+                  <li class="dropdown-item">
+                      <div class="form-check ms-4">
+                          <input class="form-check-input" id="nested-check-id-item-0-0" name="thematics" type="checkbox" value="lecture-ecriture-calcul--maitriser-le-francais"/>
+                          <label class="form-check-label" for="nested-check-id-item-0-0">
+                              Maîtriser le français
+                          </label>
+                      </div>
+                  </li>
+              </ul>
+          </fieldset>
+      </div>
+  </div>
+  
+  '''
+# ---
+# name: TestSearchServicesDropdown.test_display[4 chars displayed]
+  '''
+  <div class="dropdown-menu show" id="keyword-dropdown">
+      <div class="dropdown-indicator">
+          <fieldset>
+              <legend class="dropdown-header">
+                  Recherche par mot-clé
+              </legend>
+              <ul class="list-unstyled mb-0">
+                  <li class="dropdown-item">
+                      <div class="mb-0">
+                          <div class="form-check">
+                              <input checked="" class="form-check-input is-valid" id="id_services_use_keyword" name="use_keyword" type="checkbox"/>
                               <label class="form-check-label" for="id_services_use_keyword">
                                   Services qui contiennent «
                                   <strong class="text-tertiary">
