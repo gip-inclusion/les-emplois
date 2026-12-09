@@ -18,6 +18,7 @@ from itou.users import models
 from itou.users.enums import (
     ActionKind,
     AssignmentEndReason,
+    IdentityCertificationAuthorities,
     IdentityProvider,
     JobSeekerAssignmentDisplayMode,
     Title,
@@ -322,6 +323,17 @@ class JobSeekerFactory(UserFactory):
             coords=None,
             geocoding_score=None,
         )
+        with_certified_identity = factory.Trait(
+            jobseeker_profile=factory.RelatedFactory(
+                "tests.users.factories.JobSeekerProfileFactory",
+                factory_related_name="user",
+                identity_certifications=factory.RelatedFactoryList(
+                    "tests.users.factories.IdentityCertificationFactory",
+                    factory_related_name="jobseeker_profile",
+                    size=1,
+                ),
+            )
+        )
 
         for_snapshot = factory.Trait(
             public_id="7614fc4b-aef9-4694-ab17-12324300180a",
@@ -502,6 +514,15 @@ class JobSeekerProfileFactory(factory.django.DjangoModelFactory):
         nir = f"{incomplete_nir}{control_key}"
         validate_nir(nir)
         return nir
+
+
+class IdentityCertificationFactory(factory.django.DjangoModelFactory):
+    class Meta:
+        model = models.IdentityCertification
+        skip_postgeneration_save = True
+
+    jobseeker_profile = factory.SubFactory(JobSeekerProfileFactory)
+    certifier = factory.fuzzy.FuzzyChoice(IdentityCertificationAuthorities)
 
 
 def random_user_kind_factory(**kwargs):
