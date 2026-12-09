@@ -134,12 +134,10 @@
                                   <small>
                                       Droits BRSA
                                   </small>
-                                  <div class="flex flex-row align-items-center">
-                                      <strong>
-                                          <i class="text-disabled">
-                                              Non renseigné
-                                          </i>
-                                      </strong>
+                                  <div class="flex flex-row align-items-center" id="rsa-rights">
+                                      <i class="text-disabled">
+                                          Non renseigné
+                                      </i>
                                   </div>
                               </li>
                           </ul>
@@ -772,12 +770,10 @@
                                   <small>
                                       Droits BRSA
                                   </small>
-                                  <div class="flex flex-row align-items-center">
-                                      <strong>
-                                          <i class="text-disabled">
-                                              Non renseigné
-                                          </i>
-                                      </strong>
+                                  <div class="flex flex-row align-items-center" id="rsa-rights">
+                                      <i class="text-disabled">
+                                          Non renseigné
+                                      </i>
                                   </div>
                               </li>
                           </ul>
@@ -993,12 +989,10 @@
                                   <small>
                                       Droits BRSA
                                   </small>
-                                  <div class="flex flex-row align-items-center">
-                                      <strong>
-                                          <i class="text-disabled">
-                                              Non renseigné
-                                          </i>
-                                      </strong>
+                                  <div class="flex flex-row align-items-center" id="rsa-rights">
+                                      <i class="text-disabled">
+                                          Non renseigné
+                                      </i>
                                   </div>
                               </li>
                           </ul>
@@ -1106,6 +1100,42 @@
           </div>
       </section>
   </main>
+  
+  '''
+# ---
+# name: TestOrientationDetailsForSender.test_rsa_rights_markup[closed_rights]
+  '''
+  <div class="flex flex-row align-items-center" id="rsa-rights">
+      <strong>
+          Fermés
+      </strong>
+      <span class="mx-sm-2 badge-sm rounded-pill bg-info-lighter text-info fw-normal">
+          vérifié le 05/11/2026
+      </span>
+  </div>
+  
+  '''
+# ---
+# name: TestOrientationDetailsForSender.test_rsa_rights_markup[never_checked]
+  '''
+  <div class="flex flex-row align-items-center" id="rsa-rights">
+      <i class="text-disabled">
+          Non renseigné
+      </i>
+  </div>
+  
+  '''
+# ---
+# name: TestOrientationDetailsForSender.test_rsa_rights_markup[open_rights]
+  '''
+  <div class="flex flex-row align-items-center" id="rsa-rights">
+      <strong>
+          Ouverts depuis le 01/08/2024
+      </strong>
+      <span class="mx-sm-2 badge-sm rounded-pill bg-info-lighter text-info fw-normal">
+          vérifié le 05/11/2026
+      </span>
+  </div>
   
   '''
 # ---
@@ -1265,12 +1295,10 @@
                                   <small>
                                       Droits BRSA
                                   </small>
-                                  <div class="flex flex-row align-items-center">
-                                      <strong>
-                                          <i class="text-disabled">
-                                              Non renseigné
-                                          </i>
-                                      </strong>
+                                  <div class="flex flex-row align-items-center" id="rsa-rights">
+                                      <i class="text-disabled">
+                                          Non renseigné
+                                      </i>
                                   </div>
                               </li>
                           </ul>
@@ -1933,12 +1961,10 @@
                                   <small>
                                       Droits BRSA
                                   </small>
-                                  <div class="flex flex-row align-items-center">
-                                      <strong>
-                                          <i class="text-disabled">
-                                              Non renseigné
-                                          </i>
-                                      </strong>
+                                  <div class="flex flex-row align-items-center" id="rsa-rights">
+                                      <i class="text-disabled">
+                                          Non renseigné
+                                      </i>
                                   </div>
                               </li>
                           </ul>

@@ -1903,7 +1903,7 @@ class TestOrientationDetailsForSender:
                     "jobseeker_profile__rsa_certified_start_date": datetime.date(2024, 8, 1),
                     "jobseeker_profile__rsa_certification_checked_at": CHECKED_AT,
                 },
-                ["Ouverts depuis le 01/08/2024", "vérifié le 05/11/2026"],
+                ["<strong>Ouverts depuis le 01/08/2024</strong>", "vérifié le 05/11/2026"],
                 ["Fermés"],
                 id="beneficiary",
             ),
@@ -1912,13 +1912,13 @@ class TestOrientationDetailsForSender:
                     "jobseeker_profile__rsa_certified_beneficiary": False,
                     "jobseeker_profile__rsa_certification_checked_at": CHECKED_AT,
                 },
-                ["Fermés", "vérifié le 05/11/2026"],
+                ["<strong>Fermés</strong>", "vérifié le 05/11/2026"],
                 ["Ouverts depuis le 01/08/2024"],
                 id="not_beneficiary",
             ),
             pytest.param(
                 {},
-                ["Non renseigné"],
+                ['<i class="text-disabled">Non renseigné</i>'],
                 ["Ouverts depuis le 01/08/2024", "Fermés", "vérifié le 05/11/2026"],
                 id="never_checked",
             ),
@@ -1953,6 +1953,42 @@ class TestOrientationDetailsForSender:
             assertContains(response, fragment, html=fragment.startswith("<"))
         for fragment in not_expected:
             assertNotContains(response, fragment, html=fragment.startswith("<"))
+
+    @pytest.mark.parametrize(
+        "profile_kwargs",
+        [
+            pytest.param(
+                {
+                    "jobseeker_profile__rsa_certified_beneficiary": True,
+                    "jobseeker_profile__rsa_certified_start_date": datetime.date(2024, 8, 1),
+                    "jobseeker_profile__rsa_certification_checked_at": CHECKED_AT,
+                },
+                id="open_rights",
+            ),
+            pytest.param(
+                {
+                    "jobseeker_profile__rsa_certified_beneficiary": False,
+                    "jobseeker_profile__rsa_certification_checked_at": CHECKED_AT,
+                },
+                id="closed_rights",
+            ),
+            pytest.param({}, id="never_checked"),
+        ],
+    )
+    def test_rsa_rights_markup(self, client, snapshot, profile_kwargs):
+        """assertContains matches a subtree, so only a snapshot catches a stray wrapping tag."""
+        membership = PrescriberMembershipFactory(organization__authorized=True)
+        orientation = OrientationFactory(
+            beneficiary=JobSeekerFactory(for_snapshot=True, **profile_kwargs),
+            sender=membership.user,
+            sender_prescriber_organization=membership.organization,
+            sender_kind=SenderKind.PRESCRIBER,
+        )
+        client.force_login(membership.user)
+
+        response = client.get(self.get_orientation_url(orientation))
+
+        assert pretty_indented(parse_response_to_soup(response, "#rsa-rights")) == snapshot
 
     @freeze_time("2026-07-24")
     def test_detail_basic_dora(self, client, snapshot):
