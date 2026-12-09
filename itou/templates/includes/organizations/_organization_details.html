@@ -1,3 +1,7 @@
+{% if organization.address_on_one_line %}
+    {% include "includes/organizations/address_li.html" with address=organization.address_on_one_line only %}
+{% endif %}
+
 {% if organization.email %}
     {% include "includes/organizations/email_li.html" with email=organization.email only %}
 {% endif %}
