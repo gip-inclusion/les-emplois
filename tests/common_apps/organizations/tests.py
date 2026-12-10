@@ -133,6 +133,7 @@ class TestOrganizationTransfer:
                 (Assessment, "companies"),  # handled through `Assessment.companies.through`
                 (insertion_models.MobilizationEmail, "sender_company"),
                 (insertion_models.MobilizationEvent, "company"),
+                (insertion_models.ServiceSearch, "company"),
                 (Appellation, "company"),  # handled through `JobDescription`
                 (job_applications_models.JobApplicationComment, "company"),
                 (job_applications_models.JobApplicationTransitionLog, "target_company"),
@@ -146,6 +147,7 @@ class TestOrganizationTransfer:
             prescribers_models.PrescriberOrganization: {
                 (insertion_models.MobilizationEmail, "sender_prescriber_organization"),
                 (insertion_models.MobilizationEvent, "prescriber_organization"),
+                (insertion_models.ServiceSearch, "prescriber_organization"),
                 (users_models.User, "created_prescriber_organization_set"),
                 (users_models.User, "prescriberorganization"),  # handled through `PrescriberMembership`
                 (City, "prescriberorganization"),
