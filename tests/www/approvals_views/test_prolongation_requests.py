@@ -1,3 +1,5 @@
+import datetime
+
 import factory
 import pytest
 from dateutil.relativedelta import relativedelta
@@ -19,6 +21,7 @@ from itou.approvals.enums import (
 )
 from itou.approvals.models import ProlongationRequestDenyInformation
 from tests.approvals import factories as approvals_factories
+from tests.approvals.factories import ApprovalFactory, ProlongationRequestFactory
 from tests.files.factories import FileFactory
 from tests.prescribers import factories as prescribers_factories
 from tests.users import factories as users_factories
@@ -572,3 +575,31 @@ def test_request_report_file_denied_to_unauthorized_prescribers(client, xlsx_fil
         reverse("approvals:prolongation_request_report_file", kwargs={"prolongation_request_id": request.pk})
     )
     assert response.status_code == 404
+
+
+@pytest.mark.xfail(strict=True, reason="To be fixed")
+def test_grant_view_overlapping_newer_approval(client):
+    old_approval = ApprovalFactory(start_at="2022-01-19", end_at="2023-01-18")
+    prolongation_request = ProlongationRequestFactory(
+        approval=old_approval,
+        start_at=datetime.date(2023, 1, 18),
+        end_at=datetime.date(2024, 1, 17),
+    )
+    # Un nouveau PASS IAE est délivré pendant que la demande est en attente
+    ApprovalFactory(start_at=datetime.date(2023, 1, 19), end_at=datetime.date(2024, 1, 17), user=old_approval.user)
+    client.force_login(prolongation_request.assigned_to)
+
+    response = client.post(
+        reverse("approvals:prolongation_request_grant", kwargs={"prolongation_request_id": prolongation_request.pk}),
+    )
+    assertRedirects(
+        response,
+        reverse("approvals:prolongation_request_show", kwargs={"prolongation_request_id": prolongation_request.pk}),
+        fetch_redirect_response=False,
+    )
+    assertMessages(
+        response,
+        [messages.Message(messages.ERROR, "La période chevauche un PASS IAE existant pour cet usager.")],
+    )
+    prolongation_request.refresh_from_db()
+    assert prolongation_request.status == ProlongationRequestStatus.PENDING
