@@ -16,7 +16,7 @@ class MemberList(BaseMemberList):
         return self.request.from_institution
 
     def get_invitation_url(self):
-        return reverse("invitations_views:invite_labor_inspector")
+        return reverse("invitations_views:invite_labor_inspector", kwargs={"organization_uid": self.organization.uid})
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

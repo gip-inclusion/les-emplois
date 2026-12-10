@@ -664,7 +664,7 @@ class MemberList(BaseMemberList):
             raise PermissionDenied
 
     def get_invitation_url(self):
-        return reverse("invitations_views:invite_employer")
+        return reverse("invitations_views:invite_employer", kwargs={"organization_uid": self.organization.uid})
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

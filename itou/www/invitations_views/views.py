@@ -121,7 +121,7 @@ class BaseInviteUserView(UserPassesTestMixin, TemplateView):
     form_class = None
     formset_class = None
     organization = None
-    form_post_url = None
+    url_name = None
     back_url = None
     template_name = "invitations_views/create.html"
 
@@ -133,6 +133,22 @@ class BaseInviteUserView(UserPassesTestMixin, TemplateView):
         return super().setup(request, *args, **kwargs)
 
     def dispatch(self, request, *args, **kwargs):
+        if (organization_uid := kwargs.get("organization_uid")) is not None:
+            organization = next((org for org in request.organizations if org.uid == organization_uid), None)
+            if organization is None:
+                messages.error(
+                    request,
+                    "Cet ajout de collaborateurs concerne une structure dont vous ne faites pas ou plus partie.",
+                )
+                return redirect("dashboard:index")
+            if organization != self.organization:
+                # Never switch silently, it would change the organization of every other tab
+                return render(
+                    request,
+                    "invitations_views/switch_organization.html",
+                    {"organization": organization, "back_url": reverse("dashboard:index")},
+                )
+
         if self.invitation_left < 1:
             messages.error(request, f"Vous ne pouvez avoir plus de {MAX_PENDING_INVITATION} invitations.")
             return HttpResponseRedirect(self.back_url)
@@ -163,7 +179,7 @@ class BaseInviteUserView(UserPassesTestMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["back_url"] = self.back_url
-        context["form_post_url"] = self.form_post_url
+        context["form_post_url"] = reverse(self.url_name, kwargs={"organization_uid": self.organization.uid})
         context["formset"] = self.get_formset()
         context["organization"] = self.organization
         return context
@@ -189,7 +205,7 @@ class InvitePrescriberView(BaseInviteUserView):
     invitation_model = PrescriberWithOrgInvitation
     form_class = PrescriberWithOrgInvitationForm
     formset_class = BasePrescriberWithOrgInvitationFormSet
-    form_post_url = reverse_lazy("invitations_views:invite_prescriber_with_org")
+    url_name = "invitations_views:invite_prescriber_with_org"
     back_url = reverse_lazy("prescribers_views:members")
 
     def test_func(self):
@@ -228,7 +244,7 @@ class InviteEmployerView(BaseInviteUserView):
     invitation_model = EmployerInvitation
     form_class = EmployerInvitationForm
     formset_class = BaseEmployerInvitationFormSet
-    form_post_url = reverse_lazy("invitations_views:invite_employer")
+    url_name = "invitations_views:invite_employer"
     back_url = reverse_lazy("companies_views:members")
 
     def test_func(self):
@@ -253,7 +269,7 @@ class InviteLaborInspectorView(BaseInviteUserView):
     invitation_model = LaborInspectorInvitation
     form_class = LaborInspectorInvitationForm
     formset_class = BaseLaborInspectorInvitationFormSet
-    form_post_url = reverse_lazy("invitations_views:invite_labor_inspector")
+    url_name = "invitations_views:invite_labor_inspector"
     back_url = reverse_lazy("institutions_views:members")
 
     def test_func(self):
