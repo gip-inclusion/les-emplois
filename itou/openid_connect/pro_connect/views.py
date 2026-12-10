@@ -335,6 +335,10 @@ def pro_connect_callback(request):
         )
         return HttpResponseRedirect(pro_connect_state.data["previous_url"])
 
+    if not is_successful:
+        return _redirect_to_pro_connect_logout(pro_connect_state, token_data)
+
+    # Only stored once the login succeeded, so that a failed login doesn't overwrite the data of the current session
     request.session[constants.PRO_CONNECT_SESSION_KEY] = {
         # "token" is stored for logout purposes:
         "token": token_data["id_token"],
@@ -345,8 +349,8 @@ def pro_connect_callback(request):
     }
 
     code_safir_pole_emploi = user_data.get("custom", {}).get("structureTravail")
-    # Only handle user creation for the moment, not updates.
-    if is_successful and user.is_professional and code_safir_pole_emploi:
+    # Run at every login, but only adds agents who aren't active members of their structure yet
+    if user.is_professional and code_safir_pole_emploi:
         try:
             pc_user_data.join_org(user=user, safir=code_safir_pole_emploi)
         except PrescriberOrganization.DoesNotExist:
@@ -362,9 +366,6 @@ def pro_connect_callback(request):
                     global_constants.ITOU_HELP_CENTER_URL,
                 ),
             )
-
-    if not is_successful:
-        return _redirect_to_pro_connect_logout(pro_connect_state, token_data)
 
     ProConnectAuthentication.objects.create(
         user_public_id=user.public_id,
