@@ -7,7 +7,6 @@ import jwt
 from allauth.account.adapter import get_adapter
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import login
 from django.contrib.auth.decorators import login_not_required
 from django.http import HttpResponseRedirect
 from django.urls import reverse
@@ -32,6 +31,7 @@ from itou.openid_connect.pro_connect.models import (
     ProConnectState,
     ProConnectUserData,
 )
+from itou.openid_connect.utils import login_with_session_data
 from itou.otp.models import ItouTOTPDevice
 from itou.otp.signals import user_logged_in_with_2fa
 from itou.otp.utils import create_placeholder_for_external_totp_device
@@ -338,16 +338,6 @@ def pro_connect_callback(request):
     if not is_successful:
         return _redirect_to_pro_connect_logout(pro_connect_state, token_data)
 
-    # Only stored once the login succeeded, so that a failed login doesn't overwrite the data of the current session
-    request.session[constants.PRO_CONNECT_SESSION_KEY] = {
-        # "token" is stored for logout purposes:
-        "token": token_data["id_token"],
-        # idp_id, amr, and acr are stored for the audit trail:
-        "pro_connect_idp_id": idp_id,
-        "amr": amr,
-        "acr": acr,
-    }
-
     code_safir_pole_emploi = user_data.get("custom", {}).get("structureTravail")
     # Run at every login, but only adds agents who aren't active members of their structure yet
     if user.is_professional and code_safir_pole_emploi:
@@ -402,7 +392,20 @@ def pro_connect_callback(request):
             idp_id,
         )
 
-    login(request, user)
+    login_with_session_data(
+        request,
+        user,
+        {
+            constants.PRO_CONNECT_SESSION_KEY: {
+                # "token" is stored for logout purposes:
+                "token": token_data["id_token"],
+                # idp_id, amr, and acr are stored for the audit trail:
+                "pro_connect_idp_id": idp_id,
+                "amr": amr,
+                "acr": acr,
+            }
+        },
+    )
 
     mfa_allowlisted_idp = idp_id in settings.PRO_CONNECT_MFA_IDENTITY_PROVIDER_ALLOWLIST
     if "mfa" in amr:
