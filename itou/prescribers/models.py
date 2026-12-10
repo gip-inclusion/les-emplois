@@ -5,7 +5,6 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Exists, OuterRef, Q
 from django.urls import reverse
-from django.utils.http import urlencode
 
 from itou.common_apps.address.models import AddressMixin, AddressQuerySet
 from itou.common_apps.organizations.models import (
@@ -552,7 +551,12 @@ class PrescriberMembership(MembershipAbstract):
             "last_name": requestor.last_name,
             "email": requestor.email,
         }
-        invitation_url = "{}?{}".format(reverse("invitations_views:invite_prescriber_with_org"), urlencode(data))
+        # The invitation form offers to switch to this organization when another one is active
+        invitation_url = reverse(
+            "invitations_views:invite_prescriber_with_org",
+            kwargs={"organization_uid": self.organization.uid},
+            query=data,
+        )
         context = {
             "to": to_user,
             "organization": self.organization,
