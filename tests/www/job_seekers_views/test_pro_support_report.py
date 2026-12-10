@@ -733,7 +733,7 @@ def test_create_pro_support_report_not_for_other_roles(client, user_factory):
                 '<strong class="d-block">Mobilité</strong>',
                 '<strong class="d-block">Autres freins identifiés\xa0: Horaires de garde</strong>',
                 "Aucune solution prévue à ce jour",
-                "La structure recommande une orientation <strong>socio-professionnelle</strong>.",
+                "<strong>La structure recommande une orientation socio-professionnelle.</strong>",
             ],
             ["Aucun frein identifié", "Entrée en formation"],
         ),

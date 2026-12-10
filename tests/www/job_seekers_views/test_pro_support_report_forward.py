@@ -219,7 +219,7 @@ class TestForwardProSupportReport:
                 )
             ],
         )
-        assertContains(response, "Boîte e-mail de l’agence")
+        assertContains(response, "Adresse e-mail de l’agence")
         assertContains(response, f"Transmis à la boîte e-mail de l’agence {agency.display_name} le 15/01/2026")
         # Any member of the agency may forward it to the right person.
         assertContains(response, "Transmettre ce bilan à un collègue")
