@@ -58,6 +58,7 @@ class BaseMemberList(UserPassesTestMixin, ListView):
         context["members_stats"] = members_stats
         context["pending_invitations"] = pending_invitations
         context["invitation_url"] = (
+            # The invitation form checks that it is still the current organization, e.g. after a switch in another tab
             self.get_invitation_url() if len(pending_invitations) < MAX_PENDING_INVITATION else None
         )
         context["active_admin_members"] = self.organization.active_admin_members

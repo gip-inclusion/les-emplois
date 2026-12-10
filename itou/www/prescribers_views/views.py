@@ -75,7 +75,9 @@ class MemberList(BaseMemberList):
         return self.request.from_prescriber
 
     def get_invitation_url(self):
-        return reverse("invitations_views:invite_prescriber_with_org")
+        return reverse(
+            "invitations_views:invite_prescriber_with_org", kwargs={"organization_uid": self.organization.uid}
+        )
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

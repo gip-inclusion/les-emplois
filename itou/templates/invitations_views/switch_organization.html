@@ -1,0 +1,44 @@
+{% extends "layout/base.html" %}
+{% load components %}
+
+{% block title %}Ajouter des collaborateurs {{ block.super }}{% endblock title %}
+
+{% block title_navinfo %}
+    {% include "layout/previous_step.html" with back_url=back_url only %}
+{% endblock title_navinfo %}
+
+{% block title_content %}
+    {% component_title c_title__main=c_title__main %}
+        {% fragment as c_title__main %}
+            <h1>Ajouter des collaborateurs</h1>
+        {% endfragment %}
+    {% endcomponent_title %}
+{% endblock title_content %}
+
+{% block content %}
+    <section class="s-section">
+        <div class="s-section__container container">
+            <div class="s-section__row row">
+                <div class="s-section__col col-12 col-xxl-8 col-xxxl-9">
+                    {% component_alert title=title content=content call_to_action=call_to_action variant="info" %}
+                        {% fragment as title %}
+                            {% if request.method == "POST" %}
+                                Aucun collaborateur n’a été ajouté
+                            {% else %}
+                                Cette invitation concerne une autre structure
+                            {% endif %}
+                        {% endfragment %}
+                        {% fragment as content %}
+                            <p class="mb-0">
+                                Cet ajout de collaborateurs concerne la structure {{ organization.display_name }}, mais votre structure active est {{ request.current_organization.display_name }}. Connectez-vous à la structure {{ organization.display_name }} pour continuer.
+                            </p>
+                        {% endfragment %}
+                        {% fragment as call_to_action %}
+                            {% include "includes/organizations/switch_organization_button.html" with organization=organization next_url=request.get_full_path csrf_token=csrf_token button_classes="btn btn-sm btn-primary" only %}
+                        {% endfragment %}
+                    {% endcomponent_alert %}
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock content %}
