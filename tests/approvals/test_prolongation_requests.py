@@ -1,4 +1,5 @@
 import contextlib
+import datetime
 import itertools
 
 import pytest
@@ -11,7 +12,11 @@ from freezegun import freeze_time
 
 from itou.approvals.enums import ProlongationRequestStatus
 from itou.approvals.models import ProlongationRequest, ProlongationRequestDenyInformation
-from tests.approvals.factories import ProlongationRequestDenyInformationFactory, ProlongationRequestFactory
+from tests.approvals.factories import (
+    ApprovalFactory,
+    ProlongationRequestDenyInformationFactory,
+    ProlongationRequestFactory,
+)
 from tests.users.factories import PrescriberFactory, ProfessionalFactory
 from tests.utils.testing import check_and_filter_out_advisory_lock_messages
 
@@ -209,3 +214,30 @@ def test_clean_declared_by_coherence():
         "Le déclarant doit être un membre de la SIAE du déclarant. "
         f"Déclarant: {employer.id}, SIAE: {prolongation_request.declared_by_siae_id}."
     )
+
+
+@pytest.mark.xfail(strict=True, reason="To be fixed")
+def test_prolongation_request_cannot_overlap_existing_pass(client, faker):
+    old_approval = ApprovalFactory(start_at="2022-01-19", end_at="2023-01-18", with_jobapplication=True)
+
+    # A ProlongationRequest is created:
+    prolongation_request = ProlongationRequestFactory(
+        approval=old_approval,
+        start_at=datetime.date(2023, 1, 18),
+        end_at=datetime.date(2033, 1, 17),
+        declared_by_siae=old_approval.jobapplication_set.first().to_company,
+        declared_by=old_approval.jobapplication_set.first().to_company.members.first(),
+        status=ProlongationRequestStatus.PENDING,
+    )
+
+    # Not knowing a prolongation request is pending, a new approval is created:
+    ApprovalFactory(start_at=datetime.date(2023, 1, 19), end_at=datetime.date(2024, 1, 17), user=old_approval.user)
+
+    # The prolongation is then accepted (it can't)
+    with pytest.raises(ValidationError):
+        prolongation_request.clean()
+
+    with pytest.raises(IntegrityError):
+        prolongation_request.grant(
+            old_approval.jobapplication_set.first().sender_prescriber_organization.members.first()
+        )

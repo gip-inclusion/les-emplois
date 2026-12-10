@@ -1652,3 +1652,29 @@ def test_last_hire_was_made_by_siae():
     company_2 = newer_non_siae_job_application.to_company
     assert last_hire_was_made_by_siae(user, company_1)
     assert not last_hire_was_made_by_siae(user, company_2)
+
+
+def test_new_pass_cannot_overlap_prolonged_old_pass():
+    """This one is easy to pass because the prolongation effectively moves old_approval.end_at."""
+    # An approval expired:
+    old_approval = ApprovalFactory(start_at="2021-03-25", end_at="2023-03-24")
+
+    # Someone created a prolongation for it:
+    ProlongationFactory(approval=old_approval, start_at="2023-03-24", end_at="2033-03-23")
+
+    # But someone else created a new pass:
+    with pytest.raises(ValidationError):
+        ApprovalFactory(start_at="2023-04-02", end_at="2024-04-01", user=old_approval.user)
+
+
+@pytest.mark.xfail(strict=True, reason="To be fixed")
+def test_prolonged_old_pass_cannot_overlap_new_pass():
+    # An approval expired:
+    old_approval = ApprovalFactory(start_at="2021-03-25", end_at="2023-03-24")
+
+    # But someone else created a new pass:
+    ApprovalFactory(start_at="2023-04-02", end_at="2024-04-01", user=old_approval.user)
+
+    # Someone created a prolongation for it:
+    with pytest.raises(IntegrityError):
+        ProlongationFactory(approval=old_approval, start_at="2023-03-23", end_at="2033-03-23")

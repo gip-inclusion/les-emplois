@@ -965,3 +965,41 @@ class TestProlongationDerogationLink:
         update_page_with_htmx(page, '#id_reason input[value="RQTH"]', client.post(reason["hx-post"], data))
         [button] = page.select("#check_prescriber_email button")
         assert client.post(button["hx-post"], data).status_code == 200
+
+
+def test_prolongation_cannot_overlap_existing_pass(client, faker):
+    # An old job application expired with its pass:
+    old_job_application = JobApplicationFactory(
+        sent_by_authorized_prescriber=True,
+        with_approval=True,
+        hiring_start_at=date(2022, 1, 19),
+        approval__start_at=date(2022, 1, 19),
+        approval__end_at=date(2023, 1, 18),
+        to_company__kind=CompanyKind.EI,
+    )
+
+    # The company creates a new JobApplication to create a new pass for its employee:
+    JobApplicationFactory(
+        sent_by_prescriber=True,
+        with_approval=True,
+        approval__start_at=date(2023, 1, 19),
+        approval__end_at=date(2024, 1, 17),
+        job_seeker=old_job_application.job_seeker,
+        to_company=old_job_application.to_company,
+    )
+
+    # An authorised prescriber then attempts to create a prolongation:
+    post_data = {
+        "end_at": "2024-01-18",
+        "reason": ProlongationReason.SENIOR_CDI,
+        "contact_email": faker.email(),
+        "contact_phone": faker.phone_number(),
+        "prescriber_organization": old_job_application.sender_prescriber_organization.pk,
+        "save": 1,
+    }
+    url = reverse("approvals:declare_prolongation", kwargs={"approval_id": old_job_application.approval.pk})
+    params = urlencode({"back_url": reverse("dashboard:index")})
+    client.force_login(old_job_application.to_company.members.first())
+    response = client.post(f"{url}?{params}", data=post_data)
+
+    assert response.status_code == 403
