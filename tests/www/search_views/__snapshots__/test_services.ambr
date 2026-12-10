@@ -1,8 +1,15 @@
 # serializer version: 1
 # name: TestSearchServices.test_funding_labels_filter[SQL queries]
   dict({
-    'num_queries': 6,
+    'num_queries': 8,
     'queries': list([
+      dict({
+        'origin': list([
+          'Atomic.__enter__[<site-packages>/django/db/transaction.py]',
+          'wrapper[utils/readonly.py]',
+        ]),
+        'sql': 'SAVEPOINT "<snapshot>"',
+      }),
       dict({
         'origin': list([
           'ServiceSearchLocationField.to_python[www/search_views/forms.py]',
@@ -385,6 +392,13 @@
                    "insertion_service"."id" ASC
           LIMIT 1
         ''',
+      }),
+      dict({
+        'origin': list([
+          'Atomic.__exit__[<site-packages>/django/db/transaction.py]',
+          'wrapper[utils/readonly.py]',
+        ]),
+        'sql': 'RELEASE SAVEPOINT "<snapshot>"',
       }),
     ]),
   })
