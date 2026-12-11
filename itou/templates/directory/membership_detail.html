@@ -1,0 +1,94 @@
+{% extends "layout/base.html" %}
+{% load components %}
+
+{% block title %}{{ membership.user.get_inverted_full_name }} {{ block.super }}{% endblock %}
+
+{% block title_navinfo %}
+    {% component_navinfo c_navinfo__back_url=back_url %}
+    {% endcomponent_navinfo %}
+{% endblock %}
+
+{% block title_content %}
+    {% component_title c_title__main=c_title__main %}
+        {% fragment as c_title__main %}
+            <h1>{{ membership.user.get_inverted_full_name }}</h1>
+            <p>{{ membership.function|default:membership.get_organization.member_kind_display|capfirst }} - {{ membership.get_organization.display_name }}</p>
+        {% endfragment %}
+    {% endcomponent_title %}
+{% endblock %}
+
+{% block content %}
+    <section class="s-section">
+        <div class="s-section__container container">
+            <div class="s-section__row row">
+                <div class="col-12">
+                    <div class="c-box c-box--coordinates mb-3 mb-md-4">
+                        <h3>Coordonnées</h3>
+                        <ul class="c-box--coordinates__list-contact">
+                            <li>
+                                <i class="ri-mail-line fw-normal me-2" aria-hidden="true"></i>
+                                {% if membership.user.email %}
+                                    {% include "directory/includes/button_display_contact_info.html" with membership=membership mode="email" only %}
+                                {% else %}
+                                    <i class="text-disabled">Non renseigné</i>
+                                {% endif %}
+                            </li>
+                            <li>
+                                <i class="ri-phone-line fw-normal me-2" aria-hidden="true"></i>
+                                {% if membership.user.phone %}
+                                    {% include "directory/includes/button_display_contact_info.html" with membership=membership mode="phone" only %}
+                                {% else %}
+                                    <i class="text-disabled">Non renseigné</i>
+                                {% endif %}
+                            </li>
+                        </ul>
+                    </div>
+                    {% with organization=membership.get_organization %}
+                        <div class="c-box c-box--organization mb-3 mb-md-4">
+                            <div class="c-box--organization__summary">
+                                <i class="ri-community-line" aria-hidden="true"></i>
+                                <div>
+                                    <span>{{ organization.get_kind_display }}</span>
+                                    <span class="d-block h3">{{ organization.display_name }}</span>
+                                </div>
+                            </div>
+                            <div class="c-box--organization__detail">
+                                <hr class="my-4">
+                                <ul class="c-box--organization__list-contact">
+                                    {% if organization.address_on_one_line %}
+                                        {% include "includes/organizations/address_li.html" with address=organization.address_on_one_line only %}
+                                    {% endif %}
+                                    <li>
+                                        <i class="ri-mail-line fw-normal me-2" aria-hidden="true"></i>
+                                        {% if organization.email %}
+                                            {% include "directory/includes/button_display_contact_info.html" with membership=membership mode="org_email" only %}
+                                        {% else %}
+                                            <i class="text-disabled">Non renseigné</i>
+                                        {% endif %}
+                                    </li>
+                                    <li>
+                                        <i class="ri-phone-line fw-normal me-2" aria-hidden="true"></i>
+                                        {% if organization.phone %}
+                                            {% include "directory/includes/button_display_contact_info.html" with membership=membership mode="org_phone" only %}
+                                        {% else %}
+                                            <i class="text-disabled">Non renseigné</i>
+                                        {% endif %}
+                                    </li>
+                                    {% if organization.website %}
+                                        {% include "includes/organizations/website_li.html" with website=organization.website only %}
+                                    {% endif %}
+                                </ul>
+                                {% with card_url=organization.get_card_url %}
+                                    {% if card_url %}
+                                        <a href="{{ card_url }}"
+                                           class="btn btn-secondary btn-block mt-3">Voir la fiche structure</a>
+                                    {% endif %}
+                                {% endwith %}
+                            </div>
+                        </div>
+                    {% endwith %}
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}
