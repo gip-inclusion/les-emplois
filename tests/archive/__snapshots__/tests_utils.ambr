@@ -302,6 +302,11 @@
     }),
     dict({
       'field': 'user',
+      'hidden': True,
+      'model': 'insertion.ServiceView',
+    }),
+    dict({
+      'field': 'user',
       'hidden': False,
       'model': 'institutions.InstitutionMembership',
     }),

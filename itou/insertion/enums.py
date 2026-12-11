@@ -27,6 +27,13 @@ class MobilizationEventKind(models.TextChoices):
     STRUCTURE_CONTACT = "structure_contact", "Affichage des informations de contact de la structure"
 
 
+class ServiceViewOrigin(models.TextChoices):
+    SEARCH = "search", "Recherche de services"
+    INTERNAL = "internal", "Autre page des emplois"
+    EXTERNAL = "external", "Site externe"
+    DIRECT = "direct", "Accès direct"
+
+
 class BeneficiaryContactPreference(models.TextChoices):
     PHONE = "TELEPHONE", "téléphone"
     EMAIL = "EMAIL", "e-mail"
