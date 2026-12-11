@@ -3,7 +3,7 @@
   '''
   Bonjour Jean MICHEL, bonjour Pierre DUPONT,
   
-  Jean MICHEL, Pierre DUPONT (Pres. Org.), en copie de ce message, a consulté le bilan d’accompagnement que vous avez rempli le 15/01/2026, et souhaite en parler de vive voix avec vous, pour évoquer le bilan et travailler la suite du parcours.
+  Jean MICHEL, Pierre DUPONT (Pres. Org.), en copie de ce message, a consulté le bilan d’accompagnement de Jane DOE que vous avez rempli le 15/01/2026, et souhaite en parler de vive voix avec vous, pour évoquer le bilan et travailler la suite du parcours.
   
   Voici vos coordonnées respectives :
   
@@ -27,5 +27,5 @@
   '''
 # ---
 # name: TestProSupportReport.test_introduction_email[subject]
-  '[TEST] Pierre DUPONT souhaite échanger avec vous sur le bilan que vous avez rempli'
+  '[TEST] Pierre DUPONT souhaite échanger avec vous sur le bilan de Jane DOE que vous avez rempli'
 # ---

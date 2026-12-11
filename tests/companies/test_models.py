@@ -869,9 +869,7 @@ class TestProSupportReport:
 
     @freeze_time("2026-01-15 10:00")
     def test_introduction_email(self, snapshot):
-        report = ProSupportReportFactory(
-            for_snapshot=True, contract__job_seeker__first_name="Salomé", contract__job_seeker__last_name="Salarié"
-        )
+        report = ProSupportReportFactory(for_snapshot=True, contract__job_seeker__for_snapshot=True)
         prescriber = PrescriberFactory(for_snapshot=True, membership=False)
         email = report.introduction_email(report.author, prescriber, PrescriberOrganizationFactory(for_snapshot=True))
 
@@ -880,9 +878,6 @@ class TestProSupportReport:
         assert email.reply_to == [prescriber.email]
         assert email.subject == snapshot(name="subject")
         assert email.body == snapshot(name="body")
-        # The job seeker's name is only visible once logged in.
-        assert "Salomé" not in email.subject + email.body
-        assert "Salarié" not in email.subject + email.body
 
     @pytest.mark.parametrize(
         "author_phone,company_phone,expected_phone_line",
@@ -909,7 +904,9 @@ class TestProSupportReport:
 
         assert email.to == [admin.email]
         assert email.reply_to == [prescriber.email]
-        assert email.subject.endswith("souhaite échanger avec vous sur un bilan de votre structure")
+        assert email.subject.endswith(
+            f"sur le bilan de {report.job_seeker.get_full_name()} rempli par votre structure"
+        )
         assert f"par {report.author.get_full_name()}, qui a quitté votre structure" in email.body
         assert f"**{admin.get_full_name()}**, {report.company.display_name}" in email.body
         assert "vous pouvez lui transférer ce message" in email.body
