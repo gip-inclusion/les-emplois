@@ -2,6 +2,7 @@ from urllib.parse import urlencode
 
 import pytest
 from data_inclusion.schema import v1 as data_inclusion_v1
+from django.conf import settings
 from django.test import override_settings
 from django.urls import reverse, reverse_lazy
 from itoutils.django.decoupage_administratif.models import Department
@@ -20,7 +21,13 @@ from tests.insertion.factories import (
     RemoteReceptionFactory,
     ServiceFactory,
 )
-from tests.users.factories import EmployerFactory, JobSeekerFactory, PrescriberFactory
+from tests.users.factories import (
+    EmployerFactory,
+    ItouStaffFactory,
+    JobSeekerFactory,
+    LaborInspectorFactory,
+    PrescriberFactory,
+)
 from tests.utils.htmx.testing import assertSoupEqual, update_page_with_htmx
 from tests.utils.testing import PAGINATION_PAGE_ONE_MARKUP, parse_response_to_soup, pretty_indented
 
@@ -501,7 +508,6 @@ class TestServiceSearchTracking:
             extra={"funding_labels": [FUNDING_LABEL_SAVOIE]},
         )
         Service.include_inactive.update_search_index()
-        client.session.save()
 
         response = client.get(
             self.URL,
@@ -563,7 +569,6 @@ class TestServiceSearchTracking:
     )
     def test_records_search_without_results(self, client, params, loc_kind, loc_code, keyword):
         create_city_vannes()
-        client.session.save()
 
         client.get(self.URL, params)
 
@@ -575,7 +580,6 @@ class TestServiceSearchTracking:
         assert search.result_uids == []
 
     def test_visit_id_is_kept_across_searches_and_login(self, client):
-        client.session.save()
         client.get(self.URL, {"keyword": KEYWORD})
         client.force_login(PrescriberFactory())
         client.get(self.URL, {"keyword": "autre"})
@@ -587,13 +591,29 @@ class TestServiceSearchTracking:
 
     @pytest.mark.parametrize("params", [{}, {"loc": "department:99"}])
     def test_invalid_search_is_not_recorded(self, client, params):
-        client.session.save()
-
         client.get(self.URL, params)
 
         assert not ServiceSearch.objects.exists()
 
-    def test_search_without_session_is_not_recorded(self, client):
+    def test_robot_search_is_not_recorded(self, client):
+        client.get(
+            self.URL,
+            {"keyword": KEYWORD},
+            headers={"user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"},
+        )
+
+        assert not ServiceSearch.objects.exists()
+        assert settings.SESSION_COOKIE_NAME not in client.cookies
+
+    def test_head_search_is_not_recorded(self, client):
+        client.head(self.URL, {"keyword": KEYWORD})
+
+        assert not ServiceSearch.objects.exists()
+
+    @pytest.mark.parametrize("user_factory", [ItouStaffFactory, LaborInspectorFactory])
+    def test_staff_and_labor_inspector_search_is_not_recorded(self, client, user_factory):
+        client.force_login(user_factory())
+
         client.get(self.URL, {"keyword": KEYWORD})
 
         assert not ServiceSearch.objects.exists()
