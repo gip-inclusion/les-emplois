@@ -4,6 +4,7 @@ import functools
 import hashlib
 import logging
 from collections import defaultdict
+from urllib.parse import urlsplit
 
 from data_inclusion.schema.v1.thematiques import Categorie
 from django.conf import settings
@@ -29,11 +30,14 @@ from itou.companies.models import Company
 from itou.files.models import File, save_file
 from itou.insertion import models as insertion_models
 from itou.insertion.division_labels import bulk_load_division_labels
-from itou.insertion.enums import MobilizationEventKind, OrientationStatus
+from itou.insertion.enums import MobilizationEventKind, OrientationStatus, ServiceViewOrigin
 from itou.insertion.opening_hours import format_osm_hours
 from itou.insertion.utils import (
+    get_first_service_view,
     get_missing_orientation_beneficiary_field_labels,
     get_orient_for_job_seeker_context,
+    get_visit_id,
+    is_bot,
 )
 from itou.job_applications.enums import SenderKind
 from itou.prescribers.models import PrescriberOrganization
@@ -196,6 +200,39 @@ class ServiceDetailView(LoginNotRequiredMixin, DetailView):
             }
         )
 
+    def get(self, request, *args, **kwargs):
+        response = super().get(request, *args, **kwargs)
+        if request.method != "GET" or is_bot(request) or not can_register_mobilization_event(request):
+            return response
+        visit_id = get_visit_id(request)
+        try:
+            referer = urlsplit(request.headers.get("referer", ""))
+        except ValueError:
+            referer = urlsplit("")
+        if not referer.netloc:
+            origin = ServiceViewOrigin.DIRECT
+        elif referer.netloc != request.get_host():
+            origin = ServiceViewOrigin.EXTERNAL
+        elif referer.path == reverse("search:services_results"):
+            origin = ServiceViewOrigin.SEARCH
+        else:
+            origin = ServiceViewOrigin.INTERNAL
+        insertion_models.ServiceView.objects.create(
+            visit_id=visit_id,
+            user=request.user if request.user.is_authenticated else None,
+            prescriber_organization=request.current_organization if request.from_prescriber else None,
+            company=request.current_organization if request.from_employer else None,
+            service_uid=self.object.uid,
+            search=insertion_models.ServiceSearch.objects.filter(visit_id=visit_id, query_string=referer.query)
+            .order_by("-created_at")
+            .first()
+            if origin == ServiceViewOrigin.SEARCH
+            else None,
+            origin=origin,
+            referer_host=referer.netloc if origin == ServiceViewOrigin.EXTERNAL else "",
+        )
+        return response
+
     def post(self, request, *args, **kwargs):
         if not request.htmx or not can_orient_towards_insertion_service(request):
             raise PermissionDenied
@@ -264,6 +301,7 @@ def register_mobilization_event(request):
             structure=structure,
             service=service,
             service_external_link=request.POST.get("service_external_link", ""),
+            service_view=get_first_service_view(request, service.uid) if service else None,
         )
     except Exception:
         logger.warning(
@@ -471,6 +509,7 @@ class OrientationWizardView(WizardView):
                 referent_email=referent_data["referent_email"],
                 orientation_reasons=referent_data.get("orientation_reason", ""),
                 data_protection_commitment=cleaned["gdpr_consent"],
+                service_view=get_first_service_view(request, self.service.uid),
             )
 
             logger.info(

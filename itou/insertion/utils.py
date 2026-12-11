@@ -1,8 +1,11 @@
 import contextlib
+import uuid
 
+import ua_parser
 from django.core.exceptions import ValidationError
 from django.urls import reverse
 
+from itou.insertion.models import ServiceView
 from itou.users.enums import UserKind
 from itou.users.models import User
 from itou.users.perms import can_orient_towards_insertion_service
@@ -52,3 +55,20 @@ def get_orient_for_job_seeker_context(request) -> dict:
         "can_view_personal_information": can_view,
         "can_orient_towards_insertion_service": can_orient_towards_insertion_service(request),
     }
+
+
+def is_bot(request) -> bool:
+    device = ua_parser.parse_device(request.headers.get("user-agent", ""))
+    return device is not None and device.family == "Spider"
+
+
+def get_visit_id(request) -> str:
+    return request.session.setdefault("visit_id", str(uuid.uuid4()))
+
+
+def get_first_service_view(request, service_uid) -> ServiceView | None:
+    return (
+        ServiceView.objects.filter(visit_id=get_visit_id(request), service_uid=service_uid)
+        .order_by("created_at")
+        .first()
+    )

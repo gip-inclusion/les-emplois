@@ -1,5 +1,4 @@
 import logging
-import uuid
 import warnings
 from collections import defaultdict, namedtuple
 from urllib.parse import urlencode, urlsplit
@@ -22,12 +21,13 @@ from itou.common_apps.address.departments import DEPARTMENTS_WITH_DISTRICTS
 from itou.companies.enums import CompanyKind, JobSource, JobSourceTag
 from itou.companies.models import Company, JobDescription
 from itou.insertion.models import Service, ServiceSearch
-from itou.insertion.utils import get_orient_for_job_seeker_context
+from itou.insertion.utils import get_orient_for_job_seeker_context, get_visit_id, is_bot
 from itou.job_applications.models import JobApplication, JobApplicationWorkflow
 from itou.prescribers.enums import PrescriberAuthorizationStatus, kinds_for_category
 from itou.prescribers.models import PrescriberOrganization
 from itou.search.enums import SearchType
 from itou.search.models import MAX_SAVED_SEARCHES_COUNT, SavedSearch
+from itou.users.perms import can_register_mobilization_event
 from itou.utils.auth import LoginNotRequiredMixin
 from itou.utils.htmx import hx_trigger_modal_control
 from itou.utils.pagination import pager
@@ -474,10 +474,16 @@ def search_services_results(request, template_name="search/services/results.html
 
     results = pager(services, request.GET.get("page"), items_per_page=settings.PAGE_SIZE_SMALL)
 
-    # Why: visitors without a session (mostly bots) are not recorded, and no session is created for them.
-    if form.is_valid() and request.session.session_key:
+    # Why: like mobilization events, staff and labor inspectors are not recorded.
+    # Robots are not recorded either, and no session is created for them.
+    if (
+        form.is_valid()
+        and request.method == "GET"
+        and can_register_mobilization_event(request)
+        and not is_bot(request)
+    ):
         ServiceSearch.objects.create(
-            visit_id=request.session.setdefault("visit_id", str(uuid.uuid4())),
+            visit_id=get_visit_id(request),
             user=request.user if request.user.is_authenticated else None,
             prescriber_organization=request.current_organization if request.from_prescriber else None,
             company=request.current_organization if request.from_employer else None,

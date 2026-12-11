@@ -10,7 +10,7 @@ from django.contrib.auth.models import AnonymousUser
 from django.contrib.gis.geos import Point
 from django.template.defaultfilters import urlencode
 from django.test import override_settings
-from django.urls import reverse
+from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.http import content_disposition_header
 from freezegun import freeze_time
@@ -43,6 +43,8 @@ from itou.insertion.models import (
     MobilizationEvent,
     Orientation,
     OrientationProcessLink,
+    ServiceSearch,
+    ServiceView,
 )
 from itou.job_applications.enums import SenderKind
 from itou.prescribers.models import PrescriberMembership
@@ -62,6 +64,8 @@ from tests.insertion.factories import (
     OrientationProcessLinkFactory,
     RemoteReceptionFactory,
     ServiceFactory,
+    ServiceSearchFactory,
+    ServiceViewFactory,
     StructureFactory,
 )
 from tests.prescribers.factories import PrescriberMembershipFactory, PrescriberOrganizationFactory
@@ -2856,6 +2860,97 @@ class TestOrientationsList:
         assertContains(response, "Sélectionnez un choix valide. INVALID n’en fait pas partie.")
 
 
+class TestServiceViewTracking:
+    SEARCH_URL = reverse_lazy("search:services_results")
+
+    @pytest.mark.parametrize(
+        "headers,origin,referer_host",
+        [
+            pytest.param({}, "direct", "", id="direct"),
+            pytest.param({"referer": "http://["}, "direct", "", id="malformed"),
+            pytest.param(
+                {"referer": "https://dora.inclusion.gouv.fr/services/abc"},
+                "external",
+                "dora.inclusion.gouv.fr",
+                id="external",
+            ),
+            pytest.param({"referer": "http://testserver/dashboard/"}, "internal", "", id="internal"),
+            pytest.param({"referer": f"http://testserver{SEARCH_URL}?keyword=aide"}, "search", "", id="search"),
+        ],
+    )
+    def test_records_view(self, client, mocker, headers, origin, referer_host):
+        service = ServiceFactory()
+        client.get(self.SEARCH_URL, {"keyword": "autre"})
+
+        client.get(reverse("insertion_views:service_detail", kwargs={"service_uid": service.uid}), headers=headers)
+
+        assert ServiceView.objects.values().get() == {
+            "id": mocker.ANY,
+            "visit_id": mocker.ANY,
+            "user_id": None,
+            "prescriber_organization_id": None,
+            "company_id": None,
+            "service_uid": service.uid,
+            "search_id": None,
+            "origin": origin,
+            "referer_host": referer_host,
+            "created_at": mocker.ANY,
+        }
+
+    def test_does_not_record_view_of_robots(self, client):
+        service = ServiceFactory()
+
+        client.get(
+            reverse("insertion_views:service_detail", kwargs={"service_uid": service.uid}),
+            headers={"user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"},
+        )
+
+        assert not ServiceView.objects.exists()
+
+    def test_does_not_record_head_requests(self, client):
+        service = ServiceFactory()
+
+        client.head(reverse("insertion_views:service_detail", kwargs={"service_uid": service.uid}))
+
+        assert not ServiceView.objects.exists()
+
+    @pytest.mark.parametrize("user_factory", [ItouStaffFactory, LaborInspectorFactory])
+    def test_does_not_record_view_of_staff_and_labor_inspectors(self, client, user_factory):
+        service = ServiceFactory()
+        client.force_login(user_factory())
+
+        client.get(reverse("insertion_views:service_detail", kwargs={"service_uid": service.uid}))
+
+        assert not ServiceView.objects.exists()
+
+    def test_records_user_context(self, client):
+        membership = PrescriberMembershipFactory()
+        service = ServiceFactory()
+        client.force_login(membership.user)
+
+        client.get(reverse("insertion_views:service_detail", kwargs={"service_uid": service.uid}))
+
+        view = ServiceView.objects.get()
+        assert view.user == membership.user
+        assert view.prescriber_organization == membership.organization
+        assert view.company is None
+
+    def test_links_the_search_of_the_referer(self, client):
+        service = ServiceFactory()
+        client.get(self.SEARCH_URL, {"keyword": "aide"})
+        client.get(self.SEARCH_URL, {"keyword": "autre"})
+        ServiceSearchFactory(keyword="aide", query_string="keyword=aide")
+
+        client.get(
+            reverse("insertion_views:service_detail", kwargs={"service_uid": service.uid}),
+            headers={"referer": f"http://testserver{self.SEARCH_URL}?keyword=aide"},
+        )
+
+        view = ServiceView.objects.get()
+        assert view.search == ServiceSearch.objects.get(keyword="aide", visit_id=client.session["visit_id"])
+        assert view.visit_id == view.search.visit_id
+
+
 class TestRegisterMobilizationEvent:
     @pytest.mark.parametrize("user_factory", [None, PrescriberFactory, JobSeekerFactory])
     @pytest.mark.parametrize(
@@ -2894,6 +2989,25 @@ class TestRegisterMobilizationEvent:
             service=service,
             service_external_link=service_external_link,
         ).exists()
+
+    def test_register_mobilization_event_links_first_service_view_of_the_visit(self, client):
+        service = ServiceFactory()
+        detail_url = reverse("insertion_views:service_detail", kwargs={"service_uid": service.uid})
+        with freeze_time(timezone.now() - datetime.timedelta(hours=2)):
+            ServiceViewFactory(service_uid=service.uid)
+        client.get(reverse("search:services_results"), {"keyword": "aide"})
+        with freeze_time(timezone.now() - datetime.timedelta(hours=1)):
+            client.get(detail_url)
+        client.get(detail_url)
+
+        client.post(
+            reverse("insertion_views:register_mobilization_event"),
+            {"kind": MobilizationEventKind.SERVICE_CONTACT, "service_uid": service.uid},
+        )
+
+        assert MobilizationEvent.objects.get().service_view == ServiceView.objects.filter(
+            visit_id=client.session["visit_id"]
+        ).earliest("created_at")
 
     @pytest.mark.parametrize("user_factory", [ItouStaffFactory, LaborInspectorFactory])
     def test_register_mobilization_event_bad_user(self, client, user_factory):

@@ -22,7 +22,13 @@ from itou.asp.models import Country
 from itou.eligibility.enums import AdministrativeCriteriaKind
 from itou.files.models import File
 from itou.geo.utils import coords_to_geometry
-from itou.insertion.models import GenericReferenceItemKind, MobilizationEventKind, Orientation, OrientationProcessLink
+from itou.insertion.models import (
+    GenericReferenceItemKind,
+    MobilizationEventKind,
+    Orientation,
+    OrientationProcessLink,
+    ServiceView,
+)
 from itou.job_applications.enums import SenderKind
 from itou.users.enums import ActionKind
 from itou.users.models import JobSeekerAssignment
@@ -695,7 +701,7 @@ def test_orientation_wizard_and_personal_information(client, authorized, created
     assertContains(response, toast_body, html=True)
 
 
-def test_orientation_wizard_links_latest_unlinked_mobilization_event(client):
+def test_orientation_wizard_links_service_view_and_latest_unlinked_mobilization_event(client):
     membership = PrescriberMembershipFactory(organization__authorized=True)
     prescriber = membership.user
     organization = membership.organization
@@ -705,6 +711,7 @@ def test_orientation_wizard_links_latest_unlinked_mobilization_event(client):
     start_url = reverse("insertion_views:start_orientation", kwargs={"service_uid": service.uid})
 
     client.force_login(prescriber)
+    client.get(reverse("insertion_views:service_detail", kwargs={"service_uid": service.uid}))
     client.get(start_url + f"?job_seeker_public_id={job_seeker.public_id}")
     session_uuid = get_session_name(client.session, OrientationWizardView.expected_session_kind)
     conformity_url = reverse(
@@ -753,6 +760,7 @@ def test_orientation_wizard_links_latest_unlinked_mobilization_event(client):
     assert latest_event.orientation == orientation
     assert older_event.orientation is None
     assert other_event.orientation is None
+    assert orientation.service_view == ServiceView.objects.get()
 
 
 def test_orientation_wizard_no_email_if_sender_is_referent(client, mailoutbox):

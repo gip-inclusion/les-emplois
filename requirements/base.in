@@ -121,6 +121,9 @@ pyzipper  # https://github.com/danifus/pyzipper
 # Stream XLSX files
 xlsx_streaming  # https://github.com/Polyconseil/xlsx_streaming
 
+# Detect robots from their user agent
+ua-parser[regex]  # https://github.com/ua-parser/uap-python
+
 # S3
 # ------------------------------------------------------------------------------
 
