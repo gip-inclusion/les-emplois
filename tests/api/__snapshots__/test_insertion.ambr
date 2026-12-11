@@ -51,6 +51,7 @@
                  "insertion_orientation"."sender_prescriber_organization_id",
                  "insertion_orientation"."sender_company_id",
                  "insertion_orientation"."service_id",
+                 "insertion_orientation"."service_view_id",
                  "insertion_orientation"."beneficiary_contact_preferences",
                  "insertion_orientation"."beneficiary_other_contact_method",
                  "insertion_orientation"."beneficiary_availability",

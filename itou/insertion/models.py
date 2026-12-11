@@ -42,6 +42,7 @@ from itou.insertion.enums import (
     OrientationRefusalReason,
     OrientationStatus,
     OrientationTransition,
+    ServiceViewOrigin,
 )
 from itou.job_applications.enums import SenderKind
 from itou.prescribers.models import PrescriberOrganization
@@ -742,7 +743,7 @@ class WordFrequency(models.Model):
 
 
 class ServiceSearch(models.Model):
-    visit_id = models.UUIDField(verbose_name="identifiant de visite")
+    visit_id = models.UUIDField(verbose_name="identifiant de visite", db_index=True)
     user = models.ForeignKey(User, verbose_name="utilisateur", on_delete=models.CASCADE, null=True, related_name="+")
     prescriber_organization = models.ForeignKey(
         PrescriberOrganization,
@@ -780,9 +781,58 @@ class ServiceSearch(models.Model):
         verbose_name_plural = "recherches de services"
 
 
+class ServiceView(models.Model):
+    """A display of a service page to a visitor, bots excluded.
+
+    Linked to the search it comes from when there is one, and to the mobilizations that follow it.
+    """
+
+    visit_id = models.UUIDField(verbose_name="identifiant de visite", db_index=True)
+    user = models.ForeignKey(User, verbose_name="utilisateur", on_delete=models.CASCADE, null=True, related_name="+")
+    prescriber_organization = models.ForeignKey(
+        PrescriberOrganization,
+        verbose_name="organisation prescriptrice",
+        on_delete=models.CASCADE,
+        null=True,
+        related_name="+",
+    )
+    company = models.ForeignKey(
+        Company,
+        verbose_name="entreprise",
+        on_delete=models.CASCADE,
+        null=True,
+        related_name="+",
+    )
+    # Why: a plain uid rather than a FK, the services import deletes some services.
+    service_uid = models.CharField(verbose_name="identifiant du service")
+    search = models.ForeignKey(
+        ServiceSearch,
+        verbose_name="recherche d'origine",
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name="views",
+    )
+    origin = models.CharField(verbose_name="origine", choices=ServiceViewOrigin)
+    referer_host = models.CharField(verbose_name="domaine de provenance", blank=True)
+    created_at = models.DateTimeField(verbose_name="date de création", auto_now_add=True, db_index=True)
+
+    class Meta:
+        verbose_name = "consultation de fiche service"
+        verbose_name_plural = "consultations de fiches service"
+
+
 class MobilizationEventManager(models.Manager):
     def create_mobilization_event(
-        self, *, session_key, kind, user, organization, structure, service=None, service_external_link=""
+        self,
+        *,
+        session_key,
+        kind,
+        user,
+        organization,
+        structure,
+        service=None,
+        service_external_link="",
+        service_view=None,
     ):
         # The provided organization can be a prescriber organization, a company,
         # or None if the user is not authenticated
@@ -802,6 +852,7 @@ class MobilizationEventManager(models.Manager):
             structure=structure,
             service=service,
             service_external_link=service_external_link,
+            service_view=service_view,
         ).save()
 
 
@@ -833,6 +884,14 @@ class MobilizationEvent(models.Model):
         null=True,
         blank=True,
         related_name="mobilization_events",
+    )
+    service_view = models.ForeignKey(
+        ServiceView,
+        verbose_name="consultation de fiche service",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
     )
     created_at = models.DateTimeField(verbose_name="date de création", auto_now_add=True)
 
@@ -1008,6 +1067,14 @@ class Orientation(xwf_models.WorkflowEnabled, models.Model):
         # Define what we want to do (archive? drop orientations?) and update the script if necessary.
         on_delete=models.RESTRICT,
         related_name="orientations",
+    )
+    service_view = models.ForeignKey(
+        ServiceView,
+        verbose_name="consultation de fiche service",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
     )
 
     # Not collected by the current orientation wizard; required for the detail page.

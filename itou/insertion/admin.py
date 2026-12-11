@@ -20,6 +20,7 @@ from itou.insertion.models import (
     OrientationTransitionLog,
     Service,
     ServiceSearch,
+    ServiceView,
     Structure,
 )
 from itou.utils.admin import ItouModelAdmin, ItouTabularInline, ReadonlyMixin, get_admin_view_link
@@ -190,6 +191,7 @@ class MobilizationEventAdmin(InsertionAdmin):
         "company_link",
         "service_external_link",
         "orientation_link",
+        "service_view",
         "created_at",
     ]
 
@@ -222,6 +224,15 @@ class MobilizationEventAdmin(InsertionAdmin):
 class ServiceSearchAdmin(InsertionAdmin):
     list_display = ["pk", "loc_kind", "loc_code", "keyword", "num_results", "page", "user", "created_at"]
     list_filter = ["loc_kind"]
+    list_select_related = ["user"]
+    ordering = ["-created_at"]
+    show_full_result_count = False
+
+
+@admin.register(ServiceView)
+class ServiceViewAdmin(InsertionAdmin):
+    list_display = ["pk", "service_uid", "origin", "referer_host", "user", "created_at"]
+    list_filter = ["origin"]
     list_select_related = ["user"]
     ordering = ["-created_at"]
     show_full_result_count = False
@@ -353,6 +364,7 @@ class OrientationAdmin(ItouModelAdmin):
                     "sender_kind",
                     "sender_company",
                     "sender_prescriber_organization",
+                    "service_view",
                 ]
             },
         ),

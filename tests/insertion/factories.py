@@ -6,7 +6,7 @@ import factory
 from django.urls import reverse
 from django.utils import timezone
 
-from itou.insertion.enums import MobilizationEventKind, OrientationRefusalReason, OrientationStatus
+from itou.insertion.enums import MobilizationEventKind, OrientationRefusalReason, OrientationStatus, ServiceViewOrigin
 from itou.insertion.models import (
     GenericReferenceItem,
     GenericReferenceItemKind,
@@ -17,6 +17,7 @@ from itou.insertion.models import (
     OrientationProcessLink,
     Service,
     ServiceSearch,
+    ServiceView,
     Structure,
 )
 from itou.job_applications.enums import SenderKind
@@ -172,6 +173,15 @@ class ServiceSearchFactory(factory.django.DjangoModelFactory):
     page = 1
     num_results = 0
     result_uids = []
+
+
+class ServiceViewFactory(factory.django.DjangoModelFactory):
+    class Meta:
+        model = ServiceView
+
+    visit_id = factory.LazyFunction(uuid.uuid4)
+    service_uid = factory.Sequence("service-{}".format)
+    origin = ServiceViewOrigin.DIRECT
 
 
 class MobilizationEmailFactory(factory.django.DjangoModelFactory):
