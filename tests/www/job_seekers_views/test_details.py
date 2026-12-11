@@ -577,7 +577,9 @@ class TestJobTab(BaseTestDetails):
             "approvals:prolongation_request_show", kwargs={"prolongation_request_id": pending_prolongation_request.id}
         )
         alert_pending_prolongation_request = f"""
-            <a href="{prolongation_request_url}?back_url={url}" class="btn btn-sm btn-primary">
+            <a href="{prolongation_request_url}?back_url={url}" class="btn btn-sm btn-primary"
+               data-matomo-event="true" data-matomo-category="candidat"
+               data-matomo-action="clic" data-matomo-option="traiter-prolongation-pass-iae">
                 Traiter la demande
             </a>
         """
@@ -643,7 +645,9 @@ class TestJobTab(BaseTestDetails):
         url = self.get_details_url(job_seeker)
         suspend_approval_url = reverse("approvals:suspend", kwargs={"approval_id": approval.id})
         alert_suspend_warning = f"""
-            <a href="{suspend_approval_url}?back_url={url}" class="btn btn-sm btn-primary">
+            <a href="{suspend_approval_url}?back_url={url}" class="btn btn-sm btn-primary"
+               data-matomo-event="true" data-matomo-category="candidat"
+               data-matomo-action="clic" data-matomo-option="suspendre-pass-iae">
                 Suspendre le PASS IAE
             </a>
         """
@@ -704,7 +708,9 @@ class TestJobTab(BaseTestDetails):
         url = self.get_details_url(job_seeker)
         suspend_approval_url = reverse("approvals:suspend", kwargs={"approval_id": approval.id})
         alert_suspend_warning = f"""
-            <a href="{suspend_approval_url}?back_url={url}" class="btn btn-sm btn-primary">
+            <a href="{suspend_approval_url}?back_url={url}" class="btn btn-sm btn-primary"
+               data-matomo-event="true" data-matomo-category="candidat"
+               data-matomo-action="clic" data-matomo-option="suspendre-pass-iae">
                 Suspendre le PASS IAE
             </a>
         """
@@ -766,7 +772,9 @@ class TestJobTab(BaseTestDetails):
         url = self.get_details_url(job_seeker)
         declare_prolongation_url = reverse("approvals:declare_prolongation", kwargs={"approval_id": approval.id})
         alert_prolongation_warning = f"""
-            <a href="{declare_prolongation_url}?back_url={url}" class="btn btn-sm btn-primary">
+            <a href="{declare_prolongation_url}?back_url={url}" class="btn btn-sm btn-primary"
+               data-matomo-event="true" data-matomo-category="candidat"
+               data-matomo-action="clic" data-matomo-option="prolonger-pass-iae">
                 Déclarer une prolongation
             </a>
         """
@@ -1222,12 +1230,16 @@ class TestDiagnosisTab(BaseTestDetails):
         )
         find_authorized_prescriber_url = reverse("search:prescribers_results")
         valide_eligibility_btn = f"""
-            <a href="{update_eligibility_url}?back_url={urlencode_filter(url)}" class="btn btn-ico btn-primary">
+            <a href="{update_eligibility_url}?back_url={urlencode_filter(url)}" class="btn btn-ico btn-primary"
+               data-matomo-event="true" data-matomo-category="candidat"
+               data-matomo-action="clic" data-matomo-option="valider-eligibilite-iae">
                 Valider l’éligibilité
             </a>
         """
         find_authorized_prescriber_btn = f"""
-            <a href="{find_authorized_prescriber_url}" class="btn btn-primary">
+            <a href="{find_authorized_prescriber_url}" class="btn btn-primary"
+               data-matomo-event="true" data-matomo-category="candidat"
+               data-matomo-action="clic" data-matomo-option="trouver-prescripteur-habilite">
                 Trouver un prescripteur habilité
             </a>
         """
