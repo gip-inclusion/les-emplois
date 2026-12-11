@@ -240,7 +240,7 @@ class TestPrescriberSignup:
         response = client.post(url, data=post_data)
 
         # Step 2: select kind of organization.
-        url = reverse("signup:prescriber_choose_org", kwargs={"siret": siret})
+        url = reverse("signup:prescriber_choose_kind", kwargs={"siret": siret})
         assertRedirects(response, url)
         post_data = {
             "kind": PrescriberOrganizationKind.CAP_EMPLOI.value
@@ -309,7 +309,7 @@ class TestPrescriberSignup:
         response = client.post(url, data=post_data)
 
         # Step 2: redirect to kind of organization selection.
-        url = reverse("signup:prescriber_choose_org", kwargs={"siret": siret2})
+        url = reverse("signup:prescriber_choose_kind", kwargs={"siret": siret2})
         assertRedirects(response, url)
 
     def test_check_org_with_existing_siren_same_department(self, client):
@@ -348,7 +348,7 @@ class TestPrescriberSignup:
         )
 
         # New organization link.
-        assertContains(response, reverse("signup:prescriber_choose_org"))
+        assertContains(response, reverse("signup:prescriber_choose_kind"))
 
     def test_check_org_without_member(self, client):
         """
@@ -367,7 +367,7 @@ class TestPrescriberSignup:
         }
         response = client.post(url, data=post_data)
 
-        url = reverse("signup:prescriber_choose_org", kwargs={"siret": siret})
+        url = reverse("signup:prescriber_choose_kind", kwargs={"siret": siret})
         assertRedirects(response, url)
 
     @respx.mock
@@ -405,7 +405,7 @@ class TestPrescriberSignup:
         assertContains(response, existing_org_with_siret.display_name)
 
         # Step 2: Select kind
-        url = reverse("signup:prescriber_choose_org", kwargs={"siret": siret})
+        url = reverse("signup:prescriber_choose_kind", kwargs={"siret": siret})
         post_data = {"kind": PrescriberOrganizationKind.PLIE.value}
         response = client.post(url, data=post_data)
         mock_call_ban_geocoding_api.assert_called_once()
@@ -451,7 +451,7 @@ class TestPrescriberSignup:
 
         assertContains(response, prescriber_organization.display_name)
 
-        url = reverse("signup:prescriber_choose_org", kwargs={"siret": siret})
+        url = reverse("signup:prescriber_choose_kind", kwargs={"siret": siret})
         post_data = {
             "kind": PrescriberOrganizationKind.PLIE.value,
         }
@@ -522,7 +522,7 @@ class TestPrescriberSignup:
         response = client.post(url, data=post_data)
 
         # Step 2: ask the user to choose the organization he's working for in a pre-existing list.
-        url = reverse("signup:prescriber_choose_org", kwargs={"siret": siret})
+        url = reverse("signup:prescriber_choose_kind", kwargs={"siret": siret})
         assertRedirects(response, url)
 
         response = client.get(url)
@@ -608,7 +608,7 @@ class TestPrescribersViewsExceptions:
         client.force_login(ProfessionalFactory())
         urls = [
             reverse("signup:prescriber_request_invitation", kwargs={"membership_id": 1}),
-            reverse("signup:prescriber_choose_org"),
+            reverse("signup:prescriber_choose_kind"),
             reverse("signup:prescriber_search_ft_org"),
             reverse("signup:prescriber_join_org"),
         ]
