@@ -18,6 +18,7 @@ from django_otp.plugins.otp_totp.models import default_key as generate_otp_key
 from itoutils.urls import add_url_params
 
 from itou.audit_trail.models import AuditTrail, AuditTrailEventType
+from itou.common_apps.organizations.utils import get_org_other_admins
 from itou.otp.emails import notify_backup_code_has_been_used, notify_mfa_reset_request_init
 from itou.otp.models import ItouStaticDevice, ItouTOTPDevice, ResetRequest
 from itou.otp.signals import user_logged_in_with_2fa
@@ -78,6 +79,7 @@ def reset_request_self_cancel(request, template_name="otp_views/reset_request_se
 
 @http_methods(db_readonly=["GET", "HEAD"], db_write=["POST"])
 def reset_request_init(request, template_name="otp_views/reset_request_init.html"):
+    admins = get_org_other_admins(request)
     context = {"disabled": False}
     if not get_user_devices(request.user):
         messages.warning(request, "Aucune double authentification n’est configurée pour votre compte.")
@@ -104,7 +106,7 @@ def reset_request_init(request, template_name="otp_views/reset_request_init.html
             request,
             data={"itou_mfa_reset_request_pk": reset_request.pk},
         )
-        notify_mfa_reset_request_init(reset_request)
+        notify_mfa_reset_request_init(reset_request, admins)
         return HttpResponseRedirect(reverse("otp_views:reset_request_created"))
 
     return render(request, template_name, context)
