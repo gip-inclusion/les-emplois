@@ -42,10 +42,14 @@ def details_url(reset_request):
     return reverse("mfa_reset_requests_views:details", args=(reset_request.pk,))
 
 
-def test_list(client, org):
+def test_list_and_dashboard(client, org):
     admin, member = _admin_and_member(org)
     client.force_login(admin)
 
+    # No request yet: a simple link on the dashboard
+    response = client.get(reverse("dashboard:index"))
+    assertContains(response, f'href="{LIST_URL}"')
+    assertNotContains(response, f'href="{LIST_URL}?only_pending=on"')
     response = client.get(LIST_URL)
     assertContains(response, "Aucune demande de réinitialisation pour le moment")
 
@@ -57,6 +61,9 @@ def test_list(client, org):
     other = ResetRequestFactory(user=EmployerFactory())
     # The admin's own requests are not visible
     own = ResetRequestFactory(user=admin, state=ResetRequestState.DENIED)
+
+    response = client.get(reverse("dashboard:index"))
+    assertContains(response, f'href="{LIST_URL}?only_pending=on"')
 
     response = client.get(LIST_URL)
     assertContains(response, "3 résultats")
@@ -82,6 +89,8 @@ def test_non_admins_cannot_access(client, org):
     reset_request = ResetRequestFactory(user=admin)
     client.force_login(member)
 
+    response = client.get(reverse("dashboard:index"))
+    assertNotContains(response, LIST_URL)
     assert client.get(LIST_URL).status_code == 404
     assert client.get(details_url(reset_request)).status_code == 404
     assert client.post(details_url(reset_request), {"action": "deny"}).status_code == 404
