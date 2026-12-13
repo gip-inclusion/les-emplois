@@ -895,6 +895,8 @@ def test_mfa_reset_mail_to_admins_when_reset_request_submitted(client, mailoutbo
     admin = org.members.filter(prescribermembership__is_admin=True).first()
     ItouTOTPDeviceFactory(name="1", user=user)
     client.force_login(user)
+    response = client.get(reverse("otp_views:reset_request_init"))
+    assertContains(response, admin.get_truncated_full_name())
 
     response = client.post(reverse("otp_views:reset_request_init"), follow=True)
     assert response.status_code == 200

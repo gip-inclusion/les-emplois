@@ -43,6 +43,7 @@ def notify_mfa_reset_request_init(reset_request, admins):
         to=[reset_request.user.email],
         context={
             "user": reset_request.user,
+            "org_has_admins": bool(admins),
             "self_cancel_url": get_absolute_url(reverse("otp_views:reset_request_self_cancel")),
         },
         subject="common/emails/mfa_reset_request_init_to_self_subject.txt",
