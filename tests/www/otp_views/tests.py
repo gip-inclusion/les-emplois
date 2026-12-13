@@ -870,17 +870,80 @@ def test_mfa_reset_full_process(client, mailoutbox, django_capture_on_commit_cal
 
 
 @pytest.mark.usefixtures("require_mfa_for_pros")
-def test_mfa_reset_mail_to_support_when_reset_request_submitted(client, mailoutbox):
-    org = PrescriberOrganizationWith2MembershipFactory(membership=True)
-    user = org.members.filter(prescribermembership__is_admin=False).first()
+def test_mfa_reset_mail_to_support_when_reset_request_submitted(client, settings, mailoutbox):
+    """
+    When there are no other admin available, send the email to the support team
+    """
+    org = PrescriberOrganizationFactory(with_membership=True)
+    user = org.members.first()
     ItouTOTPDeviceFactory(name="1", user=user)
     client.force_login(user)
 
     response = client.post(reverse("otp_views:reset_request_init"), follow=True)
     assert response.status_code == 200
-    assert len(mailoutbox) == 2
-    assert any("demande une réinitialisation de ses paramètres de 2FA" in mail.subject for mail in mailoutbox)
-    assert any("demandé une réinitialisation de vos paramètres de 2FA" in mail.subject for mail in mailoutbox)
+    [support_mail, user_mail] = mailoutbox
+    assert "demande une réinitialisation de ses paramètres de 2FA" in support_mail.subject
+    assert support_mail.to == [settings.ITOU_EMAIL_CONTACT]
+    assert "Vous avez demandé une réinitialisation de vos paramètres de 2FA" in user_mail.subject
+    assert user_mail.to == [user.email]
+
+
+@pytest.mark.usefixtures("require_mfa_for_pros")
+def test_mfa_reset_mail_to_admins_when_reset_request_submitted(client, mailoutbox):
+    org = PrescriberOrganizationWith2MembershipFactory(membership=True)
+    user = org.members.filter(prescribermembership__is_admin=False).first()
+    admin = org.members.filter(prescribermembership__is_admin=True).first()
+    ItouTOTPDeviceFactory(name="1", user=user)
+    client.force_login(user)
+
+    response = client.post(reverse("otp_views:reset_request_init"), follow=True)
+    assert response.status_code == 200
+    [admin_mail, user_mail] = mailoutbox
+    assert (
+        admin_mail.subject
+        == f"[TEST] Demande de réinitialisation des paramètres d’authentification de {user.get_full_name()}"
+    )
+    assert admin_mail.to == [admin.email]
+    assert f"Espace de travail concerné :\n{org.display_name}" in admin_mail.body
+    assert "Espaces de travail concernés" not in admin_mail.body
+    # Admins must go through their dashboard: no link in the email
+    assert "http" not in admin_mail.body.split("Cordialement")[0]
+    assert "Vous avez demandé une réinitialisation de vos paramètres de 2FA" in user_mail.subject
+    assert user_mail.to == [user.email]
+
+    reset_request = ResetRequest.objects.get(user=user)
+
+
+@pytest.mark.usefixtures("require_mfa_for_pros")
+def test_mfa_reset_mail_to_admins_of_several_organizations(client, mailoutbox):
+    user = PrescriberFactory(membership=False)
+    admin = PrescriberFactory(membership=False)
+    other_admin = PrescriberFactory(membership=False)
+    org_1 = PrescriberOrganizationFactory(name="Orga 1")
+    org_2 = PrescriberOrganizationFactory(name="Orga 2")
+    org_3 = PrescriberOrganizationFactory(name="Orga 3")
+    for org in (org_1, org_2, org_3):
+        PrescriberMembershipFactory(organization=org, user=user, is_admin=False)
+    # `admin` administers 2 of the user's organizations, `other_admin` only one
+    PrescriberMembershipFactory(organization=org_1, user=admin, is_admin=True)
+    PrescriberMembershipFactory(organization=org_2, user=admin, is_admin=True)
+    PrescriberMembershipFactory(organization=org_3, user=other_admin, is_admin=True)
+    ItouTOTPDeviceFactory(name="1", user=user)
+    client.force_login(user)
+
+    client.post(reverse("otp_views:reset_request_init"))
+    mails_by_recipient = {mail.to[0]: mail for mail in mailoutbox}
+    assert set(mails_by_recipient) == {admin.email, other_admin.email, user.email}
+
+    admin_mail = mails_by_recipient[admin.email]
+    assert "Espaces de travail concernés :" in admin_mail.body
+    assert "- Orga 1" in admin_mail.body
+    assert "- Orga 2" in admin_mail.body
+    assert "Orga 3" not in admin_mail.body
+
+    other_admin_mail = mails_by_recipient[other_admin.email]
+    assert "Espace de travail concerné :\nOrga 3" in other_admin_mail.body
+    assert "Orga 1" not in other_admin_mail.body
 
 
 @pytest.mark.parametrize("accept_it", [True, False])

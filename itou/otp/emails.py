@@ -15,18 +15,30 @@ def notify_backup_code_has_been_used(user):
     email.send()
 
 
-def notify_mfa_reset_request_init(reset_request):
-    """Notify both support AND the user about a 2FA reset request."""
-    get_email_message(
-        to=[settings.ITOU_EMAIL_CONTACT],
-        context={
-            "caller": reset_request.user,
-            "reset_request": reset_request,
-            "admin_url": get_absolute_url(reverse("admin:otp_resetrequest_change", args=(reset_request.pk,))),
-        },
-        subject="common/emails/mfa_reset_request_init_to_support_subject.txt",
-        body="common/emails/mfa_reset_request_init_to_support_body.md",
-    ).send()
+def notify_mfa_reset_request_init(reset_request, admins):
+    """Notify the support or the given organization admins, and the user about a 2fa reset request."""
+    if admins:
+        for admin, organizations in admins.items():
+            get_email_message(
+                to=[admin.email],
+                context={
+                    "caller": reset_request.user,
+                    "organizations": organizations,
+                },
+                subject="common/emails/mfa_reset_request_init_to_admins_subject.txt",
+                body="common/emails/mfa_reset_request_init_to_admins_body.md",
+            ).send()
+    else:
+        get_email_message(
+            to=[settings.ITOU_EMAIL_CONTACT],
+            context={
+                "caller": reset_request.user,
+                "reset_request": reset_request,
+                "admin_url": get_absolute_url(reverse("admin:otp_resetrequest_change", args=(reset_request.pk,))),
+            },
+            subject="common/emails/mfa_reset_request_init_to_support_subject.txt",
+            body="common/emails/mfa_reset_request_init_to_support_body.md",
+        ).send()
     get_email_message(
         to=[reset_request.user.email],
         context={

@@ -1,3 +1,16 @@
+def get_org_other_admins(request):
+    """This function retrieves the request user's organizations admins.
+
+    Returns a dict of User: [Organization], listing for each admin the request user's
+    organizations they administer.
+    """
+    admins = {}
+    for organization in getattr(request, "organizations", []):
+        for admin in organization.active_admin_members.exclude(pk=getattr(request.user, "pk", None)):
+            admins.setdefault(admin, []).append(organization)
+    return admins
+
+
 def get_admin_organizations(organizations, user):
     """Return the organizations (taken from `request.organizations`) the given user is an admin of."""
     return [organization for organization in organizations or [] if organization.has_admin(user)]
