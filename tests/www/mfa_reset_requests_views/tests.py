@@ -6,16 +6,18 @@ from freezegun import freeze_time
 from pytest_django.asserts import assertContains, assertNotContains, assertRedirects
 
 from itou.otp.enums import ResetRequestState
-from tests.companies.factories import CompanyWith2MembershipsFactory
+from itou.otp.models import ResetRequest
+from tests.companies.factories import CompanyMembershipFactory, CompanyWith2MembershipsFactory
 from tests.institutions.factories import InstitutionWith2MembershipFactory
 from tests.otp.factories import ResetRequestFactory
 from tests.prescribers.factories import PrescriberMembershipFactory, PrescriberOrganizationWith2MembershipFactory
+from tests.users.factories import EmployerFactory
 
 
 WEEKDAY = "2026-08-27 12:32"  # A thursday: the request is not suspicious
 WEEKEND = "2026-08-29 12:32"  # A saturday: the request is suspicious (no audit trail)
 
-DASHBOARD_URL = reverse("dashboard:index")
+LIST_URL = reverse("mfa_reset_requests_views:list")
 
 
 def _admin_and_member(org):
@@ -40,11 +42,47 @@ def details_url(reset_request):
     return reverse("mfa_reset_requests_views:details", args=(reset_request.pk,))
 
 
+def test_list(client, org):
+    admin, member = _admin_and_member(org)
+    client.force_login(admin)
+
+    response = client.get(LIST_URL)
+    assertContains(response, "Aucune demande de réinitialisation pour le moment")
+
+    with freeze_time(WEEKDAY):
+        pending = ResetRequestFactory(user=member)
+    done = ResetRequestFactory(user=member, state=ResetRequestState.DONE)
+    cancelled = ResetRequestFactory(user=member, state=ResetRequestState.CANCELLED)
+    # Requests from other organizations are not visible
+    other = ResetRequestFactory(user=EmployerFactory())
+    # The admin's own requests are not visible
+    own = ResetRequestFactory(user=admin, state=ResetRequestState.DENIED)
+
+    response = client.get(LIST_URL)
+    assertContains(response, "3 résultats")
+    for reset_request in (pending, done, cancelled):
+        assertContains(response, details_url(reset_request))
+    for reset_request in (other, own):
+        assertNotContains(response, details_url(reset_request))
+    assertContains(response, member.get_inverted_full_name())
+    assertContains(response, str(org))
+    assertContains(response, "27/08/2026")
+    assertContains(response, "À traiter")
+    assertContains(response, "Traitée")
+    assertContains(response, "Annulée")
+
+    response = client.get(LIST_URL, {"only_pending": "on"})
+    assertContains(response, "1 résultat")
+    assertContains(response, details_url(pending))
+    assertNotContains(response, details_url(done))
+
+
 def test_non_admins_cannot_access(client, org):
     admin, member = _admin_and_member(org)
     reset_request = ResetRequestFactory(user=admin)
     client.force_login(member)
 
+    assert client.get(LIST_URL).status_code == 404
     assert client.get(details_url(reset_request)).status_code == 404
     assert client.post(details_url(reset_request), {"action": "deny"}).status_code == 404
     reset_request.refresh_from_db()
@@ -98,7 +136,7 @@ def test_accept(client, mailoutbox):
     assert mailoutbox == []
 
     response = client.post(details_url(reset_request), {"action": "accept", "attestation": "on"})
-    assertRedirects(response, DASHBOARD_URL)
+    assertRedirects(response, f"{LIST_URL}?only_pending=on")
     reset_request.refresh_from_db()
     assert reset_request.state == ResetRequestState.ACCEPTED
     transition = reset_request.logs.get()
@@ -109,7 +147,7 @@ def test_accept(client, mailoutbox):
 
     # Cannot be processed twice
     response = client.post(details_url(reset_request), {"action": "deny"})
-    assertRedirects(response, DASHBOARD_URL)
+    assertRedirects(response, f"{LIST_URL}?only_pending=on")
     reset_request.refresh_from_db()
     assert reset_request.state == ResetRequestState.ACCEPTED
 
@@ -127,7 +165,7 @@ def test_deny(client, mailoutbox):
 
     # No attestation required to deny
     response = client.post(details_url(reset_request), {"action": "deny"})
-    assertRedirects(response, DASHBOARD_URL)
+    assertRedirects(response, f"{LIST_URL}?only_pending=on")
     reset_request.refresh_from_db()
     assert reset_request.state == ResetRequestState.DENIED
     [email] = mailoutbox
@@ -185,4 +223,51 @@ def test_unsafe_back_url(client):
     client.force_login(admin)
 
     response = client.post(f"{details_url(reset_request)}?back_url=https://evil.com", {"action": "deny"})
-    assertRedirects(response, DASHBOARD_URL)
+    assertRedirects(response, f"{LIST_URL}?only_pending=on")
+
+
+def test_list_links_to_details_with_back_url(client):
+    org = CompanyWith2MembershipsFactory()
+    admin, member = _admin_and_member(org)
+    reset_request = ResetRequestFactory(user=member)
+    client.force_login(admin)
+
+    response = client.get(LIST_URL, {"only_pending": "on", "page": 1})
+    back_url = quote(f"{LIST_URL}?only_pending=on&page=1")
+    assertContains(response, f"{details_url(reset_request)}?back_url={back_url}")
+
+
+def test_list_empty_with_only_pending_filter(client):
+    org = CompanyWith2MembershipsFactory()
+    admin, member = _admin_and_member(org)
+    ResetRequestFactory(user=member, state=ResetRequestState.DONE)
+    client.force_login(admin)
+
+    response = client.get(LIST_URL, {"only_pending": "on"})
+    assertContains(response, "0 résultat")
+    assertContains(response, "Aucune demande à traiter")
+    assertContains(response, f'href="{LIST_URL}"')
+    assertNotContains(response, "Aucune demande de réinitialisation pour le moment")
+
+    response = client.get(LIST_URL)
+    assertContains(response, "1 résultat")
+    assertNotContains(response, "Aucune demande à traiter")
+
+
+def test_admin_of_several_organizations(client):
+    org1 = CompanyWith2MembershipsFactory()
+    admin, member1 = _admin_and_member(org1)
+    org2 = PrescriberOrganizationWith2MembershipFactory()
+    PrescriberMembershipFactory(organization=org2, user=admin, is_admin=True)
+    _, member2 = _admin_and_member(org2)
+    # member2 is also a member of org1
+    CompanyMembershipFactory(company=org1, user=member2, is_admin=False)
+    req1 = ResetRequestFactory(user=member1)
+    req2 = ResetRequestFactory(user=member2)
+    client.force_login(admin)
+
+    response = client.get(LIST_URL)
+    assertContains(response, "2 résultats")
+    assertContains(response, details_url(req1))
+    assertContains(response, details_url(req2))
+    assert ResetRequest.objects.count() == 2
