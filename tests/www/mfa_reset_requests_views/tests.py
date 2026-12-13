@@ -7,6 +7,7 @@ from pytest_django.asserts import assertContains, assertNotContains, assertRedir
 
 from itou.otp.enums import ResetRequestState
 from itou.otp.models import ResetRequest
+from itou.utils import constants as global_constants
 from tests.companies.factories import CompanyMembershipFactory, CompanyWith2MembershipsFactory
 from tests.institutions.factories import InstitutionWith2MembershipFactory
 from tests.otp.factories import ResetRequestFactory
@@ -280,3 +281,49 @@ def test_admin_of_several_organizations(client):
     assertContains(response, details_url(req1))
     assertContains(response, details_url(req2))
     assert ResetRequest.objects.count() == 2
+
+
+def _set_current_organization(client, organization):
+    session = client.session
+    session[global_constants.ITOU_SESSION_CURRENT_ORGANIZATION_KEY] = organization.organization_switch_key
+    session.save()
+
+
+def test_dashboard_counts_requests_of_all_administered_organizations(client):
+    org1 = CompanyWith2MembershipsFactory()
+    admin, member1 = _admin_and_member(org1)
+    org2 = PrescriberOrganizationWith2MembershipFactory()
+    PrescriberMembershipFactory(organization=org2, user=admin, is_admin=True)
+    _, member2 = _admin_and_member(org2)
+    ResetRequestFactory(user=member1)
+    ResetRequestFactory(user=member2)
+    ResetRequestFactory(user=member2, state=ResetRequestState.DONE)
+    ResetRequestFactory(user=admin)  # The admin's own request is not counted
+    client.force_login(admin)
+
+    for organization in (org1, org2):
+        _set_current_organization(client, organization)
+        response = client.get(reverse("dashboard:index"))
+        assert response.context["pending_mfa_reset_requests"] == 2
+        assertContains(response, f'href="{LIST_URL}?only_pending=on"')
+
+
+def test_dashboard_displayed_when_admin_of_another_organization(client):
+    org1 = CompanyWith2MembershipsFactory()
+    admin, member1 = _admin_and_member(org1)
+    org2 = PrescriberOrganizationWith2MembershipFactory()
+    PrescriberMembershipFactory(organization=org2, user=admin, is_admin=False)
+    _, member2 = _admin_and_member(org2)
+    ResetRequestFactory(user=member2)  # Not counted: the user is a simple member of org2
+    client.force_login(admin)
+    _set_current_organization(client, org2)
+
+    response = client.get(reverse("dashboard:index"))
+    assert response.context["pending_mfa_reset_requests"] == 0
+    assertContains(response, f'href="{LIST_URL}"')
+    assertNotContains(response, f'href="{LIST_URL}?only_pending=on"')
+
+    ResetRequestFactory(user=member1)
+    response = client.get(reverse("dashboard:index"))
+    assert response.context["pending_mfa_reset_requests"] == 1
+    assertContains(response, f'href="{LIST_URL}?only_pending=on"')
