@@ -196,7 +196,8 @@ def dashboard(request, template_name="dashboard/dashboard.html"):
         context["just_enrolled_otp_device_name"] = just_enrolled_otp_device_name
         context["just_enrolled_otp_alert_id"] = "otp-enrollment-alert"
 
-    if request.user.is_professional and request.is_current_organization_admin:
+    # Displayed whatever the current organization, as soon as the user administers one of their organizations
+    if request.user.is_professional:
         mfa_reset_requests, _ = get_reset_requests_managed_by(request)
         if mfa_reset_requests is not None:
             context["pending_mfa_reset_requests"] = mfa_reset_requests.pending().count()
