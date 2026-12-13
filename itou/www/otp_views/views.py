@@ -80,7 +80,7 @@ def reset_request_self_cancel(request, template_name="otp_views/reset_request_se
 @http_methods(db_readonly=["GET", "HEAD"], db_write=["POST"])
 def reset_request_init(request, template_name="otp_views/reset_request_init.html"):
     admins = get_org_other_admins(request)
-    context = {"disabled": False}
+    context = {"admins": admins, "disabled": False}
     if not get_user_devices(request.user):
         messages.warning(request, "Aucune double authentification n’est configurée pour votre compte.")
         context["disabled"] = True
@@ -114,7 +114,14 @@ def reset_request_init(request, template_name="otp_views/reset_request_init.html
 
 @readonly_view
 def reset_request_created(request, template_name="otp_views/reset_request_created.html"):
-    return render(request, template_name, context={"next_url": reverse("account_login")})
+    return render(
+        request,
+        template_name,
+        context={
+            "next_url": reverse("account_login"),
+            "org_has_admins": bool(get_org_other_admins(request)),
+        },
+    )
 
 
 @http_methods(db_write=["GET"])  # TODO : faire une page intermédiaire pour garder GET idempotent ?
