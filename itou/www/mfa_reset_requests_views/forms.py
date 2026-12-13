@@ -1,6 +1,14 @@
 from django import forms
 
 
+class ResetRequestFilterForm(forms.Form):
+    only_pending = forms.BooleanField(
+        label="Voir uniquement les demandes à traiter",
+        label_suffix="",
+        required=False,
+    )
+
+
 class ResetRequestAcceptForm(forms.Form):
     attestation = forms.BooleanField(
         label="J’atteste avoir pris les mesures nécessaires pour vérifier la légitimité de la demande",

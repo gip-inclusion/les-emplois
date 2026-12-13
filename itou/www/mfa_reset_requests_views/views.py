@@ -1,5 +1,6 @@
 import logging
 
+from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import BadRequest
 from django.http import Http404, HttpResponseRedirect
@@ -8,9 +9,10 @@ from django.urls import reverse
 
 from itou.otp.enums import ResetRequestState
 from itou.otp.utils import get_reset_requests_managed_by
-from itou.utils.readonly import http_methods
+from itou.utils.pagination import pager
+from itou.utils.readonly import http_methods, readonly_view
 from itou.utils.urls import get_safe_url
-from itou.www.mfa_reset_requests_views.forms import ResetRequestAcceptForm
+from itou.www.mfa_reset_requests_views.forms import ResetRequestAcceptForm, ResetRequestFilterForm
 
 
 logger = logging.getLogger(__name__)
@@ -25,6 +27,26 @@ def _get_managed_reset_requests_or_404(request):
     return reset_requests, members_organizations
 
 
+@readonly_view
+def reset_requests_list(request, template_name="mfa_reset_requests_views/list.html"):
+    reset_requests, members_organizations = _get_managed_reset_requests_or_404(request)
+    form = ResetRequestFilterForm(data=request.GET)
+    only_pending = form.is_valid() and form.cleaned_data["only_pending"]
+    if only_pending:
+        reset_requests = reset_requests.pending()
+    page = pager(reset_requests.order_by("-created_at", "-pk"), request.GET.get("page"), settings.PAGE_SIZE_DEFAULT)
+    for reset_request in page:
+        reset_request.organizations = members_organizations[reset_request.user_id]
+    context = {
+        "form": form,
+        "only_pending": only_pending,
+        "pager": page,
+        "matomo_custom_title": "Demandes de réinitialisation 2FA",
+        "back_url": reverse("dashboard:index"),
+    }
+    return render(request, template_name, context)
+
+
 @http_methods(db_readonly=["GET", "HEAD"], db_write=["POST"])
 def reset_request_details(request, reset_request_pk, template_name="mfa_reset_requests_views/details.html"):
     reset_requests, members_organizations = _get_managed_reset_requests_or_404(request)
@@ -34,7 +56,9 @@ def reset_request_details(request, reset_request_pk, template_name="mfa_reset_re
     is_pending = reset_request.state == ResetRequestState.PENDING
     # Costly (it loads the user's login history) and only relevant for pending requests
     is_suspicious = is_pending and reset_request.is_suspicious
-    back_url = get_safe_url(request, "back_url", fallback_url=reverse("dashboard:index"))
+    back_url = get_safe_url(
+        request, "back_url", fallback_url=reverse("mfa_reset_requests_views:list", query={"only_pending": "on"})
+    )
     form = ResetRequestAcceptForm(is_suspicious=is_suspicious)
 
     if request.method == "POST":
