@@ -1157,7 +1157,7 @@
       "insee_city": 21449,
       "is_active": true,
       "kind": 135,
-      "lien_mobilisation": "",
+      "lien_mobilisation": "https://google.com",
       "mobilization_publics": [
         7,
         8
@@ -1274,7 +1274,7 @@
       "address_line_2": "Locaux de la MIFE Belfort",
       "average_orientation_response_delay_days": null,
       "city": "Belfort",
-      "contact_email": "cej@mission-locale.fake",
+      "contact_email": "",
       "contact_full_name": "Camille Martin",
       "contact_phone": "+33123456789",
       "coordinates": "SRID=4326;POINT (6.844403 47.634914)",
