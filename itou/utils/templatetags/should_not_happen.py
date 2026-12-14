@@ -14,4 +14,4 @@ register = template.Library()
 def should_not_happen(error_message, *values):
     if settings.ITOU_ENVIRONMENT != ItouEnvironment.PROD:
         raise ValueError(error_message % values)
-    logger.warning(error_message, *values)
+    logger.error(error_message, *values)
