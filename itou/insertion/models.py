@@ -3,6 +3,7 @@ import hashlib
 import logging
 import math
 import secrets
+import urllib.parse
 import uuid
 from email.headerregistry import Address
 
@@ -606,16 +607,37 @@ class Service(GeolocatedAddressMixin, models.Model):
         return self.source.value in settings.NON_ORIENTABLE_DI_SOURCES
 
     @property
-    def should_mobilize_via_external_link(self) -> bool:
-        return bool(self.lien_mobilisation)
+    def has_internal_mobilization_link(self) -> bool:
+        """
+        A DORA service may point its mobilization link back at our own orientation form.
+        If the link contains our domain, we can confidently say it is an internal mobilization link.
+        """
+        if not self.lien_mobilisation:
+            return False
+        return urllib.parse.urlsplit(self.lien_mobilisation).netloc == settings.ITOU_FQDN
+
+    @property
+    def is_orientable_via_external_link(self) -> bool:
+        return bool(self.lien_mobilisation) and not self.has_internal_mobilization_link
 
     @property
     def is_orientable_via_internal_form(self) -> bool:
-        return (
-            bool(self.contact_email)
-            and not self.should_mobilize_via_external_link
-            and not self.from_non_orientable_di_source
-        )
+        if not bool(self.contact_email):
+            # No contact email means no way to send the orientation notification.
+            return False
+
+        if self.is_orientable_via_external_link:
+            # The service sends professionals to its own website rather than to our form.
+            return False
+
+        if self.is_dora:
+            return self.has_internal_mobilization_link
+
+        return not self.from_non_orientable_di_source
+
+    @property
+    def is_orientable(self) -> bool:
+        return self.is_orientable_via_external_link or self.is_orientable_via_internal_form
 
     @property
     def display_mobilization_modes(self) -> list[str]:
@@ -625,7 +647,7 @@ class Service(GeolocatedAddressMixin, models.Model):
         EMAIL = "Email"
 
         modes = []
-        if self.should_mobilize_via_external_link:
+        if self.is_orientable_via_external_link:
             modes.append(EXTERNAL_LINK)
         elif self.is_orientable_via_internal_form:
             modes.append(INTERNAL_FORM)

@@ -288,7 +288,7 @@ class OrientationStep(enum.StrEnum):
 @readonly_view
 def start_orientation(request, service_uid):
     service = get_object_or_404(insertion_models.Service.objects.select_related("source"), uid=service_uid)
-    if service.should_mobilize_via_external_link:
+    if service.is_orientable_via_external_link:
         return HttpResponseRedirect(reverse("insertion_views:service_detail", kwargs={"service_uid": service.uid}))
     if not service.is_orientable_via_internal_form:
         raise Http404
@@ -328,7 +328,7 @@ class OrientationSelectJobSeekerView(ReadonlyViewMixin, FormView):
     def dispatch(self, request, *args, **kwargs):
         if not (request.from_employer or request.from_prescriber):
             raise PermissionDenied("Vous n'êtes pas autorisé à orienter un usager.")
-        if self.service.should_mobilize_via_external_link:
+        if self.service.is_orientable_via_external_link:
             return HttpResponseRedirect(
                 reverse("insertion_views:service_detail", kwargs={"service_uid": self.service.uid})
             )

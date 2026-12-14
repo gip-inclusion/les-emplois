@@ -94,6 +94,27 @@ class TestSearchServices:
         assertContains(response, f"<title>{expected_title}</title>", html=True, count=1)
         assert pretty_indented(parse_response_to_soup(response, selector="#services-search-results")) == snapshot()
 
+    def test_results_mobilization_modes_for_dora_service_with_internal_link(self, client):
+        """A DORA service linking back to our orientation form is mobilizable through the internal form."""
+        vannes = create_city_vannes()
+        service_uid = "dora-lien-interne"
+        ServiceFactory(
+            uid=service_uid,
+            name=service_uid,
+            internal_mobilization_link=True,
+            contact_email="contact@email.fake",
+            contact_phone="",
+            coordinates=vannes.coords,
+            post_code="56000",
+            city="Vannes",
+        )
+        Service.include_inactive.update_search_index()
+
+        response = client.get(self.URL, {"city": vannes.slug, "keyword": KEYWORD})
+
+        badge = parse_response_to_soup(response, selector="#services-search-results").find("span", class_="bg-info")
+        assert badge.get_text(strip=True) == "Mobilisation par\u202f: Formulaire | Email"
+
     def test_link_to_local_detail_page(self, client):
         vannes = create_city_vannes()
         service = ServiceFactory(coordinates=vannes.coords, city="Vannes")

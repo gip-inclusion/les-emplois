@@ -3,6 +3,7 @@ import hashlib
 import uuid
 
 import factory
+from django.urls import reverse
 from django.utils import timezone
 
 from itou.insertion.enums import MobilizationEventKind, OrientationRefusalReason, OrientationStatus
@@ -18,6 +19,7 @@ from itou.insertion.models import (
     Structure,
 )
 from itou.job_applications.enums import SenderKind
+from itou.utils.urls import get_absolute_url
 
 
 IN_PERSON_RECEPTION_VALUE = "en-presentiel"
@@ -122,6 +124,15 @@ class ServiceFactory(factory.django.DjangoModelFactory):
             address_line_1="13 rue de la porte",
             post_code="29200",
             city="Brest",
+        )
+        # A DORA service that points its mobilization link back at our own orientation form.
+        internal_mobilization_link = factory.Trait(
+            source=factory.SubFactory(GenericReferenceItemFactory, kind=GenericReferenceItemKind.SOURCE, value="dora"),
+            lien_mobilisation=factory.LazyAttribute(
+                lambda service: get_absolute_url(
+                    reverse("insertion_views:start_orientation", kwargs={"service_uid": service.uid})
+                )
+            ),
         )
 
     @factory.post_generation
