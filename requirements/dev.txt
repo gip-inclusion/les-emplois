@@ -2686,11 +2686,11 @@ python-dateutil==2.9.0.post0 \
     #   freezegun
     #   pandas
     #   pendulum
-python-discovery==1.9.10 \
-    --hash=sha256:048422aae4cada8777488c9925f653e6831130016fa0809d6e07fa2c87df5dd1 \
-    --hash=sha256:048422aae4cada8777488c9925f653e6831130016fa0809d6e07fa2c87df5dd1 \
-    --hash=sha256:c58a4bdba347a890db32a2d715025aa7445436dddd117614f1199de00a3d04b9 \
-    --hash=sha256:c58a4bdba347a890db32a2d715025aa7445436dddd117614f1199de00a3d04b9
+python-discovery==1.9.12 \
+    --hash=sha256:097f976582fd19a46aa223d91a36f8b1778f5739724623d7df18bd4165cecd2b \
+    --hash=sha256:097f976582fd19a46aa223d91a36f8b1778f5739724623d7df18bd4165cecd2b \
+    --hash=sha256:93619c779007782b254b76b3c1015707534eea8fc06e0a4a2ca9140c80671b4e \
+    --hash=sha256:93619c779007782b254b76b3c1015707534eea8fc06e0a4a2ca9140c80671b4e
     # via virtualenv
 python-dotenv==1.2.4 \
     --hash=sha256:42269a8a5b3fd54ffa6f3d84b18abed50064717576b4ecf03dc4a55d8aa04fdc \
