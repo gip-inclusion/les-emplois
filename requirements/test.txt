@@ -3223,9 +3223,9 @@ sqlparse==0.6.1 \
     #   -r base.txt
     #   django
     #   itoutils
-syrupy==7.0.3 \
-    --hash=sha256:020b4688b46887accb7365fdef7983e6a157f1e6984d1e00571d3d40cfebce51 \
-    --hash=sha256:91f8b02111c3094a9a6a7eb80b6807f35a298f9d3c3d3cbf27d4e2c4c3ff8b1e
+syrupy==7.0.4 \
+    --hash=sha256:c64bb3fab57ba4f2b1d2f0453648fa4e0be423b092582398f8cdf41557bf21af \
+    --hash=sha256:c800567e58860075a8b1da7743f5eb2f711edb3cf55895207cb897c3948b792a
     # via
     #   -r test.in
     #   itoutils
