@@ -2,6 +2,7 @@ from urllib.parse import quote
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 from freezegun import freeze_time
 from pytest_django.asserts import assertContains, assertNotContains, assertRedirects
 
@@ -10,7 +11,7 @@ from itou.otp.models import ResetRequest
 from itou.utils import constants as global_constants
 from tests.companies.factories import CompanyMembershipFactory, CompanyWith2MembershipsFactory
 from tests.institutions.factories import InstitutionWith2MembershipFactory
-from tests.otp.factories import ResetRequestFactory
+from tests.otp.factories import ItouTOTPDeviceFactory, ResetRequestFactory
 from tests.prescribers.factories import PrescriberMembershipFactory, PrescriberOrganizationWith2MembershipFactory
 from tests.users.factories import EmployerFactory
 
@@ -45,6 +46,7 @@ def details_url(reset_request):
 
 def test_list_and_dashboard(client, org):
     admin, member = _admin_and_member(org)
+    ItouTOTPDeviceFactory(user=member)
     client.force_login(admin)
 
     # No request yet: a simple link on the dashboard
@@ -315,6 +317,7 @@ def test_dashboard_displayed_when_admin_of_another_organization(client):
     PrescriberMembershipFactory(organization=org2, user=admin, is_admin=False)
     _, member2 = _admin_and_member(org2)
     ResetRequestFactory(user=member2)  # Not counted: the user is a simple member of org2
+    ItouTOTPDeviceFactory(user=member1)
     client.force_login(admin)
     _set_current_organization(client, org2)
 
@@ -327,3 +330,26 @@ def test_dashboard_displayed_when_admin_of_another_organization(client):
     response = client.get(reverse("dashboard:index"))
     assert response.context["pending_mfa_reset_requests"] == 1
     assertContains(response, f'href="{LIST_URL}?only_pending=on"')
+
+
+def test_dashboard_link_hidden_when_no_member_uses_totp(client):
+    org1 = CompanyWith2MembershipsFactory()
+    admin, member1 = _admin_and_member(org1)
+    org2 = PrescriberOrganizationWith2MembershipFactory()
+    PrescriberMembershipFactory(organization=org2, user=admin, is_admin=False)
+    _, member2 = _admin_and_member(org2)
+    # Not taken into account: the admin's own device, a disabled device,
+    # and the device of a member of an organization the user doesn't administer
+    ItouTOTPDeviceFactory(user=admin)
+    ItouTOTPDeviceFactory(user=member1, disabled_at=timezone.now())
+    ItouTOTPDeviceFactory(user=member2)
+    client.force_login(admin)
+
+    response = client.get(reverse("dashboard:index"))
+    assert response.context["pending_mfa_reset_requests"] is None
+    assertNotContains(response, LIST_URL)
+
+    ItouTOTPDeviceFactory(user=member1)
+    response = client.get(reverse("dashboard:index"))
+    assert response.context["pending_mfa_reset_requests"] == 0
+    assertContains(response, f'href="{LIST_URL}"')
