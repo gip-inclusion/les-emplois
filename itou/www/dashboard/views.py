@@ -32,6 +32,7 @@ from itou.employee_record.models import EmployeeRecord
 from itou.institutions.enums import InstitutionKind
 from itou.job_applications.enums import JobApplicationState
 from itou.metabase.models import DatumKey
+from itou.otp.models import ItouTOTPDevice
 from itou.otp.utils import JUST_ENROLLED_DEVICE_NAME_SESSION_KEY, get_reset_requests_managed_by
 from itou.prescribers.models import PrescriberOrganization
 from itou.search.models import SavedSearch
@@ -198,9 +199,17 @@ def dashboard(request, template_name="dashboard/dashboard.html"):
 
     # Displayed whatever the current organization, as soon as the user administers one of their organizations
     if request.user.is_professional:
-        mfa_reset_requests, _ = get_reset_requests_managed_by(request)
+        mfa_reset_requests, members_organizations = get_reset_requests_managed_by(request)
         if mfa_reset_requests is not None:
-            context["pending_mfa_reset_requests"] = mfa_reset_requests.pending().count()
+            pending_mfa_reset_requests = mfa_reset_requests.pending().count()
+            # Without pending request, only link to the list if a member could ask for a reset
+            if (
+                pending_mfa_reset_requests
+                or ItouTOTPDevice.objects.filter(
+                    user_id__in=members_organizations.keys(), disabled_at=None, confirmed=True
+                ).exists()
+            ):
+                context["pending_mfa_reset_requests"] = pending_mfa_reset_requests
 
     if request.from_employer:
         context.update(_employer_dashboard_context(request))
