@@ -820,9 +820,9 @@ django-datadog-logger==0.9.2 \
     # via
     #   -r test.txt
     #   itoutils
-django-debug-toolbar==8.0.0 \
-    --hash=sha256:329dfd6e1c26d9b4501a5cc69294c8bb734206ccb1bd36e96afc4d14128b630a \
-    --hash=sha256:cae32d3e441e608f39f3f1ca6b3f028c38d5d04d74c98d8ab96d46022dee3163
+django-debug-toolbar==9.0.0 \
+    --hash=sha256:d9a4cef937196542421425470d5b2c27227c0639f3820ce8e8823ce6884a3a40 \
+    --hash=sha256:dd4c46764442f2f0f6df4cc82bd115c49f7c7b5fedbd3173d5cb65f5af34b0b7
     # via -r dev.in
 django-fernet-encrypted-fields==0.4.0 \
     --hash=sha256:836c927a260a834a35c4caecf82a97a5e411408cbecb44e25caddd02d8cdd86e \
