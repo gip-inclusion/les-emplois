@@ -3,9 +3,11 @@ import hashlib
 from unittest.mock import patch
 
 import pytest
+from django.conf import settings
 from django.contrib.auth.models import AnonymousUser
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
+from django.urls import reverse
 from freezegun import freeze_time
 
 from itou.insertion.enums import MobilizationEventKind
@@ -22,6 +24,12 @@ from tests.insertion.factories import (
 )
 from tests.prescribers.factories import PrescriberOrganizationFactory
 from tests.users.factories import ItouStaffFactory, JobSeekerFactory, ProfessionalFactory
+
+
+def internal_mobilization_link(service_uid: str = "service-uid") -> str:
+    """The link DORA puts on its services to send professionals back to our own orientation form."""
+    path = reverse("insertion_views:start_orientation", kwargs={"service_uid": service_uid})
+    return f"{settings.ITOU_PROTOCOL}://{settings.ITOU_FQDN}{path}"
 
 
 @pytest.mark.no_django_db
@@ -110,6 +118,52 @@ def test_is_orientable_via_internal_form(contact_email, lien_mobilisation, non_o
         contact_email=contact_email, lien_mobilisation=lien_mobilisation, source__value="blacklisted-source"
     )
 
+    assert service.is_orientable_via_internal_form is expected
+
+
+@pytest.mark.parametrize(
+    "lien_mobilisation,expected",
+    [
+        pytest.param("", False, id="no_link"),
+        pytest.param("https://ext.link", False, id="external_link"),
+        pytest.param(internal_mobilization_link(), True, id="internal_link"),
+        pytest.param(internal_mobilization_link("another-service-uid"), True, id="internal_link_other_service"),
+        pytest.param(
+            internal_mobilization_link().replace(settings.ITOU_FQDN, f"evil.{settings.ITOU_FQDN}"),
+            False,
+            id="our_fqdn_as_a_subdomain_of_another_host",
+        ),
+        pytest.param(f"https://ext.link/?redirect={settings.ITOU_FQDN}", False, id="our_fqdn_in_the_query_string"),
+        pytest.param(f"https://ext.link/#{settings.ITOU_FQDN}", False, id="our_fqdn_in_the_fragment"),
+        pytest.param(
+            internal_mobilization_link().replace(f"{settings.ITOU_PROTOCOL}://", "ftp://"),
+            True,
+            id="any_protocol_on_our_domain",
+        ),
+    ],
+)
+def test_has_internal_mobilization_link(lien_mobilisation, expected):
+    service = ServiceFactory(lien_mobilisation=lien_mobilisation)
+
+    assert service.has_internal_mobilization_link is expected
+    assert service.is_orientable_via_external_link is (bool(lien_mobilisation) and not expected)
+
+
+@pytest.mark.parametrize(
+    "lien_mobilisation,contact_email,expected",
+    [
+        pytest.param("", "contact@example.com", False, id="no_link_is_not_orientable"),
+        pytest.param("https://ext.link", "contact@example.com", False, id="external_link_is_not_orientable"),
+        pytest.param(internal_mobilization_link(), "", False, id="internal_link_without_contact_email"),
+        pytest.param(internal_mobilization_link(), "contact@example.com", True, id="internal_link_with_email"),
+    ],
+)
+def test_dora_service_is_orientable_if_it_has_an_internal_link_and_contact_email(
+    lien_mobilisation, contact_email, expected
+):
+    service = ServiceFactory(source__value="dora", lien_mobilisation=lien_mobilisation, contact_email=contact_email)
+
+    assert service.is_dora
     assert service.is_orientable_via_internal_form is expected
 
 
