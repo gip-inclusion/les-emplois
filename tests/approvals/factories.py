@@ -51,8 +51,8 @@ class ApprovalFactory(AutoNowOverrideMixin, factory.django.DjangoModelFactory):
         for_snapshot = factory.Trait(
             number="999999999999",
             user__for_snapshot=True,
-            start_at=datetime.date(2000, 1, 1),
-            end_at=datetime.date(3000, 1, 1),
+            start_at=datetime.date(2020, 1, 1),
+            end_at=datetime.date(2030, 1, 1),
             origin_pe_approval=True,
         )
         with_diagnosis_from_employer = factory.Trait(
