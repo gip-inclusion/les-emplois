@@ -228,7 +228,7 @@ def dashboard(request, template_name="dashboard/dashboard.html"):
         for attr in required_attributes:
             if not getattr(request.user, attr):
                 return HttpResponseRedirect(reverse("dashboard:edit_user_info"))
-        # A user who used France Connect and has authentified before
+        # A user who used France Connect and authenticated before
         # the deployment of the new "birth_name" field should not be
         # redirected to the profile edit form: they cannot edit their
         # birth name, since it's provided by France Connect.
