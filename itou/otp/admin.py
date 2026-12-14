@@ -2,6 +2,7 @@ import re
 
 import xworkflows
 from django.contrib import admin, messages
+from django.db.models import Exists, OuterRef
 from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django.utils.html import format_html, format_html_join
@@ -9,8 +10,8 @@ from django.utils.safestring import mark_safe
 from django.utils.timezone import localtime
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
-from itou.otp.enums import RESET_REQUEST_TRANSITION_NAMES, ResetRequestTransition
-from itou.otp.models import ItouTOTPDevice, ResetRequest, ResetRequestTransitionLog
+from itou.otp.enums import RESET_REQUEST_TRANSITION_NAMES, ResetRequestState, ResetRequestTransition
+from itou.otp.models import OTP_RESET_REQUEST_EXPIRED_MSG, ItouTOTPDevice, ResetRequest, ResetRequestTransitionLog
 from itou.utils.admin import ItouModelAdmin, ItouTabularInline, PkSupportRemarkInline, ReadonlyMixin
 from itou.utils.perms.middleware import (
     get_active_company_memberships,
@@ -62,6 +63,28 @@ HIDDEN_TRANSITIONS = {
 }
 
 
+class CancelledFilter(admin.SimpleListFilter):
+    title = "expirées"
+    parameter_name = "expired"
+
+    def lookups(self, request, model_admin):
+        return [
+            ("1", self.title.capitalize()),
+        ]
+
+    def queryset(self, request, queryset):
+        if self.value() == "1":
+            return queryset.filter(
+                Exists(
+                    ResetRequestTransitionLog.objects.filter(
+                        reset_request=OuterRef("pk"), msg=OTP_RESET_REQUEST_EXPIRED_MSG
+                    )
+                ),
+                state=ResetRequestState.CANCELLED,
+            )
+        return queryset
+
+
 @admin.register(ResetRequest)
 class ResetRequestAdmin(ItouModelAdmin):
     save_on_top = False
@@ -70,7 +93,7 @@ class ResetRequestAdmin(ItouModelAdmin):
     fields = ("user", "devices", "structure", "audit_trail", "state", "sent_to", "created_at", "updated_at")
     readonly_fields = fields
     inlines = (PkSupportRemarkInline, ResetRequestTransitionsInline)
-    list_filter = ["state", "sent_to", "created_at"]
+    list_filter = ["state", "sent_to", "created_at", CancelledFilter]
     search_fields = ["user__email", "user__full_name_search_vector"]
 
     def devices(self, obj):
