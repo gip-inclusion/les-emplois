@@ -8,6 +8,7 @@ MULTI_WORD_PREFIX = "zz"
 # then updated with DORA's synonyms dictionary.
 # Aliases of a category (e.g. "mobilite") apply to all its thematics.
 THEMATIC_ALIASES = {
+    "choisir-un-metier": ("métier",),
     "choisir-un-metier--confirmer-son-choix-de-metier": (
         "immersion",
         "mise en situation",
