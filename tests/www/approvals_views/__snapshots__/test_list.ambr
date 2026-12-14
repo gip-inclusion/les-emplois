@@ -1850,7 +1850,7 @@
                           </button>
                       </td>
                       <td>
-                          356112 jours (Environ 975 ans)
+                          356112 jours (Environ 975 ans et 7 mois)
                       </td>
                       <td class="text-end w-50px">
                           <a class="btn btn-sm btn-secondary btn-ico-only" data-bs-title="Voir le PASS IAE de DOE Jane" data-bs-toggle="tooltip" data-matomo-action="clic" data-matomo-category="salaries" data-matomo-event="true" data-matomo-option="pass-iae-tableau" href="/approvals/details/[Public ID of Approval]?back_url=/approvals/list">

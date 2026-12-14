@@ -1326,7 +1326,7 @@ class Contract(models.Model):
     @property
     def time_since_end_display(self):
         delta = get_timedelta(self.end_date + timedelta(days=1), timezone.localdate())
-        return get_delta_in_days_display(delta, now=self.end_date)
+        return get_delta_in_days_display(delta)
 
     class Meta:
         verbose_name = "contrat IAE"

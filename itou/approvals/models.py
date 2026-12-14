@@ -653,7 +653,7 @@ class Approval(PENotificationMixin, CommonApprovalMixin):
     @property
     def time_since_end_display(self):
         delta = get_timedelta(self.end_at + datetime.timedelta(days=1), timezone.localdate())
-        return get_delta_in_days_display(delta, now=self.end_at)
+        return get_delta_in_days_display(delta)
 
     @property
     def remainder_until_start_display(self):
