@@ -1,5 +1,21 @@
 # Journal des modifications
 
+## 2026-12-14
+
+### Ajouté
+
+- [Prescripteurs : Mise en place de logs de gestion des habilitations](https://github.com/gip-inclusion/les-emplois/pull/9501)
+
+### Modifié
+
+- [API : L’endpoint v1/auth-token/ n’accepte plus de créer de jetons](https://github.com/gip-inclusion/les-emplois/pull/9482)
+- [Connexion : Réparation d’un bug lorsqu’un utilise utilise du TOTP maison et du TOTP externe](https://github.com/gip-inclusion/les-emplois/pull/9566)
+- [Fiche salarié : Correction d'une erreur bloquant l'envoi des fiches salarié](https://github.com/gip-inclusion/les-emplois/pull/9535)
+- [Insertion : Les services Dora dirigent vers le formulaire d’orientation interne s’ils ont le bon lien mobilisation](https://github.com/gip-inclusion/les-emplois/pull/9495)
+- [Interface : Refonte de la fiche usager](https://github.com/gip-inclusion/les-emplois/pull/9548)
+- [Prescripteur : Corriger la création d’organisation prescriptrice](https://github.com/gip-inclusion/les-emplois/pull/9551)
+- [Professionels : Petites améliorations de formulations](https://github.com/gip-inclusion/les-emplois/pull/9560)
+
 ## 2026-12-07
 
 ### Ajouté
