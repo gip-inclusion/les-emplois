@@ -28,6 +28,7 @@ from itou.utils.urls import get_absolute_url
 
 
 logger = logging.getLogger(__name__)
+OTP_RESET_REQUEST_EXPIRED_MSG = "Cette demande de réinitialisation de 2FA a expiré."
 
 
 class ItouDeviceManager(DeviceManager):
@@ -213,7 +214,7 @@ class ResetRequestQuerySet(models.QuerySet):
     def close_expired_requests(self):
         expired_requests = self.expired_requests().select_for_update(of=("self",), no_key=True)
         for request in expired_requests:
-            request.cancel(msg="Cette demande de réinitialisation de 2FA a expiré.")
+            request.cancel(msg=OTP_RESET_REQUEST_EXPIRED_MSG)
         return len(expired_requests)
 
 
