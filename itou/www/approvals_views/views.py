@@ -41,12 +41,7 @@ from itou.files.models import save_file
 from itou.job_applications.enums import JobApplicationState
 from itou.job_applications.models import JobApplication
 from itou.utils import constants as global_constants
-from itou.utils.db import (
-    ExclusionViolationError,
-    UniqueViolationError,
-    maybe_exclusion_violation,
-    maybe_unique_violation,
-)
+from itou.utils.db import ExclusionViolationError, maybe_exclusion_violation
 from itou.utils.pagination import ItouPaginator, pager
 from itou.utils.perms.company import get_current_company_or_404
 from itou.utils.perms.prescriber import get_current_org_or_404, is_authorized_ft_prescriber
@@ -629,12 +624,9 @@ class ProlongationRequestGrantView(ProlongationRequestProcessViewMixin):
 
     def post(self, request, *args, **kwargs):
         try:
-            with (
-                maybe_exclusion_violation(Prolongation, "exclude_prolongation_overlapping_dates"),
-                maybe_unique_violation(Prolongation, "approvals_prolongation_request_id_key"),
-            ):
+            with maybe_exclusion_violation(Prolongation, "exclude_prolongation_overlapping_dates"):
                 self.prolongation_request.grant(request.user)
-        except (ExclusionViolationError, UniqueViolationError) as e:
+        except ExclusionViolationError as e:
             messages.error(request, str(e), extra_tags="toast")
             return HttpResponseRedirect(
                 reverse(
