@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 2026-12-21
+
+### Ajouté
+
+- [Annuaire des pros : Ajouter des filtres à la recherche](https://github.com/gip-inclusion/les-emplois/pull/9433)
+
 ## 2026-12-14
 
 ### Ajouté
