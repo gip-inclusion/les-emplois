@@ -284,6 +284,17 @@ class TestSummaryEmployeeRecords:
                     f"sendBackRecordDropDown-{self.employee_record.pk}",
                     "sendBackRecordDropDown-[Pk of EmployeeRecord]",
                 ),
+                (
+                    "href",
+                    (
+                        f"/job-seekers/details/{self.employee_record.job_application.job_seeker.public_id}"
+                        f"?back_url=/employee_record/summary/{self.employee_record.pk}"
+                    ),
+                    (
+                        "/job-seekers/details/[PublicID of Employee]"
+                        "?back_url=/employee_record/summary/[Pk of EmployeeRecord]"
+                    ),
+                ),
             ],
         )
 
