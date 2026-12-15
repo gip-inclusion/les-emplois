@@ -9,6 +9,7 @@ from phonenumber_field.widgets import PhoneNumberPrefixWidget
 
 
 def normalize_phone_number(phone_number: str) -> str | None:
+    # XXX: obsolete method - use phonenumbers library instead
     if not phone_number:
         return None
     normalized = phone_number.strip()
