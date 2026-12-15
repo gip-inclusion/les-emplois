@@ -11,7 +11,7 @@
             <h1>
                 Candidature de
                 {% if with_job_seeker_detail_url|default:False %}
-                    <a href="{% url "job_seekers_views:details" public_id=job_application.job_seeker.public_id %}?back_url={{ request.get_full_path|urlencode }}" class="btn-link">{{ job_application.job_seeker.get_inverted_full_name|mask_unless:can_view_personal_information }}</a>
+                    <a href="{% url "job_seekers_views:details" public_id=job_application.job_seeker.public_id %}?back_url={{ request.get_full_path|urlencode }}" class="btn-link text-decoration-underline">{{ job_application.job_seeker.get_inverted_full_name|mask_unless:can_view_personal_information }}</a>
                 {% else %}
                     {{ job_application.job_seeker.get_inverted_full_name|mask_unless:can_view_personal_information }}
                 {% endif %}
