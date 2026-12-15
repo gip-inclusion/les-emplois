@@ -23,14 +23,26 @@ class CitySerializer(serializers.ModelSerializer):
 
 class _JobDescriptionSerializer(serializers.ModelSerializer):
     rome = serializers.CharField(source="appellation.rome", label="Code ROME du poste")
-    recrutement_ouvert = serializers.CharField(source="is_active", label="Ce poste est-il encore ouvert ?")
+    recrutement_ouvert = serializers.CharField(
+        source="is_active",
+        label="Ce poste est-il encore ouvert ?",
+        help_text="Toujours `True` : l’API ne renvoie que les offres ouvertes.",
+    )
     appellation_modifiee = serializers.CharField(source="custom_name", label="Nom personnalisé")
     cree_le = serializers.DateTimeField(source="created_at", label="Date de création")
     mis_a_jour_le = serializers.DateTimeField(source="updated_at", label="Date de mise à jour")
-    type_contrat = serializers.CharField(label="Type de contrat", source="get_contract_type_display")
+    type_contrat = serializers.CharField(
+        label="Type de contrat", source="get_contract_type_display", help_text="Peut être vide."
+    )
     nombre_postes_ouverts = serializers.IntegerField(source="open_positions", label="Nombre de postes ouverts")
-    lieu = CitySerializer(source="location")
-    profil_recherche = serializers.CharField(source="profile_description", label="Profil recherché")
+    lieu = CitySerializer(
+        source="location",
+        allow_null=True,
+        help_text="`null` si l’offre n’a pas de lieu : retenir alors l’adresse de la structure.",
+    )
+    profil_recherche = serializers.CharField(
+        source="profile_description", label="Profil recherché", help_text="Peut être vide."
+    )
 
     class Meta:
         model = JobDescription
@@ -48,6 +60,13 @@ class _JobDescriptionSerializer(serializers.ModelSerializer):
             "profil_recherche",
         ]
         read_only_fields = fields
+        extra_kwargs = {
+            "id": {
+                "help_text": "Identifiant de l’offre. Sert à construire le lien de sa page publique, d’où le candidat "
+                "peut postuler : voir « Envoyer un candidat vers une offre » dans la description de l’endpoint.",
+            },
+            "description": {"help_text": "Peut être vide."},
+        }
 
     def get_lieu(self, obj) -> str:
         return obj.location.display_name if obj.location else ""
@@ -69,9 +88,16 @@ class SiaeSerializer(serializers.ModelSerializer):
     raison_sociale = serializers.CharField(source="name", label="Raison sociale de la SIAE")
     enseigne = serializers.CharField(source="display_name", label="Nom de la SIAE utilisé pour affichage")
     bloque_candidatures = serializers.BooleanField(
-        source="block_job_applications", label="Est-ce que cette SIAE bloque toute les candidatures ?"
+        source="block_job_applications",
+        label="Est-ce que cette SIAE bloque toute les candidatures ?",
+        help_text="Si `true`, la structure n’accepte aucune candidature : ne pas rediriger vers ses offres.",
     )
-    postes = _JobDescriptionSerializer(source="job_description_through", many=True, label="Les postes disponibles")
+    postes = _JobDescriptionSerializer(
+        source="job_description_through",
+        many=True,
+        label="Les postes disponibles",
+        help_text="Toutes les offres ouvertes de la structure, y compris celles situées hors de la zone recherchée.",
+    )
 
     class Meta:
         model = Company

@@ -8,6 +8,7 @@ from itou.api.applicants_api.views import tag_description as applicants_tag_desc
 from itou.api.employee_record_api.viewsets import tag_description as employee_record_tag_description
 from itou.api.geiq.views import tag_description as geiq_tag_description
 from itou.api.job_application_api.views import tag_description as job_application_tag_description
+from itou.api.siae_api.viewsets import tag_description as siae_tag_description
 from itou.api.token_auth.views import tag_description as token_auth_tag_description
 
 
@@ -64,6 +65,7 @@ TAG_DESCRIPTIONS = {
     "employee-records": employee_record_tag_description,
     "embauches-geiq": geiq_tag_description,
     "candidatures": job_application_tag_description,
+    "siaes": siae_tag_description,
     "token-auth": token_auth_tag_description,
 }
 
