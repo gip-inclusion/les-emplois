@@ -16,6 +16,8 @@
         <div class="s-section__container container">
             <div class="row">
                 <div class="col-12">
+                    <p>Dernière mise à jour : <time datetime="2026-12-02">2 décembre 2026</time></p>
+
                     <h2 id="qui-est-responsable">Qui est responsable {% brand "de" %} ?</h2>
                     <p>{% brand %} est une solution numérique intégrée pour faciliter l’entrée dans l’emploi, développée au sein du GIP Plateforme de l’inclusion.</p>
                     <p>Le responsable de l’utilisation des données est le GIP Plateforme de l’inclusion, représenté par monsieur Jean Vettraino, en sa qualité de directeur du GIP Plateforme de l’inclusion.</p>
@@ -31,7 +33,8 @@
                         <li>Le suivi des parcours des personnes en insertion ;</li>
                         <li>L’ouverture des droits aux aides financières prévues au bénéfice des structures d’insertion par l’activité économique ;</li>
                         <li>La gestion et le suivi des orientations ;</li>
-                        <li>La mise en œuvre de contrôles par les autorités administratives.</li>
+                        <li>La mise en œuvre de contrôles par les autorités administratives ;</li>
+                        <li>L’interrogation de la base du SNGI de la CNAV pour certifier l’identité des candidats.</li>
                     </ul>
 
                     <h2 class="mt-3 mt-lg-5"
@@ -129,7 +132,7 @@
                     <p>
                         Pour exercer ces droits ou pour toute question sur le traitement de vos données dans ce dispositif, contactez-nous à : <a href="mailto:rgpd@inclusion.gouv.fr">rgpd@inclusion.gouv.fr</a>.
                         <br>
-                        Vous pouvez exercer vos droits également en adressant un courrier à l’attention du Délégué à la Protection des Données du GIP de l’inclusion par courrier :
+                        Vous pouvez exercer vos droits également en adressant un courrier à l’attention du Délégué à la Protection des Données du GIP par courrier :
                     </p>
                     <address class="d-block mb-3">
                         {% include "includes/gip_address.html" %}
@@ -144,7 +147,7 @@
                     <h2 class="mt-3 mt-lg-5"
                         id="qui-va-avoir-accès-à-ces-données-">Qui va avoir accès à ces données ?</h2>
                     <p>
-                        Les accès aux données sont strictement encadrés et juridiquement justifiés. Les personnes habilitées au sein des structures suivantes auront accès aux données dont elles ont besoin pour leurs missions et conformément à l’article R.5132-1-21 du code du travail :
+                        Les accès aux données sont strictement encadrés et juridiquement justifiés. Les personnes habilitées au sein des structures suivantes auront accès aux données dont elles ont besoin pour leurs missions et conformément à l’article R. 5132-1-21 du code du travail :
                     </p>
                     <ul>
                         <li>Des membres {% brand "de" %} qui ont besoin des données pour le strict besoin de leurs missions ;</li>
@@ -154,12 +157,14 @@
                         <li>Des organismes prescripteurs ;</li>
                         <li>Des services de l’État en charge du pilotage et du contrôle du dispositif d’insertion par l’activité économique, dont la DGEFP, les DEETS, les DREETS et la DRIEETS Île-de-France ;</li>
                         <li>De l’Agence de services et de paiement ;</li>
-                        <li>De la Direction interministérielle du numérique pour les seules données de connexion via ProConnect ;</li>
+                        <li>De la Direction interministérielle du numérique pour les seules données de connexion via ProConnect.</li>
                     </ul>
+                    <p>La CNAV a également accès aux données dans le cadre de l’interconnexion entre le GIP et la CNAV via la base du SNGI.</p>
+
                     <h2 class="mt-3 mt-lg-5" id="d-où-proviennnent-les-données-">D’où proviennent les données ?</h2>
                     <p>Lorsqu’elles n’ont pas été directement collectées auprès de vous, vos données peuvent provenir de :</p>
                     <ul>
-                        <li>l’Agence de services et de paiement de l’État</li>
+                        <li>l’Agence de services et de paiement de l’État.</li>
                     </ul>
 
                     <h2 class="mt-3 mt-lg-5"
@@ -178,61 +183,44 @@
                     </ul>
 
                     <h2 class="mt-3 mt-lg-5" id="quels-sont-nos-sous-traitants-">Quels sont nos sous-traitants ?</h2>
-                    <div class="table-responsive mt-3 mt-md-4">
-                        <table class="table table-hover">
-                            <caption class="visually-hidden">Liste de nos sous-traitants</caption>
-                            <thead>
-                                <tr>
-                                    <th scope="col">Partenaires</th>
-                                    <th scope="col">Pays destinataire</th>
-                                    <th scope="col">Traitement réalisé</th>
-                                    <th scope="col">Garanties</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>Clever Cloud</td>
-                                    <td>France</td>
-                                    <td>Hébergement</td>
-                                    <td>
-                                        <a href="https://www.clever.cloud/fr/politique-de-confidentialite/"
-                                           target="_blank"
-                                           class="has-external-link">https://www.clever.cloud/fr/politique-de-confidentialite</a>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>Tally</td>
-                                    <td>Belgique</td>
-                                    <td>Outil de sondage</td>
-                                    <td>
-                                        <a href="https://tally.so/help/privacy-policy"
-                                           target="_blank"
-                                           class="has-external-link">https://tally.so/help/privacy-policy</a>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>Matomo</td>
-                                    <td>France</td>
-                                    <td>Mesure d’audience</td>
-                                    <td>
-                                        <a href="https://fr.matomo.org/privacy-policy/"
-                                           target="_blank"
-                                           class="has-external-link">https://fr.matomo.org/privacy-policy</a>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>Sentry</td>
-                                    <td>États-Unis</td>
-                                    <td>Tracking des erreurs</td>
-                                    <td>
-                                        <a href="https://sentry.io/privacy/"
-                                           target="_blank"
-                                           class="has-external-link">https://sentry.io/privacy</a>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
+                    <ul class="text-break">
+                        <li>
+                            Clever Cloud : <a href="https://www.clever.cloud/fr/conditions-generales-dutilisation/accord-de-traitement-des-donnees/" target="_blank" class="has-external-link">https://www.clever.cloud/fr/conditions-generales-dutilisation/accord-de-traitement-des-donnees/</a>
+                        </li>
+                        <li>
+                            Tally : <a href="https://tally.so/help/data-processing-agreement"
+                                       target="_blank"
+                                       class="has-external-link">https://tally.so/help/data-processing-agreement</a>
+                        </li>
+                        <li>
+                            Scaleway : <a href="https://www-uploads.scaleway.com/DPA_2024_FR_0230ccdb42.pdf"
+                                          target="_blank"
+                                          class="has-external-link">https://www-uploads.scaleway.com/DPA_2024_FR_0230ccdb42.pdf</a>
+                        </li>
+                        <li>
+                            Mailjet : <a href="https://www.mailjet.com/fr/legal/politique-confidentialite/"
+                                         target="_blank"
+                                         class="has-external-link">https://www.mailjet.com/fr/legal/politique-confidentialite/</a>
+                        </li>
+                        <li>
+                            Slack : <a href="https://slack.com/intl/fr-fr/terms-of-service/data-processing"
+                                       target="_blank"
+                                       class="has-external-link">https://slack.com/intl/fr-fr/terms-of-service/data-processing</a>
+                        </li>
+                        <li>
+                            Notion : <a href="https://notion.notion.site/Data-Processing-Addendum-361b540101274b1fa7e16b90402b0d99" target="_blank" class="has-external-link">https://notion.notion.site/Data-Processing-Addendum-361b540101274b1fa7e16b90402b0d99</a>
+                        </li>
+                        <li>
+                            Datadog : <a href="https://www.datadoghq.com/legal/data-processing-addendum/"
+                                         target="_blank"
+                                         class="has-external-link">https://www.datadoghq.com/legal/data-processing-addendum/</a>
+                        </li>
+                        <li>
+                            Sentry : <a href="https://sentry.io/legal/dpa/"
+                                        target="_blank"
+                                        class="has-external-link">https://sentry.io/legal/dpa/</a>
+                        </li>
+                    </ul>
 
                     <h2 class="mt-3 mt-lg-5" id="cookies">Cookies</h2>
                     <p>
@@ -298,8 +286,8 @@
                     <p>
                         Les données personnelles collectées par France Travail sont traitées à des fins d’accueil, d’information, d’orientation et d’accompagnement des employeurs et des personnes à la recherche d’un emploi, d’une formation ou d’un conseil professionnel, d’aide au recrutement et de mise en relation entre les offres et les demandes d’emploi, de gestion de la liste des demandeurs d’emploi, de l’attribution et du versement d’allocations ou d’aides, d’accomplissement de certaines formalités incombant aux employeurs, de prévention et de lutte contre la fraude, de sécurisation du système d’information, d’amélioration et de personnalisation des services ainsi qu’à des fins de statistiques et de pilotage des activités de France Travail.
                     </p>
-                    <p>La licéité de ces traitements est fondée sur les missions de service public de France Travail mentionnées à l’article L.5312-1 du code du travail.</p>
-                    <p>Conformément à l’article R.5312-42 du code du travail, France Travail traite les données personnelles suivantes concernant les demandeurs d’emploi :</p>
+                    <p>La licéité de ces traitements est fondée sur les missions de service public de France Travail mentionnées à l’article L. 5312-1 du code du travail.</p>
+                    <p>Conformément à l’article R. 5312-42 du code du travail, France Travail traite les données personnelles suivantes concernant les demandeurs d’emploi :</p>
                     <ul>
                         <li>Données d’identification ;</li>
                         <li>Données relatives à la vie personnelle ;</li>
@@ -314,7 +302,7 @@
                         Ces données personnelles peuvent être échangées avec des prestataires et partenaires de France Travail, d’autres membres du service public de l’emploi, de l’orientation, ou de la formation professionnelle, des employeurs, des organismes d’orientation, de formation ou d’insertion, à des services de l’État et des collectivités territoriales dans la stricte limite des informations dont ils ont à connaître au regard de leurs missions.
                     </p>
                     <p>
-                        Dans le cadre de la mise en œuvre des politiques d’emploi et de formation professionnelle, des échanges de données ont lieu entre France Travail et la délégation générale à l’emploi et à la formation professionnelle (DGEFP), notamment pour la mise en œuvre du contrat d’engagement jeune mentionné à l’article L.5131-6 du code du travail, dans la stricte limite des informations dont chaque organisme a à connaître au regard de ses missions.
+                        Dans le cadre de la mise en œuvre des politiques d’emploi et de formation professionnelle, des échanges de données ont lieu entre France Travail et la délégation générale à l’emploi et à la formation professionnelle (DGEFP), notamment pour la mise en œuvre du contrat d’engagement jeune mentionné à l’article L. 5131-6 du code du travail, dans la stricte limite des informations dont chaque organisme a à connaître au regard de ses missions.
                     </p>
                     <p>La durée de conservation de vos données par France Travail est de 20 ans à compter de la dernière cessation d’inscription sur la liste des demandeurs d’emploi.</p>
                     <p>
