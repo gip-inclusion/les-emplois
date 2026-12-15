@@ -39,10 +39,32 @@
             <div class="s-section__row row">
                 <div class="s-section__col col-12">
                     <div class="c-form">
+                        <fieldset aria-describedby="has-app-help" class="mb-3">
+                            <legend class="h3">
+                                Avez-vous déjà une application d’authentification sur votre téléphone ? <span aria-hidden="true">*</span>
+                            </legend>
+                            <p id="has-app-help">
+                                Par exemple Google Authenticator, Microsoft Authenticator, Aegis ou FreeOTP.
+                                C’est l’application qui affiche un code à 6 chiffres qui change toutes les 30 secondes.
+                            </p>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input"
+                                       type="radio"
+                                       name="has_app"
+                                       value="yes"
+                                       id="has_app_yes">
+                                <label class="form-check-label" for="has_app_yes">Oui, j’en ai déjà une</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="has_app" value="no" id="has_app_no">
+                                <label class="form-check-label" for="has_app_no">Non, pas encore</label>
+                            </div>
+                        </fieldset>
+
                         <form method="get" action="{{ next_step_url }}" role="form" id="otp_form">
                             <input type="hidden" name="device_type" value="{{ device_type }}">
-                            <fieldset>
-                                <legend class="h3">Cette étape se fait sur votre téléphone</legend>
+                            <fieldset id="download-app-section" class="d-none mb-3">
+                                <hr class="mb-3">
                                 <p>
                                     <strong>
                                         Scannez ce code avec l’appareil photo de votre téléphone,
@@ -67,9 +89,14 @@
                                        class="btn-link has-external-link"
                                        aria-label="Page de téléchargement d’une application de génération de TOTP (ouverture dans un nouvel onglet)"
                                        target="_blank">{{ link_to_list_of_apps }}</a>
+                                    {% include "includes/copy_to_clipboard.html" with content=link_to_list_of_apps css_classes="btn btn-sm btn-link flex-shrink-0" %}
                                 </p>
                                 <div class="form-check">
-                                    <input type="checkbox" id="confirmation-checkbox" class="form-check-input" required>
+                                    <input type="checkbox"
+                                           id="confirmation-checkbox"
+                                           class="form-check-input"
+                                           required
+                                           disabled>
                                     <label class="form-check-label" for="confirmation-checkbox">J’ai téléchargé une application de double authentification et je peux passer à l’étape suivante.</label>
                                 </div>
                             </fieldset>
@@ -85,9 +112,25 @@
 {% block script %}
     {{ block.super }}
     <script nonce="{{ csp_nonce }}">
-        document.getElementById("confirmation-checkbox").addEventListener("change", (event) => {
+        (() => {
+            const hasAppYes = document.getElementById("has_app_yes");
+            const hasAppNo = document.getElementById("has_app_no");
+            const downloadSection = document.getElementById("download-app-section");
+            const checkbox = document.getElementById("confirmation-checkbox");
             const button = document.getElementById("next_step_button");
-            button.classList.toggle("disabled", !event.target.checked); // no-typography-rule-check
-        })
+
+            const refresh = () => {
+                const needsDownload = hasAppNo.checked;
+                downloadSection.classList.toggle("d-none", !needsDownload); // no-typography-rule-check
+                // A disabled checkbox is ignored by the browser's form validation.
+                checkbox.disabled = !needsDownload;
+                const canContinue = hasAppYes.checked || (needsDownload && checkbox.checked);
+                button.classList.toggle("disabled", !canContinue); // no-typography-rule-check
+            };
+
+            [hasAppYes, hasAppNo, checkbox].forEach((input) => input.addEventListener("change", refresh));
+            // Restore state when coming back with the browser history.
+            refresh();
+        })();
     </script>
 {% endblock %}
