@@ -304,23 +304,23 @@ class PrescriberOrganization(AddressMixin, OrganizationAbstract):
         """
         return self.kind == PrescriberOrganizationKind.OTHER and self.has_pending_authorization()
 
-    def validated_prescriber_organization_email(self):
+    def validated_prescriber_organization_email(self, active_members):
         """
         Send an email to the user who asked for the validation
         of a new prescriber organization
         """
-        to = [u.email for u in self.active_members]
+        to = [u.email for u in active_members]
         context = {"organization": self}
         subject = "prescribers/email/validated_prescriber_organization_email_subject.txt"
         body = "prescribers/email/validated_prescriber_organization_email_body.md"
         return get_email_message(to, context, subject, body)
 
-    def refused_prescriber_organization_email(self):
+    def refused_prescriber_organization_email(self, active_members):
         """
         Send an email to the user who asked for the validation
         of a new prescriber organization when refused
         """
-        to = [u.email for u in self.active_members]
+        to = [u.email for u in active_members]
         context = {"organization": self}
         subject = "prescribers/email/refused_prescriber_organization_email_subject.txt"
         body = "prescribers/email/refused_prescriber_organization_email_body.md"
@@ -396,7 +396,8 @@ class PrescriberOrganization(AddressMixin, OrganizationAbstract):
             self.save(update_fields=["authorization_status", "updated_at", "is_brsa"])
         else:
             self.save(update_fields=["authorization_status", "updated_at"])
-        self.validated_prescriber_organization_email().send()
+        if active_members := self.active_members:
+            self.validated_prescriber_organization_email(active_members).send()
 
     def refuse_authorization(self, user, source, user_organization=None):
         self.authorization_logs.create(
@@ -414,7 +415,8 @@ class PrescriberOrganization(AddressMixin, OrganizationAbstract):
             self.save(update_fields=["authorization_status", "kind", "updated_at", "is_brsa"])
         else:
             self.save(update_fields=["authorization_status", "kind", "updated_at"])
-        self.refused_prescriber_organization_email().send()
+        if active_members := self.active_members:
+            self.refused_prescriber_organization_email(active_members).send()
 
 
 class PrescriberAuthorizationLog(models.Model):
