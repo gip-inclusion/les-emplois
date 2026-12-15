@@ -180,8 +180,8 @@ ASSET_INFOS = {
     },
     "tarteaucitronjs": {
         "download": {
-            "url": "https://registry.npmjs.org/tarteaucitronjs/-/tarteaucitronjs-1.29.0.tgz",
-            "sha256": "0c9ed170128a57a981740c7322f1567bfdf1b7722c054e1782d9c69c9f910786",
+            "url": "https://registry.npmjs.org/tarteaucitronjs/-/tarteaucitronjs-1.39.0.tgz",
+            "sha256": "572e143d6d23486eeed801122b708a50f142659b06997811a911830c53d78a84",
         },
         "extract": {
             "origin": "package",
