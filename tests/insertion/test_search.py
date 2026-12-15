@@ -342,7 +342,9 @@ class TestServiceKeywordSearch:
 
         service.refresh_from_db()
         positions_by_lexeme = dict(re.findall(r"'(\S+)':(\S+)", service.search_vector))
-        assert len(positions_by_lexeme["mobilit"].split(",")) == 1
+        # "mobilité" and "mobilités" share the same lexeme.
+        assert len(positions_by_lexeme["mobilit"].split(",")) == 2
+        assert len(positions_by_lexeme["zzcartedetransport"].split(",")) == 1
 
     @pytest.mark.parametrize(
         "name,q",
@@ -445,17 +447,17 @@ class TestMixedSearchAndOrder:
 
     def test_keyword_search_also_ranks_by_quality(self):
         slightly_more_relevant = ServiceFactory(
-            name="Garage solidaire", description="Garage", structure__name="Nom", score_qualite=0.2
+            name="Atelier solidaire", description="Atelier", structure__name="Nom", score_qualite=0.2
         )
         better_quality = ServiceFactory(
-            name="Garage solidaire", description="", structure__name="Nom", score_qualite=0.9
+            name="Atelier solidaire", description="", structure__name="Nom", score_qualite=0.9
         )
         far_less_relevant = ServiceFactory(
-            publics_details="Garage solidaire", description="", structure__name="Nom", score_qualite=1
+            publics_details="Atelier solidaire", description="", structure__name="Nom", score_qualite=1
         )
         Service.include_inactive.update_search_index()
 
-        assert list(self._search(keyword="garage solidaire")) == [
+        assert list(self._search(keyword="atelier solidaire")) == [
             better_quality,
             slightly_more_relevant,
             far_less_relevant,
