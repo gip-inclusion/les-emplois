@@ -73,7 +73,7 @@
                     <div class="col-12">
                         <div class="js-tac-tally"
                              data-url="{{ TALLY_URL }}/embed/{{ tally_embed_form_id }}?alignLeft=1&hideTitle=1&transparentBackground=1&dynamicHeight=1{% for key, value in tally_hidden_fields.items %}&{{ key|urlencode }}={{ value|urlencode }}{% endfor %}"
-                             title="Aidez-nous à améliorer votre outil !"></div>
+                             title="Aidez-nous à améliorer votre outil !"></div>
                     </div>
                 </div>
             </div>
@@ -114,7 +114,7 @@
 
             function supportsLocalStorage() {
                 try {
-                    return 'localStorage' in window && window['localStorage'] !== null;
+                    return 'localStorage' in window && window['localStorage'] !== null; // no-typography-rule-check
                 } catch (e) {
                     return false;
                 }
