@@ -137,6 +137,7 @@ class TestSiaeAPIFetchList:
                             "code_insee": self.saint_andre.code_insee,
                         },
                         "profil_recherche": job_2.profile_description,
+                        "lien": f"http://localhost:8000/company/job_description/{job_2.pk}/card",
                     },
                     {
                         "id": job_1.id,
@@ -150,6 +151,7 @@ class TestSiaeAPIFetchList:
                         "nombre_postes_ouverts": 1,
                         "lieu": None,
                         "profil_recherche": job_1.profile_description,
+                        "lien": f"http://localhost:8000/company/job_description/{job_1.pk}/card",
                     },
                 ],
             },
