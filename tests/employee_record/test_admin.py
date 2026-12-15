@@ -58,6 +58,19 @@ def test_employee_record_deletion(admin_client):
     assert EmployeeRecord.objects.filter(pk=er.pk).count() == 0
 
 
+def test_employee_record_deletion_with_transition_logs(admin_client):
+    er = factories.BareEmployeeRecordFactory()
+    factories.EmployeeRecordTransitionLogFactory(employee_record=er)
+    delete_url = reverse("admin:employee_record_employeerecord_delete", kwargs={"object_id": er.pk})
+    # Check the delete page doesn't break
+    response = admin_client.get(delete_url)
+    assertContains(response, str(er))
+    # Check the deletion is working
+    response = admin_client.post(delete_url, {"post": "yes"})
+    assertRedirects(response, reverse("admin:employee_record_employeerecord_changelist"))
+    assert EmployeeRecord.objects.filter(pk=er.pk).count() == 0
+
+
 def test_employee_record_deletion_with_notification(admin_client):
     ern = factories.BareEmployeeRecordUpdateNotificationFactory()
     delete_url = reverse("admin:employee_record_employeerecord_delete", kwargs={"object_id": ern.employee_record.pk})
