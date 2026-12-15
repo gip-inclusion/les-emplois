@@ -1,6 +1,6 @@
 import logging
-from email.headerregistry import Address
 
+from anymail.utils import EmailAddress
 from django.conf import settings
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema
@@ -55,10 +55,10 @@ def handle_service_answer_email(email):
     parts = [email.get("ExtractedMarkdownMessage"), email.get("ExtractedMarkdownSignature")]
     message = "\n".join([part for part in parts if part]) or email.get("RawTextBody") or ""
     from_name = email["From"].get("Name")
-    from_email = Address(
+    from_email = EmailAddress(
         display_name=f"{from_name} {product_name('via')}" if from_name else "", addr_spec=settings.DEFAULT_FROM_EMAIL
     )
-    reply_to = Address(display_name=from_name or "", addr_spec=from_email_address)
+    reply_to = EmailAddress(display_name=from_name or "", addr_spec=from_email_address)
     mobilization_email.free_form_email_to_sender(
         body_message=message, from_email=from_email, from_name=from_name, reply_to=reply_to
     ).send()
