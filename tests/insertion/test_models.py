@@ -140,6 +140,16 @@ def test_is_orientable_via_internal_form(contact_email, lien_mobilisation, non_o
             True,
             id="any_protocol_on_our_domain",
         ),
+        pytest.param(
+            internal_mobilization_link().replace(settings.ITOU_FQDN, settings.ITOU_PRODUCTION_FQDN),
+            True,
+            id="production_link_outside_production",
+        ),
+        pytest.param(
+            internal_mobilization_link().replace(settings.ITOU_FQDN, f"evil.{settings.ITOU_PRODUCTION_FQDN}"),
+            False,
+            id="production_fqdn_as_a_subdomain_of_another_host",
+        ),
     ],
 )
 def test_has_internal_mobilization_link(lien_mobilisation, expected):

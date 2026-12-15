@@ -610,11 +610,14 @@ class Service(GeolocatedAddressMixin, models.Model):
     def has_internal_mobilization_link(self) -> bool:
         """
         A DORA service may point its mobilization link back at our own orientation form.
-        If the link contains our domain, we can confidently say it is an internal mobilization link.
+        If the link points at one of our domains, we can confidently say it is an internal
+        mobilization link. Services imported from data·inclusion always carry a production
+        link, so accept it on every environment to keep them testable outside production.
         """
         if not self.lien_mobilisation:
             return False
-        return urllib.parse.urlsplit(self.lien_mobilisation).netloc == settings.ITOU_FQDN
+        netloc = urllib.parse.urlsplit(self.lien_mobilisation).netloc
+        return netloc in {settings.ITOU_FQDN, settings.ITOU_PRODUCTION_FQDN}
 
     @property
     def is_orientable_via_external_link(self) -> bool:
