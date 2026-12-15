@@ -45,6 +45,10 @@ class ProSupportReportReadNotification(ProfessionalNotification, EmailNotificati
     def get_context(self):
         context = super().get_context()
         context["advisors_url"] = get_absolute_url(
-            reverse("job_seekers_views:advisors", kwargs={"public_id": context["report"].job_seeker.public_id})
+            reverse(
+                "job_seekers_views:details",
+                kwargs={"public_id": context["report"].job_seeker.public_id},
+                query={"tab": "assignments"},
+            )
         )
         return context

@@ -35,8 +35,8 @@
   
   Pierre DUPONT (Pres. Org.) a consulté le bilan d’accompagnement de Jane DOE que vous avez rempli le 15/01/2026.
   
-  Si vous souhaitez en parler avec Pierre DUPONT, vous trouverez ses coordonnées dans l’onglet « Accompagnateurs » de la fiche du salarié :
-  http://localhost:8000/job-seekers/advisors/7614fc4b-aef9-4694-ab17-12324300180a
+  Si vous souhaitez en parler avec Pierre DUPONT, vous trouverez ses coordonnées dans l’onglet « Accompagnement » de la fiche du salarié :
+  http://localhost:8000/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a?tab=assignments
   
   -- 
   [TEST] Cet email est envoyé depuis un environnement de démonstration, merci de ne pas en tenir compte [TEST]

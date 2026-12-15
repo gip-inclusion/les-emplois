@@ -6,6 +6,6 @@ Bonjour {{ user.get_full_name }},
 
 Si une autre personne de votre structure suit désormais ce salarié, vous pouvez lui transférer ce message.{% endif %}
 
-Si vous souhaitez en parler avec {{ prescriber.get_full_name }}, vous trouverez ses coordonnées dans l’onglet « Accompagnateurs » de la fiche du salarié :
+Si vous souhaitez en parler avec {{ prescriber.get_full_name }}, vous trouverez ses coordonnées dans l’onglet « Accompagnement » de la fiche du salarié :
 {{ advisors_url }}
 {% endblock body %}
