@@ -1,8 +1,10 @@
+from django.urls import reverse
 from rest_framework import serializers
 
 from itou.cities.models import City
 from itou.companies.enums import CompanyKind
 from itou.companies.models import Company, JobDescription
+from itou.utils.urls import get_absolute_url
 
 
 class CitySerializer(serializers.ModelSerializer):
@@ -43,6 +45,7 @@ class _JobDescriptionSerializer(serializers.ModelSerializer):
     profil_recherche = serializers.CharField(
         source="profile_description", label="Profil recherché", help_text="Peut être vide."
     )
+    lien = serializers.SerializerMethodField(label="Lien de l'offre")
 
     class Meta:
         model = JobDescription
@@ -58,6 +61,7 @@ class _JobDescriptionSerializer(serializers.ModelSerializer):
             "nombre_postes_ouverts",
             "lieu",
             "profil_recherche",
+            "lien",
         ]
         read_only_fields = fields
         extra_kwargs = {
@@ -67,6 +71,9 @@ class _JobDescriptionSerializer(serializers.ModelSerializer):
             },
             "description": {"help_text": "Peut être vide."},
         }
+
+    def get_lien(self, obj) -> str:
+        return get_absolute_url(reverse("companies_views:job_description_card", args=(obj.pk,)))
 
 
 class SiaeSerializer(serializers.ModelSerializer):

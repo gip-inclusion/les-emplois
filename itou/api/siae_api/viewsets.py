@@ -215,6 +215,16 @@ Les champs suivants peuvent valoir `""` : `type_contrat`, `description`, `profil
 `addresse_ligne_2` pour les structures. Le `lieu` d’une offre peut valoir `null`.
 Prévoyez un affichage de repli pour chacun.
 
+# Envoyer un candidat vers une offre
+
+Chaque offre a une page publique qui décrit le détail de l'offre (champ lien).
+
+- Cette page est consultable sans compte. Elle affiche un bouton « Postuler » quand la structure
+  ne bloque pas les candidatures.
+- Pour postuler, le candidat doit se connecter ou créer un compte ; il y est invité automatiquement.
+- Si `bloque_candidatures` vaut `true`, la structure n’accepte aucune candidature : ne redirigez pas
+  vers ses offres.
+
 # Exemples de requêtes
 
 ## Structures situées dans un département
