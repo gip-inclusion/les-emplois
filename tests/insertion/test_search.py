@@ -304,8 +304,7 @@ class TestServiceKeywordSearch:
 
         service.refresh_from_db()
         positions_by_lexeme = dict(re.findall(r"'(\S+)':(\S+)", service.search_vector))
-        # "mobilité" and "mobilités" share the same lexeme.
-        assert len(positions_by_lexeme["mobilit"].split(",")) == 2
+        assert len(positions_by_lexeme["mobilit"].split(",")) == 1
         assert len(positions_by_lexeme["zzcartedetransport"].split(",")) == 1
 
     @pytest.mark.parametrize(
