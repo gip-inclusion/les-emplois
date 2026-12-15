@@ -1,5 +1,6 @@
 import logging
 
+from django.conf import settings
 from django.db.models import Exists, OuterRef, Prefetch, Q
 from django_filters.filters import CharFilter, ChoiceFilter, NumberFilter, OrderingFilter
 from django_filters.rest_framework import DjangoFilterBackend, FilterSet
@@ -22,6 +23,16 @@ logger = logging.getLogger("api_drf")
 CODE_INSEE_PARAM_NAME = "code_insee"
 DISTANCE_FROM_CODE_INSEE_PARAM_NAME = "distance_max_km"
 MAX_DISTANCE_RADIUS_KM = 100
+
+tag_description = """\
+# Structures de l’insertion par l’activité économique et leurs offres
+
+Cette API retourne la liste des structures de l’insertion par l’activité économique (SIAE)
+et de leurs offres d’emploi ouvertes, pour une zone géographique donnée.
+
+# Permissions
+
+Cette API est publique et en lecture seule : aucun jeton d’autorisation (`token`) n’est nécessaire."""
 
 SIAE_ORDERING_FILTER_MAPPING = {
     "block_job_applications": "bloque_candidatures",
@@ -50,25 +61,33 @@ class CompanyFilterSet(FilterSet):
 
     code_insee = CharFilter(
         method=noop,  # Noop filter since filtering happens in filter_queryset method
-        help_text="Filtre par code INSEE de la ville. À utiliser avec `distance_max_km`.",
+        help_text=(
+            "Recherche autour d’une commune : code INSEE de la commune. "
+            "Compare à l’adresse de la structure, pas le lieu des offres. Nécessite `distance_max_km`. "
+        ),
     )
     distance_max_km = NumberFilter(
         method=noop,  # Noop filter since filtering happens in filter_queryset method
         min_value=0,
         max_value=MAX_DISTANCE_RADIUS_KM,
         help_text=(
-            "Filtre par rayon de recherche autour de la ville, en kilomètres. "
-            f"Maximum {MAX_DISTANCE_RADIUS_KM} kilomètres. À utiliser avec `code_insee`."
+            "Recherche autour d’une commune : rayon en kilomètres autour du centre de la commune, "
+            f"supérieur à 0 et de {MAX_DISTANCE_RADIUS_KM} kilomètres au maximum. Nécessite `code_insee`."
         ),
     )
 
     departement = ChoiceFilter(
-        field_name="department", choices=list(DEPARTMENTS.items()), help_text="Département de la structure"
+        field_name="department",
+        choices=list(DEPARTMENTS.items()),
+        help_text="Recherche par département de la structure : compare à l’adresse de la structure.",
     )
 
     postes_dans_le_departement = ChoiceFilter(
         choices=list(DEPARTMENTS.items()),
-        help_text="Département d'un poste de la structure.",
+        help_text=(
+            "Recherche par département des offres : renvoie les structures qui ont au moins une offre ouverte "
+            "dans ce département (une offre sans lieu compte dans le département de la structure)."
+        ),
         method="having_job_in_department",
     )
 
@@ -108,18 +127,6 @@ class CompanyFilterSet(FilterSet):
 
 
 class SiaeViewSet(LoginNotRequiredMixin, ReadonlyViewMixin, viewsets.mixins.ListModelMixin, viewsets.GenericViewSet):
-    """
-    # Liste des structures
-
-    La plateforme renvoie une liste de structures situées dans une ville (déterminée par son code INSEE)
-    ou dans un rayon de recherche en kilomètres autour du centre de cette ville.
-
-    Les coordonnées des centres-villes sont issus de [https://geo.api.gouv.fr](https://geo.api.gouv.fr/)
-
-    Chaque structure est accompagnée d’un certain nombre de métadonnées, et peut proposer 0, 1 ou plusieurs postes.
-    Pour le détail des métadonnées des structures et de leur postes, voir plus bas dans la section Responses
-    """
-
     serializer_class = SiaeSerializer
     filter_backends = [DjangoFilterBackend]
     filterset_class = CompanyFilterSet
@@ -161,3 +168,70 @@ class SiaeViewSet(LoginNotRequiredMixin, ReadonlyViewMixin, viewsets.mixins.List
     def list(self, request):
         # we need this despite the default behavior because of the documentation annotations
         return super().list(request)
+
+
+SiaeViewSet.__doc__ = f"""\
+# Méthodes de recherche
+
+Chaque requête doit utiliser une des trois méthodes suivantes.
+
+## 1- Structures situées dans un département
+
+- Paramètre : `departement`.
+- Compare l’adresse de la structure.
+
+## 2- Structures qui ont au moins une offre ouverte dans un département
+
+- Paramètre : `postes_dans_le_departement`.
+- Compare le lieu de chaque offre ; pour une offre sans lieu, l’adresse de la structure.
+
+## 3- Structures situées dans une commune ou autour d’elle
+
+- Paramètres : `code_insee` **et** `distance_max_km` (supérieure à 0, {MAX_DISTANCE_RADIUS_KM} km au maximum).
+- Compare l’adresse de la structure, pas le lieu des offres. Pour trouver les offres situées dans une zone,
+  utilisez `postes_dans_le_departement`.
+- Les coordonnées des centres-villes sont issues de [https://geo.api.gouv.fr](https://geo.api.gouv.fr/).
+
+## Règles communes
+
+- Sans aucune de ces méthodes, l’API renvoie une erreur 400.
+- `code_insee` et `distance_max_km` vont toujours ensemble. Si l’un des deux manque, ils sont ignorés quand une
+  autre méthode est fournie, et l’API renvoie une erreur 400 sinon.
+- Si plusieurs méthodes sont fournies dans la même requête, leurs filtres se cumulent : seules les structures
+  qui remplissent toutes les conditions sont renvoyées.
+
+# Contenu de la réponse
+
+Chaque structure est renvoyée avec **toutes** ses offres ouvertes (`postes`), y compris celles situées hors
+de la zone recherchée. Pour ne garder que les offres d’un département, filtrez sur `postes[].lieu.departement`
+(et, pour une offre dont le `lieu` est `null`, sur le `departement` de la structure).
+
+Le détail des champs figure plus bas, dans la section Responses.
+
+# Champs pouvant être vides
+
+Les champs suivants peuvent valoir `""` : `type_contrat`, `description`, `profil_recherche`,
+`appellation_modifiee` pour les offres ; `telephone`, `courriel`, `site_web`, `description`,
+`addresse_ligne_2` pour les structures. Le `lieu` d’une offre peut valoir `null`.
+Prévoyez un affichage de repli pour chacun.
+
+# Exemples de requêtes
+
+## Structures situées dans un département
+
+```bash
+curl '{settings.ITOU_PROTOCOL}://{settings.ITOU_FQDN}/api/v1/siaes/?departement=35'
+```
+
+## Structures qui ont une offre ouverte dans un département
+
+```bash
+curl '{settings.ITOU_PROTOCOL}://{settings.ITOU_FQDN}/api/v1/siaes/?postes_dans_le_departement=35'
+```
+
+## Structures situées à 10 km au plus de Rennes (code INSEE 35238)
+
+```bash
+curl '{settings.ITOU_PROTOCOL}://{settings.ITOU_FQDN}/api/v1/siaes/?code_insee=35238&distance_max_km=10'
+```
+"""
