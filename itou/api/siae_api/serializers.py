@@ -68,9 +68,6 @@ class _JobDescriptionSerializer(serializers.ModelSerializer):
             "description": {"help_text": "Peut être vide."},
         }
 
-    def get_lieu(self, obj) -> str:
-        return obj.location.display_name if obj.location else ""
-
 
 class SiaeSerializer(serializers.ModelSerializer):
     id = serializers.UUIDField(source="uid")
