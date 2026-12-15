@@ -2070,6 +2070,29 @@ class TestProcessViews:
         )
         assert self.DIAGORIENTE_INVITE_EMAIL_JOB_SEEKER_BODY_HEADER_LINE_2 in mailoutbox[0].body
 
+    def test_link_to_job_seeker_details_for_company(self, client):
+        job_application = JobApplicationFactory(sent_by_prescriber=True)
+        IAEEligibilityDiagnosisFactory(from_prescriber=True, job_seeker=job_application.job_seeker)
+        employer = EmployerFactory(membership__company=job_application.to_company)
+        job_application_url = reverse("apply:details_for_company", kwargs={"job_application_id": job_application.pk})
+        details_url = reverse("job_seekers_views:details", kwargs={"public_id": job_application.job_seeker.public_id})
+        job_application_title_with_link = (
+            f'<a href="{details_url}?back_url=/apply/{job_application.id}/siae/details"'
+            'class="btn-link text-decoration-underline">'
+            f"{job_application.job_seeker.get_inverted_full_name()}</a>"
+        )
+
+        client.force_login(employer)
+
+        response = client.get(job_application_url)
+        assertNotContains(response, job_application_title_with_link, html=True)
+
+        job_application.accept(user=employer)
+
+        response = client.get(job_application_url)
+        assert response.context["with_job_seeker_detail_url"]
+        assertContains(response, job_application_title_with_link, html=True)
+
 
 class TestProcessTemplates:
     """
