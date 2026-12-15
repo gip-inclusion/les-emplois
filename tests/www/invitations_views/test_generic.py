@@ -517,27 +517,6 @@ class BaseTestAcceptInvitation:
         assertRedirects(response, reverse("dashboard:activate_pro_connect_account"))
         self.assert_invitation_is_accepted(response, user, invitation, mailoutbox)
 
-    def test_auto_accept_invitation__django_login(self, client, mailoutbox):
-        # The user's invitations are automatically accepted at login
-        user = self.user_factory(
-            with_verified_email=True,
-            has_completed_welcoming_tour=True,
-            identity_provider="DJANGO",
-        )
-        invitation = self.invitation_factory(email=user.email)
-
-        session = client.session
-        session[ITOU_SESSION_LOGIN_EMAIL_KEY] = user.email
-        session.save()
-        login_url = reverse("login:existing_user")
-        form_data = {
-            "login": user.email,
-            "password": DEFAULT_PASSWORD,
-        }
-        response = client.post(login_url, data=form_data, follow=True)
-        assertRedirects(response, reverse("dashboard:activate_pro_connect_account"))
-        self.assert_invitation_is_accepted(response, user, invitation, mailoutbox)
-
     def test_existing_user_has_bad_kind(self, client):
         user = random.choice([JobSeekerFactory, ItouStaffFactory])()
         invitation = self.invitation_factory(email=user.email)
@@ -623,23 +602,6 @@ class BaseTestAcceptInvitation:
             reverse("dashboard:index") if self.org_name == "institution" else reverse("welcoming_tour:index")
         )
         assertRedirects(response, redirect_url)
-
-        user = User.objects.get(email=invitation.email)
-        self.assert_invitation_is_accepted(
-            response, user, invitation, mailoutbox, messages_response=terms_page_response
-        )
-
-    def test_auto_accept_invitation__ProConnect_login(self, client, mailoutbox, pro_connect):
-        # The user's invitations are automatically accepted at login
-        invitation = self.invitation_factory(email=pro_connect.oidc_userinfo["email"])
-
-        response = pro_connect.mock_oauth_dance(
-            client,
-            user_email=invitation.email,
-        )
-        assertRedirects(response, reverse("welcoming_tour:index"), fetch_redirect_response=False)
-        terms_page_response = client.get(response.url, follow=True)
-        response = accept_legal_terms(client, terms_page_response)
 
         user = User.objects.get(email=invitation.email)
         self.assert_invitation_is_accepted(

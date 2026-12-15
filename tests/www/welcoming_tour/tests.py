@@ -3,6 +3,7 @@ from allauth.account.models import EmailConfirmationHMAC
 from django.urls import reverse
 from pytest_django.asserts import assertRedirects, assertTemplateUsed
 
+from itou.users.enums import KIND_PRESCRIBER
 from itou.users.models import User
 from itou.utils import constants as global_constants
 from tests.companies.factories import CompanyFactory
@@ -59,11 +60,12 @@ class TestWelcomingTour:
         assertTemplateUsed(response, "welcoming_tour/job_seeker.html")
 
     def test_new_prescriber_sees_welcoming_tour_test(self, client, pro_connect):
-        PrescriberWithOrgInvitationFactory(email=pro_connect.oidc_userinfo["email"])
-        session = client.session
-        session[global_constants.ITOU_SESSION_PRESCRIBER_SIGNUP_KEY] = {"url_history": []}
-        session.save()
-        response = pro_connect.mock_oauth_dance(client)
+        invitation = PrescriberWithOrgInvitationFactory(email=pro_connect.oidc_userinfo["email"])
+        next_url = reverse("invitations_views:join", args=(KIND_PRESCRIBER, invitation.pk))
+        response = pro_connect.mock_oauth_dance(
+            client,
+            next_url=next_url,
+        )
         response = client.get(response.url, follow=True)
         response = accept_legal_terms(client, response)
         response = answer_email_tracking_consent(client, response)

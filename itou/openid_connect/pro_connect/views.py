@@ -43,7 +43,6 @@ from itou.utils.brand import product_name
 from itou.utils.readonly import http_methods
 from itou.utils.urls import get_absolute_url, get_safe_url, get_zendesk_form_url
 from itou.utils.views import with_triggers_context
-from itou.www.invitations_views.helpers import accept_all_pending_invitations
 
 
 logger = logging.getLogger(__name__)
@@ -436,8 +435,6 @@ def pro_connect_callback(request):
         )
         otp_login(request, create_placeholder_for_external_totp_device(user))
         user_logged_in_with_2fa.send(sender=pro_connect_callback, request=request, user=user)
-
-    accept_all_pending_invitations(request)
 
     next_url = pro_connect_state.data["next_url"] or get_adapter(request).get_login_redirect_url(request)
     return HttpResponseRedirect(next_url)
