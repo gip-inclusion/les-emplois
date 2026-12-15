@@ -250,6 +250,7 @@ def details_for_company(request, job_application_id, template_name="apply/proces
             "matomo_custom_title": "Candidature",
             "job_application_sender_left_org": job_application_sender_left_org(job_application),
             "last_user_assignment": get_last_assignment(request, job_application.job_seeker),
+            "with_job_seeker_detail_url": job_application.state.is_accepted,
         }
         | get_siae_actions_context(request, job_application)
     )
