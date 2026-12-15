@@ -13,7 +13,7 @@ from itoutils.urls import add_url_params
 import itou.employee_record.models as models
 from itou.companies import models as companies_models
 from itou.employee_record.enums import Status
-from itou.employee_record.models import EmployeeRecordUpdateNotification
+from itou.employee_record.models import EmployeeRecordTransitionLog, EmployeeRecordUpdateNotification
 from itou.utils.admin import (
     ItouModelAdmin,
     ItouTabularInline,
@@ -376,6 +376,7 @@ class EmployeeRecordAdmin(ASPExchangeInformationAdminMixin, ItouModelAdmin):
         deleted_objects, model_count, perms_needed, protected = super().get_deleted_objects(objs, request)
         # EmployeeRecordUpdateNotification() are readonly, but we don't want to block EmployeeRecord() deletion
         perms_needed.discard(EmployeeRecordUpdateNotification._meta.verbose_name)
+        perms_needed.discard(EmployeeRecordTransitionLog._meta.verbose_name)
         return deleted_objects, model_count, perms_needed, protected
 
     def response_change(self, request, obj):
