@@ -38,29 +38,39 @@
                                 <div class="collapse" id="appointments-collapse">
                             {% endif %}
                             <li class="list-group-item list-group-item-action{% if forloop.counter == 4 %} border-top-0{% endif %}">
-                                <div class="row g-0 align-items-center">
-                                    <div class="col-auto pe-3 pe-md-4">
-                                        <strong class="d-block">{{ appointment.start_at|date:"d/m/Y" }}</strong>
-                                        <span class="d-block text-muted fs-sm">{{ appointment.start_at|date:"G\hi" }}</span>
-                                        <span class="d-block text-muted fs-sm">Reçu par</span>
+                                <div class="d-lg-flex flex-lg-row justify-content-lg-between align-items-lg-center">
+                                    <div class="mb-1 mb-lg-0">
+                                        <div class="d-lg-flex gap-3">
+                                            <div class="w-lg-100px">
+                                                <strong class="d-inline d-lg-block me-1">{{ appointment.start_at|date:"d/m/Y" }}</strong>
+                                                <span class="text-muted fs-sm">{{ appointment.start_at|date:"G\hi" }}</span>
+                                            </div>
+                                            <div>
+                                                <a class="d-block fw-bold text-decoration-none stretched-link"
+                                                   href="{{ details_url }}?back_url={{ request.get_full_path|urlencode }}"
+                                                   {% matomo_event "candidat" "clic" "visualisation-rdv" %}>
+                                                    {{ appointment.reason }}
+                                                </a>
+                                                <span class="text-muted fs-sm">{{ appointment.theme }} · {{ appointment.organization_name }}</span>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex gap-3">
+                                            <div class="w-lg-100px">
+                                                <span class="text-muted fs-sm">Reçu par</span>
+                                            </div>
+                                            <div>
+                                                {% for agent in appointment.agents %}
+                                                    <span>{{ agent.get_inverted_full_name }}</span>
+                                                    {% if agent.email|lower == request.user.email|lower %}
+                                                        <span class="badge badge-xs rounded-pill bg-info-lighter text-info">C’est vous</span>
+                                                    {% endif %}
+                                                {% empty %}
+                                                    <i class="text-disabled fs-sm">Non renseigné</i>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div class="col">
-                                        <a class="fw-bold text-decoration-none stretched-link"
-                                           href="{{ details_url }}?back_url={{ request.get_full_path|urlencode }}"
-                                           {% matomo_event "candidat" "clic" "visualisation-rdv" %}>{{ appointment.reason }}</a>
-                                        <span class="d-block text-muted fs-sm">{{ appointment.theme }} · {{ appointment.organization_name }}</span>
-                                        {% for agent in appointment.agents %}
-                                            <span class="d-block">{{ agent.get_inverted_full_name }}</span>
-                                            {% if agent.email|lower == request.user.email|lower %}
-                                                <span class="badge badge-sm rounded-pill bg-info-lighter text-info">C’est vous</span>
-                                            {% endif %}
-                                        {% empty %}
-                                            <i class="text-disabled fs-sm">Non renseigné</i>
-                                        {% endfor %}
-                                    </div>
-                                    <div class="col-12 col-lg-auto mt-2 mt-lg-0 ps-lg-3">
-                                        {% participation_status_badge appointment.status appointment.start_at extra_classes="badge-sm" %}
-                                    </div>
+                                    {% participation_status_badge appointment.status appointment.start_at extra_classes="badge-sm" %}
                                 </div>
                             </li>
                             {% if forloop.last and forloop.counter > 3 %}
