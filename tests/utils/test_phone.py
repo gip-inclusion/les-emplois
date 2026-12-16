@@ -64,6 +64,12 @@ def test_custom_split_phone_number_field(region, number, expected):
     assert form.is_valid(), form.errors
     assert form.cleaned_data["phone"] == expected
 
+    # Try directly reproviding the cleaned_data to the same form
+    # (this is currently done by our wizards)
+    reloaded_form = PhoneForm({"phone": form.cleaned_data["phone"]})
+    assert reloaded_form.is_valid()
+    assert reloaded_form.cleaned_data == form.cleaned_data
+
 
 @pytest.mark.parametrize(
     "region,number,error",

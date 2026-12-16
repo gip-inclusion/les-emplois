@@ -46,6 +46,14 @@ class NationalPhoneNumberPrefixWidget(PhoneNumberPrefixWidget):
         # Unparsable legacy data: display it as is, so the user can fix it.
         return [settings.PHONENUMBER_DEFAULT_REGION, value or None]
 
+    def value_from_datadict(self, data, files, name):
+        # Also accept value under the field name: useful for wizards that "repost" previous steps
+        # values.
+        if name in data and not any(f"{name}{suffix}" in data for suffix in self.widgets_names):
+            # data[name] is expected to be in international format enabling the region field to be ignored
+            return [settings.PHONENUMBER_DEFAULT_REGION, data[name]]
+        return super().value_from_datadict(data, files, name)
+
 
 PHONE_PREFIX_CHOICES = [
     ("FR", "France métropolitaine (+33)"),
