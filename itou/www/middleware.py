@@ -252,6 +252,7 @@ class MissingPhoneMiddleware(ComplianceMiddleware):
     exempted_path_prefixes = ComplianceMiddleware.exempted_path_prefixes + ("/signup/",)
 
     def must_redirect(self, request):
+        # XXX: we could check if request.user.otp_device instead of performing an extra SQL query
         return request.user.must_provide_emergency_phone
 
 
