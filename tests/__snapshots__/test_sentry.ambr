@@ -228,6 +228,7 @@
     'email_address_id': False,
     'email_tracking_consent': False,
     'email_tracking_consent_updated_at': False,
+    'emergency_phone': True,
     'employee': False,
     'employee_id': False,
     'employee_nb': False,

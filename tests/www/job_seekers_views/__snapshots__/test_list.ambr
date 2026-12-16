@@ -1874,6 +1874,7 @@
                  "users_user"."full_name_search_vector",
                  "users_user"."email",
                  "users_user"."phone",
+                 "users_user"."emergency_phone",
                  "users_user"."kind",
                  "users_user"."identity_provider",
                  "users_user"."has_completed_welcoming_tour",
@@ -2126,6 +2127,7 @@
                  "users_user"."full_name_search_vector",
                  "users_user"."email",
                  "users_user"."phone",
+                 "users_user"."emergency_phone",
                  "users_user"."kind",
                  "users_user"."identity_provider",
                  "users_user"."has_completed_welcoming_tour",
@@ -2191,6 +2193,7 @@
                  "users_user"."full_name_search_vector",
                  "users_user"."email",
                  "users_user"."phone",
+                 "users_user"."emergency_phone",
                  "users_user"."kind",
                  "users_user"."identity_provider",
                  "users_user"."has_completed_welcoming_tour",
@@ -2409,6 +2412,7 @@
                  "users_user"."full_name_search_vector",
                  "users_user"."email",
                  "users_user"."phone",
+                 "users_user"."emergency_phone",
                  "users_user"."kind",
                  "users_user"."identity_provider",
                  "users_user"."has_completed_welcoming_tour",
@@ -2618,11 +2622,11 @@
                                 AND "U0"."prescriber_organization_id" IS NULL))
                            AND "U0"."ended_at" IS NULL)))
           GROUP BY "users_user"."id",
-                   42,
                    43,
                    44,
-                   46,
+                   45,
                    47,
+                   48,
                    "users_jobseekerprofile"."user_id"
           ORDER BY
             (SELECT "V0"."public_id" AS "public_id"
@@ -2638,7 +2642,7 @@
                        LIMIT 1)
                     AND "V0"."contract_end_date" >= ("V1"."end_date"))
              ORDER BY "V0"."contract_end_date" DESC
-             LIMIT 1) IS NULL DESC, 45 DESC,
+             LIMIT 1) IS NULL DESC, 46 DESC,
                                     "users_user"."id" DESC
           LIMIT 1
         ''',
@@ -2743,6 +2747,7 @@
                  "T3"."full_name_search_vector",
                  "T3"."email",
                  "T3"."phone",
+                 "T3"."emergency_phone",
                  "T3"."kind",
                  "T3"."identity_provider",
                  "T3"."has_completed_welcoming_tour",
@@ -2973,6 +2978,7 @@
                  "users_user"."full_name_search_vector",
                  "users_user"."email",
                  "users_user"."phone",
+                 "users_user"."emergency_phone",
                  "users_user"."kind",
                  "users_user"."identity_provider",
                  "users_user"."has_completed_welcoming_tour",
@@ -3139,6 +3145,7 @@
                  "users_user"."full_name_search_vector",
                  "users_user"."email",
                  "users_user"."phone",
+                 "users_user"."emergency_phone",
                  "users_user"."kind",
                  "users_user"."identity_provider",
                  "users_user"."has_completed_welcoming_tour",
@@ -3209,6 +3216,7 @@
                  "users_user"."full_name_search_vector",
                  "users_user"."email",
                  "users_user"."phone",
+                 "users_user"."emergency_phone",
                  "users_user"."kind",
                  "users_user"."identity_provider",
                  "users_user"."has_completed_welcoming_tour",
@@ -3427,6 +3435,7 @@
                  "users_user"."full_name_search_vector",
                  "users_user"."email",
                  "users_user"."phone",
+                 "users_user"."emergency_phone",
                  "users_user"."kind",
                  "users_user"."identity_provider",
                  "users_user"."has_completed_welcoming_tour",
@@ -3581,13 +3590,13 @@
                                 AND "U0"."professional_id" = %s))
                            AND "U0"."ended_at" IS NULL)))
           GROUP BY "users_user"."id",
-                   42,
                    43,
                    44,
-                   46,
+                   45,
                    47,
+                   48,
                    "users_jobseekerprofile"."user_id"
-          ORDER BY 45 DESC,
+          ORDER BY 46 DESC,
                    "users_user"."id" DESC
           LIMIT 5
         ''',
@@ -3696,6 +3705,7 @@
                  "T3"."full_name_search_vector",
                  "T3"."email",
                  "T3"."phone",
+                 "T3"."emergency_phone",
                  "T3"."kind",
                  "T3"."identity_provider",
                  "T3"."has_completed_welcoming_tour",
@@ -4212,6 +4222,7 @@
                  "users_user"."full_name_search_vector",
                  "users_user"."email",
                  "users_user"."phone",
+                 "users_user"."emergency_phone",
                  "users_user"."kind",
                  "users_user"."identity_provider",
                  "users_user"."has_completed_welcoming_tour",
@@ -4378,6 +4389,7 @@
                  "users_user"."full_name_search_vector",
                  "users_user"."email",
                  "users_user"."phone",
+                 "users_user"."emergency_phone",
                  "users_user"."kind",
                  "users_user"."identity_provider",
                  "users_user"."has_completed_welcoming_tour",
@@ -4447,6 +4459,7 @@
                  "users_user"."full_name_search_vector",
                  "users_user"."email",
                  "users_user"."phone",
+                 "users_user"."emergency_phone",
                  "users_user"."kind",
                  "users_user"."identity_provider",
                  "users_user"."has_completed_welcoming_tour",
@@ -4658,6 +4671,7 @@
                  "users_user"."full_name_search_vector",
                  "users_user"."email",
                  "users_user"."phone",
+                 "users_user"."emergency_phone",
                  "users_user"."kind",
                  "users_user"."identity_provider",
                  "users_user"."has_completed_welcoming_tour",
@@ -4807,13 +4821,13 @@
                                 AND "U0"."prescriber_organization_id" = %s))
                            AND "U0"."ended_at" IS NULL)))
           GROUP BY "users_user"."id",
-                   42,
                    43,
                    44,
-                   46,
+                   45,
                    47,
+                   48,
                    "users_jobseekerprofile"."user_id"
-          ORDER BY 45 DESC,
+          ORDER BY 46 DESC,
                    "users_user"."id" DESC
           LIMIT 3
         ''',
@@ -4896,6 +4910,7 @@
                  "T3"."full_name_search_vector",
                  "T3"."email",
                  "T3"."phone",
+                 "T3"."emergency_phone",
                  "T3"."kind",
                  "T3"."identity_provider",
                  "T3"."has_completed_welcoming_tour",

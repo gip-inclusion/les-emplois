@@ -415,6 +415,13 @@ class User(AbstractUser, AddressMixin, AbstractFieldsHistoryModel):
         unique=True,
     )
     phone = models.CharField(verbose_name="téléphone", max_length=20, blank=True)
+    emergency_phone = models.CharField(
+        verbose_name="téléphone d’urgence",
+        help_text="Utilisé exclusivement afin de vous joindre en cas de problème d’accès à votre compte.",
+        max_length=32,
+        blank=True,
+        db_default="",
+    )
 
     kind = models.CharField(verbose_name="type", choices=UserKind.choices, blank=False)
 
