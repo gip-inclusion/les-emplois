@@ -71,3 +71,9 @@ class CustomSplitPhoneNumberField(SplitPhoneNumberField):
 
     def prefix_field(self):
         return ChoiceField(choices=PHONE_PREFIX_CHOICES)
+
+    def clean(self, value):
+        cleaned_value = super().clean(value)
+        if cleaned_value:
+            return cleaned_value.as_international
+        return cleaned_value
