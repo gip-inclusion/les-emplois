@@ -2,7 +2,7 @@ import pytest
 from bs4 import BeautifulSoup
 from django import forms
 
-from itou.utils.phone import CustomSplitPhoneNumberField, normalize_phone_number
+from itou.utils.phone import CustomSplitPhoneNumberField
 
 
 INVALID_PHONE_ERROR = "Saisissez un numéro de téléphone valide, par exemple 01 23 45 67 89."
@@ -14,23 +14,6 @@ class PhoneForm(forms.Form):
 
 class OptionalShortPhoneForm(forms.Form):
     phone = CustomSplitPhoneNumberField(required=False, max_length=10)
-
-
-@pytest.mark.parametrize(
-    "phone,expected",
-    [
-        ("", None),
-        ("0601901570", "0601901570"),
-        ("06 01 90 15 70", "0601901570"),
-        ("+33601901570", "0601901570"),
-        ("+33 6 01 90 15 70", "0601901570"),
-        ("0033601901570", "0601901570"),
-        ("123", None),
-        ("+336019015701", None),
-    ],
-)
-def test_normalize_phone_number(phone, expected):
-    assert normalize_phone_number(phone) == expected
 
 
 @pytest.mark.parametrize(
