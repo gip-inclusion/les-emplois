@@ -990,7 +990,7 @@ class Orientation(xwf_models.WorkflowEnabled, models.Model):
 
     referent_last_name = models.CharField(verbose_name="nom du référent", max_length=140)
     referent_first_name = models.CharField(verbose_name="prénom du référent", max_length=140)
-    referent_phone = models.CharField(verbose_name="téléphone du référent", max_length=10, blank=True)
+    referent_phone = models.CharField(verbose_name="téléphone du référent", max_length=32, blank=True)
     referent_email = models.EmailField(verbose_name="e-mail du référent")
     orientation_reasons = models.TextField(verbose_name="motif de l'orientation", blank=True)
 
