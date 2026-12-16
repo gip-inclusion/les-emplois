@@ -244,7 +244,7 @@ class TestCompanySignup:
         response = answer_email_tracking_consent(client, response)
         # New professionals have to provide their phone number.
         assertRedirects(
-            response, reverse("dashboard:edit_user_phone", query={"next": reverse("welcoming_tour:index")})
+            response, reverse("dashboard:edit_user_emergency_phone", query={"next": reverse("welcoming_tour:index")})
         )
 
         # Check `User` state.

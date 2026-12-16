@@ -247,12 +247,12 @@ class MissingPhoneMiddleware(ComplianceMiddleware):
     (e.g. during the process of resetting their MFA).
     """
 
-    redirect_view_name = "dashboard:edit_user_phone"
+    redirect_view_name = "dashboard:edit_user_emergency_phone"
     # Professionals going through signup may not have an organization yet, so we don't redirect them to the dashboard.
     exempted_path_prefixes = ComplianceMiddleware.exempted_path_prefixes + ("/signup/",)
 
     def must_redirect(self, request):
-        return request.user.must_provide_phone
+        return request.user.must_provide_emergency_phone
 
 
 class RedirectToNewDomainMiddleware:

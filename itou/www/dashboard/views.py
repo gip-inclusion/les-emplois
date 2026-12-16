@@ -56,9 +56,9 @@ from itou.www.dashboard.forms import (
     CompanyMembershipsFormSet,
     EditJobSeekerInfoForm,
     EditUserEmailForm,
+    EditUserEmergencyPhoneForm,
     EditUserInfoForm,
     EditUserNotificationForm,
-    EditUserPhoneForm,
     EmailTrackingConsentForm,
     PrescriberMembershipsFormSet,
 )
@@ -447,18 +447,18 @@ def edit_user_info(request, template_name="dashboard/edit_user_info.html"):
 
 
 @with_triggers_context
-def edit_user_phone(request, template_name="dashboard/edit_user_phone.html"):
+def edit_user_emergency_phone(request, template_name="dashboard/edit_user_emergency_phone.html"):
     """
     Intermediate screen shown to professionals forcing them to provide their phone number.
     """
     next_url = get_safe_url(request, "next", fallback_url=reverse("dashboard:index"))
-    if not request.user.must_provide_phone:
+    if not request.user.must_have_emergency_phone:
         return HttpResponseRedirect(next_url)
 
     if request.method == "POST" and getattr(request.user, "is_hijacked", False):
         raise PermissionDenied("Seul l’utilisateur peut renseigner son numéro de téléphone.")
 
-    form = EditUserPhoneForm(instance=request.user, data=request.POST or None)
+    form = EditUserEmergencyPhoneForm(instance=request.user, data=request.POST or None)
     if request.method == "POST" and form.is_valid():
         form.save()
         messages.success(request, "Votre numéro de téléphone a bien été enregistré.", extra_tags="toast")

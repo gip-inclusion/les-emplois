@@ -954,8 +954,13 @@ class User(AbstractUser, AddressMixin, AbstractFieldsHistoryModel):
         return True
 
     @property
-    def must_provide_phone(self):
-        return self.is_professional and not self.phone.strip()
+    def must_have_emergency_phone(self):
+        return self.is_professional and ItouTOTPDevice.objects.filter(user=self, disabled_at=None).exists()
+
+    @property
+    def must_provide_emergency_phone(self):
+        # Start with the cheap check that doesn't need the database
+        return not self.emergency_phone.strip() and self.must_have_emergency_phone
 
     @cached_property
     def last_assignment(self):

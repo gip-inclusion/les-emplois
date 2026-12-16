@@ -205,30 +205,19 @@ class EditJobSeekerInfoForm(
         return super().save(commit=commit)
 
 
-class ProfessionalPhoneMixin:
-    """Make the phone required and valid for professionals (as we may give them calls to check their identity)."""
+class EditUserEmergencyPhoneForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ["emergency_phone"]
+        field_classes = {"phone": CustomSplitPhoneNumberField}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        if self.instance.is_professional:
-            field = self.fields["phone"]
-            field.label = "Votre numéro de téléphone"
-            field.help_text = "Utilisé exclusivement afin de vous joindre en cas de problème d’accès à votre compte."
-            field.required = True
+        self.fields["emergency_phone"].required = True
+        self.fields["emergency_phone"].label = "Votre numéro de téléphone d’urgence"
 
 
-class EditUserPhoneForm(ProfessionalPhoneMixin, forms.ModelForm):
-    class Meta:
-        model = User
-        fields = ["phone"]
-        widgets = {"phone": forms.TextInput(attrs={"type": "tel"})}
-
-    def save(self, commit=True):
-        self.instance.last_checked_at = timezone.now()
-        return super().save(commit=commit)
-
-
-class EditUserInfoForm(EmailTrackingConsentFieldMixin, ProfessionalPhoneMixin, SSOReadonlyMixin, forms.ModelForm):
+class EditUserInfoForm(EmailTrackingConsentFieldMixin, SSOReadonlyMixin, forms.ModelForm):
     is_directory_opted_out = forms.BooleanField(
         label="Je ne souhaite pas apparaître dans l’annuaire",
         help_text=(
@@ -244,8 +233,9 @@ class EditUserInfoForm(EmailTrackingConsentFieldMixin, ProfessionalPhoneMixin, S
             "first_name",
             "last_name",
             "phone",
+            "emergency_phone",
         ]
-        field_classes = {"phone": CustomSplitPhoneNumberField}
+        field_classes = {"phone": CustomSplitPhoneNumberField, "emergency_phone": CustomSplitPhoneNumberField}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -255,6 +245,8 @@ class EditUserInfoForm(EmailTrackingConsentFieldMixin, ProfessionalPhoneMixin, S
             user=self.instance,
             is_opted_out=True,
         ).exists()
+        if self.instance.must_have_emergency_phone:
+            self.fields["emergency_phone"].required = True
 
     def save(self, commit=True):
         self.instance.last_checked_at = timezone.now()
