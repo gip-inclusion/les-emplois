@@ -73,6 +73,19 @@ class DatumCode(models.TextChoices):
     NOTIFIED_PROFESSIONALS = "ARCH-010", "Archive : Nombre de professionnels notifiés"
     NOTIFIABLE_JOB_SEEKERS = "ARCH-011", "Archive : Nombre de demandeurs d'emploi notifiables"
     NOTIFIABLE_PROFESSIONALS = "ARCH-012", "Archive : Nombre de professionnels notifiables"
+    # Directory
+    DIRECTORY_PROFESSIONALS_OPTED_OUT = (
+        "DIR-001",
+        "Annuaire : Nombre de professionnels ne souhaitant pas apparaître dans l'annuaire",
+    )
+    DIRECTORY_PROFESSIONALS_WITH_FUNCTION = (
+        "DIR-002",
+        "Annuaire : Nombre de professionnels ayant renseigné une fonction",
+    )
+    DIRECTORY_PROFESSIONALS_WITH_PHONE = (
+        "DIR-003",
+        "Annuaire : Nombre de professionnels ayant renseigné un numéro de téléphone",
+    )
 
 
 PERCENTAGE_DATUM = [

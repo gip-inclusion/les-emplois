@@ -88,6 +88,18 @@ class Migration(migrations.Migration):
                     ("ARCH-010", "Archive : Nombre de professionnels notifiés"),
                     ("ARCH-011", "Archive : Nombre de demandeurs d'emploi notifiables"),
                     ("ARCH-012", "Archive : Nombre de professionnels notifiables"),
+                    (
+                        "DIR-001",
+                        "Annuaire : Nombre de professionnels ne souhaitant pas apparaître dans l'annuaire",
+                    ),
+                    (
+                        "DIR-002",
+                        "Annuaire : Nombre de professionnels ayant renseigné une fonction",
+                    ),
+                    (
+                        "DIR-003",
+                        "Annuaire : Nombre de professionnels ayant renseigné un numéro de téléphone",
+                    ),
                 ]
             ),
         ),
