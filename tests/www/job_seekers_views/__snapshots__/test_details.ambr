@@ -380,65 +380,81 @@
   <div id="appointments-content">
       <ul class="list-group list-group-link mb-3">
           <li class="list-group-item list-group-item-action">
-              <div class="row g-0 align-items-center">
-                  <div class="col-auto pe-3 pe-md-4">
-                      <strong class="d-block">
-                          15/09/2026
-                      </strong>
-                      <span class="d-block text-muted fs-sm">
-                          14h00
-                      </span>
-                      <span class="d-block text-muted fs-sm">
-                          Reçu par
-                      </span>
+              <div class="d-lg-flex flex-lg-row justify-content-lg-between align-items-lg-center">
+                  <div class="mb-1 mb-lg-0">
+                      <div class="d-lg-flex gap-3">
+                          <div class="w-lg-100px">
+                              <strong class="d-inline d-lg-block me-1">
+                                  15/09/2026
+                              </strong>
+                              <span class="text-muted fs-sm">
+                                  14h00
+                              </span>
+                          </div>
+                          <div>
+                              <a class="d-block fw-bold text-decoration-none stretched-link" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="visualisation-rdv" href="/job-seekers/appointments/7614fc4b-aef9-4694-ab17-12324300180a/1?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments">
+                                  Rendez-vous d'orientation
+                              </a>
+                              <span class="text-muted fs-sm">
+                                  RSA orientation · Plateforme Insertion Valence
+                              </span>
+                          </div>
+                      </div>
+                      <div class="d-flex gap-3">
+                          <div class="w-lg-100px">
+                              <span class="text-muted fs-sm">
+                                  Reçu par
+                              </span>
+                          </div>
+                          <div>
+                              <span>
+                                  DURAND Claire
+                              </span>
+                          </div>
+                      </div>
                   </div>
-                  <div class="col">
-                      <a class="fw-bold text-decoration-none stretched-link" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="visualisation-rdv" href="/job-seekers/appointments/7614fc4b-aef9-4694-ab17-12324300180a/1?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments">
-                          Rendez-vous d'orientation
-                      </a>
-                      <span class="d-block text-muted fs-sm">
-                          RSA orientation · Plateforme Insertion Valence
-                      </span>
-                      <span class="d-block">
-                          DURAND Claire
-                      </span>
-                  </div>
-                  <div class="col-12 col-lg-auto mt-2 mt-lg-0 ps-lg-3">
-                      <span class="badge badge-sm rounded-pill bg-success-lighter text-success">
-                          RDV honoré
-                      </span>
-                  </div>
+                  <span class="badge badge-sm rounded-pill bg-success-lighter text-success">
+                      RDV honoré
+                  </span>
               </div>
           </li>
           <li class="list-group-item list-group-item-action">
-              <div class="row g-0 align-items-center">
-                  <div class="col-auto pe-3 pe-md-4">
-                      <strong class="d-block">
-                          06/08/2024
-                      </strong>
-                      <span class="d-block text-muted fs-sm">
-                          10h00
-                      </span>
-                      <span class="d-block text-muted fs-sm">
-                          Reçu par
-                      </span>
+              <div class="d-lg-flex flex-lg-row justify-content-lg-between align-items-lg-center">
+                  <div class="mb-1 mb-lg-0">
+                      <div class="d-lg-flex gap-3">
+                          <div class="w-lg-100px">
+                              <strong class="d-inline d-lg-block me-1">
+                                  06/08/2024
+                              </strong>
+                              <span class="text-muted fs-sm">
+                                  10h00
+                              </span>
+                          </div>
+                          <div>
+                              <a class="d-block fw-bold text-decoration-none stretched-link" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="visualisation-rdv" href="/job-seekers/appointments/7614fc4b-aef9-4694-ab17-12324300180a/1234?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments">
+                                  Entretien d'embauche
+                              </a>
+                              <span class="text-muted fs-sm">
+                                  Suite à une candidature · ACME Inc.
+                              </span>
+                          </div>
+                      </div>
+                      <div class="d-flex gap-3">
+                          <div class="w-lg-100px">
+                              <span class="text-muted fs-sm">
+                                  Reçu par
+                              </span>
+                          </div>
+                          <div>
+                              <i class="text-disabled fs-sm">
+                                  Non renseigné
+                              </i>
+                          </div>
+                      </div>
                   </div>
-                  <div class="col">
-                      <a class="fw-bold text-decoration-none stretched-link" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="visualisation-rdv" href="/job-seekers/appointments/7614fc4b-aef9-4694-ab17-12324300180a/1234?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments">
-                          Entretien d'embauche
-                      </a>
-                      <span class="d-block text-muted fs-sm">
-                          Suite à une candidature · ACME Inc.
-                      </span>
-                      <i class="text-disabled fs-sm">
-                          Non renseigné
-                      </i>
-                  </div>
-                  <div class="col-12 col-lg-auto mt-2 mt-lg-0 ps-lg-3">
-                      <span class="badge badge-sm rounded-pill bg-light text-primary">
-                          Statut du RDV à préciser
-                      </span>
-                  </div>
+                  <span class="badge badge-sm rounded-pill bg-light text-primary">
+                      Statut du RDV à préciser
+                  </span>
               </div>
           </li>
       </ul>
@@ -2372,34 +2388,42 @@
           <div id="appointments-content">
               <ul class="list-group list-group-link mb-3">
                   <li class="list-group-item list-group-item-action">
-                      <div class="row g-0 align-items-center">
-                          <div class="col-auto pe-3 pe-md-4">
-                              <strong class="d-block">
-                                  06/08/2024
-                              </strong>
-                              <span class="d-block text-muted fs-sm">
-                                  10h00
-                              </span>
-                              <span class="d-block text-muted fs-sm">
-                                  Reçu par
-                              </span>
+                      <div class="d-lg-flex flex-lg-row justify-content-lg-between align-items-lg-center">
+                          <div class="mb-1 mb-lg-0">
+                              <div class="d-lg-flex gap-3">
+                                  <div class="w-lg-100px">
+                                      <strong class="d-inline d-lg-block me-1">
+                                          06/08/2024
+                                      </strong>
+                                      <span class="text-muted fs-sm">
+                                          10h00
+                                      </span>
+                                  </div>
+                                  <div>
+                                      <a class="d-block fw-bold text-decoration-none stretched-link" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="visualisation-rdv" href="/job-seekers/appointments/7614fc4b-aef9-4694-ab17-12324300180a/1234?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments">
+                                          Entretien d'embauche
+                                      </a>
+                                      <span class="text-muted fs-sm">
+                                          Suite à une candidature · ACME Inc.
+                                      </span>
+                                  </div>
+                              </div>
+                              <div class="d-flex gap-3">
+                                  <div class="w-lg-100px">
+                                      <span class="text-muted fs-sm">
+                                          Reçu par
+                                      </span>
+                                  </div>
+                                  <div>
+                                      <i class="text-disabled fs-sm">
+                                          Non renseigné
+                                      </i>
+                                  </div>
+                              </div>
                           </div>
-                          <div class="col">
-                              <a class="fw-bold text-decoration-none stretched-link" data-matomo-action="clic" data-matomo-category="candidat" data-matomo-event="true" data-matomo-option="visualisation-rdv" href="/job-seekers/appointments/7614fc4b-aef9-4694-ab17-12324300180a/1234?back_url=/job-seekers/details/7614fc4b-aef9-4694-ab17-12324300180a%3Ftab%3Dassignments">
-                                  Entretien d'embauche
-                              </a>
-                              <span class="d-block text-muted fs-sm">
-                                  Suite à une candidature · ACME Inc.
-                              </span>
-                              <i class="text-disabled fs-sm">
-                                  Non renseigné
-                              </i>
-                          </div>
-                          <div class="col-12 col-lg-auto mt-2 mt-lg-0 ps-lg-3">
-                              <span class="badge badge-sm rounded-pill bg-light text-primary">
-                                  Statut du RDV à préciser
-                              </span>
-                          </div>
+                          <span class="badge badge-sm rounded-pill bg-light text-primary">
+                              Statut du RDV à préciser
+                          </span>
                       </div>
                   </li>
               </ul>

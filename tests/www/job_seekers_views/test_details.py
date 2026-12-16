@@ -52,10 +52,7 @@ from tests.eligibility.factories import GEIQEligibilityDiagnosisFactory, IAEElig
 from tests.geo.factories import create_qpv
 from tests.insertion.factories import OrientationFactory
 from tests.job_applications.factories import JobApplicationFactory
-from tests.prescribers.factories import (
-    PrescriberMembershipFactory,
-    PrescriberOrganizationFactory,
-)
+from tests.prescribers.factories import PrescriberMembershipFactory, PrescriberOrganizationFactory
 from tests.rdv_insertion.factories import ParticipationFactory
 from tests.users.factories import (
     EmployerFactory,
@@ -2425,7 +2422,7 @@ class TestLastAdvisor:
             professional=prescriber_and_advisor,
             display_mode=JobSeekerAssignmentDisplayMode.ACTIVE_WITH_ORG_AND_MEMBERSHIP,
         )
-        badge = '<span class="badge badge-xs rounded-pill bg-info-light text-info">c’est vous</span>'
+        badge = '<span class="badge badge-xs rounded-pill bg-info-lighter text-info">c’est vous</span>'
         url = reverse("apply:details_for_prescriber", kwargs={"job_application_id": job_application.pk})
 
         client.force_login(prescriber_and_advisor)

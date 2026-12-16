@@ -29,7 +29,7 @@
                 <div>
                     {% if assignment.professional_id == request.user.pk %}
                         <span class="h5">{{ assignment.professional.get_full_name }}</span>
-                        <span class="badge badge-xs rounded-pill bg-info-light text-info">c’est vous</span>
+                        <span class="badge badge-xs rounded-pill bg-info-lighter text-info">c’est vous</span>
                     {% else %}
                         <span class="d-block h5">{{ assignment.professional.get_full_name }}</span>
                     {% endif %}
