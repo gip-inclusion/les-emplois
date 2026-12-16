@@ -21,7 +21,7 @@ def test_professional_without_phone_is_redirected(client, user_factory, phone):
     response = client.get(target_url)
     assertRedirects(
         response,
-        reverse("dashboard:edit_user_phone", query={"next": target_url}),
+        reverse("dashboard:edit_user_emergency_phone", query={"next": target_url}),
         fetch_redirect_response=False,
     )
 
@@ -32,7 +32,7 @@ def test_non_professional_without_phone_is_not_redirected(client, user_factory):
     client.force_login(user)
     response = client.get(reverse("dashboard:edit_user_info"))
     assert response.status_code == 200
-    response = client.get(reverse("dashboard:edit_user_phone"))
+    response = client.get(reverse("dashboard:edit_user_emergency_phone"))
     assertRedirects(response, reverse("dashboard:index"), fetch_redirect_response=False)
 
 
@@ -43,7 +43,7 @@ def test_professional_with_phone_is_not_redirected(client):
     assertTemplateUsed(response, "dashboard/dashboard.html")
 
     response = client.get(
-        reverse("dashboard:edit_user_phone", query={"next": reverse("dashboard:edit_user_notifications")})
+        reverse("dashboard:edit_user_emergency_phone", query={"next": reverse("dashboard:edit_user_notifications")})
     )
     assertRedirects(response, reverse("dashboard:edit_user_notifications"), fetch_redirect_response=False)
 
@@ -64,7 +64,7 @@ def test_edit_user_info_is_still_accessible(client):
 
 def test_edit_user_phone_snapshot(client, snapshot):
     client.force_login(PrescriberFactory(phone=""))
-    response = client.get(reverse("dashboard:edit_user_phone"))
+    response = client.get(reverse("dashboard:edit_user_emergency_phone"))
     assert pretty_indented(parse_response_to_soup(response, selector="#missing-phone-alert")) == snapshot(name="alert")
     assert pretty_indented(parse_response_to_soup(response, selector=".c-form")) == snapshot(name="form")
 
@@ -73,7 +73,7 @@ def test_edit_user_phone(client):
     user = PrescriberFactory(phone="")
     client.force_login(user)
     next_url = reverse("dashboard:edit_user_notifications")
-    url = reverse("dashboard:edit_user_phone", query={"next": next_url})
+    url = reverse("dashboard:edit_user_emergency_phone", query={"next": next_url})
 
     response = client.get(url)
     assertContains(response, "Numéro de téléphone manquant")
@@ -102,7 +102,7 @@ def test_edit_user_phone(client):
 def test_edit_user_phone_rejects_invalid_numbers(client, phone, error):
     user = PrescriberFactory(phone="")
     client.force_login(user)
-    response = client.post(reverse("dashboard:edit_user_phone"), {"phone": phone})
+    response = client.post(reverse("dashboard:edit_user_emergency_phone"), {"phone": phone})
     assert response.status_code == 200
     assertFormError(response.context["form"], "phone", error)
     user.refresh_from_db()
@@ -112,7 +112,7 @@ def test_edit_user_phone_rejects_invalid_numbers(client, phone, error):
 def test_edit_user_phone_normalizes_number(client):
     user = PrescriberFactory(phone="")
     client.force_login(user)
-    response = client.post(reverse("dashboard:edit_user_phone"), {"phone": "+33 6 10 20 30 50"})
+    response = client.post(reverse("dashboard:edit_user_emergency_phone"), {"phone": "+33 6 10 20 30 50"})
     assertRedirects(response, reverse("dashboard:index"), fetch_redirect_response=False)
     user.refresh_from_db()
     assert user.phone == "0610203050"
@@ -129,7 +129,7 @@ def test_hijacked_professional(client):
     assertTemplateUsed(response, "dashboard/dashboard.html")
 
     # … and cannot provide a phone number in the user's name.
-    response = client.post(reverse("dashboard:edit_user_phone"), {"phone": "0610203050"})
+    response = client.post(reverse("dashboard:edit_user_emergency_phone"), {"phone": "0610203050"})
     assert response.status_code == 403
     user.refresh_from_db()
     assert user.phone == ""
@@ -140,7 +140,7 @@ def test_email_tracking_consent_comes_first_then_phone(client):
     client.force_login(user)
     dashboard_url = reverse("dashboard:index")
     consent_url = reverse("dashboard:email_tracking_consent", query={"next": dashboard_url})
-    phone_url = reverse("dashboard:edit_user_phone", query={"next": dashboard_url})
+    phone_url = reverse("dashboard:edit_user_emergency_phone", query={"next": dashboard_url})
 
     response = client.get(dashboard_url)
     assertRedirects(response, consent_url, fetch_redirect_response=False)

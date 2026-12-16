@@ -640,7 +640,7 @@ class BaseTestAcceptInvitation:
             reverse("dashboard:index") if self.org_name == "institution" else reverse("welcoming_tour:index")
         )
         # New professionals have to provide their phone number.
-        assertRedirects(response, reverse("dashboard:edit_user_phone", query={"next": redirect_url}))
+        assertRedirects(response, reverse("dashboard:edit_user_emergency_phone", query={"next": redirect_url}))
 
         user = User.objects.get(email=invitation.email)
         self.assert_invitation_is_accepted(

@@ -255,7 +255,7 @@ def answer_email_tracking_consent(client, response, consent=False, follow=True):
 
 def provide_phone(client, response):
     """Helper to fill the phone number intermediate screen shown to professionals without a phone number."""
-    edit_user_phone_url = reverse("dashboard:edit_user_phone")
+    edit_user_phone_url = reverse("dashboard:edit_user_emergency_phone")
     if response.status_code == 302:
         response = client.get(response.url, follow=True)
     assert response.wsgi_request.path == edit_user_phone_url, (
