@@ -112,6 +112,7 @@ class TestPrescriberOrganizationManager:
                     "siret": "11122233300001",
                     "name": "Ma seconde entreprise",
                     "authorization_status": PrescriberAuthorizationStatus.NOT_SET,
+                    "kind": PrescriberOrganizationKind.CCAS,
                 },
             )
         assert 2 == PrescriberOrganization.objects.count()
@@ -254,21 +255,6 @@ class TestPrescriberOrganizationModel:
                 code_safir_pole_emploi="12345", kind=PrescriberOrganizationKind.CAP_EMPLOI
             )
             org.clean_code_safir_pole_emploi()
-
-    def test_requires_authorization_proof(self):
-        org = PrescriberOrganizationFactory(
-            kind=PrescriberOrganizationKind.OTHER,
-            authorization_status=PrescriberAuthorizationStatus.NOT_SET,
-        )
-        assert org.has_pending_authorization()
-        assert org.requires_authorization_proof()
-
-        org = PrescriberOrganizationFactory(
-            kind=PrescriberOrganizationKind.CAP_EMPLOI,
-            authorization_status=PrescriberAuthorizationStatus.NOT_SET,
-        )
-        assert org.has_pending_authorization()
-        assert not org.requires_authorization_proof()
 
     def test_active_admin_members(self):
         """
@@ -712,17 +698,21 @@ class TestPrescriberOrganizationAdmin:
         assert updated_prescriber_organization.is_brsa
 
     def test_prevent_prescriber_habilitation_organization_type_other(self, client):
-        client.force_login(self.user)
-
         prescriber_organization = PrescriberOrganizationFactory(
             siret="83987278500010",
             department="14",
             post_code="14000",
-            authorization_status=PrescriberAuthorizationStatus.NOT_SET,
+            authorization_status=PrescriberAuthorizationStatus.NOT_REQUIRED,
             kind=PrescriberOrganizationKind.OTHER,
         )
 
         url = reverse("admin:prescribers_prescriberorganization_change", args=[prescriber_organization.pk])
+
+        client.force_login(self.user)
+        response = client.get(url)
+        assertNotContains(response, self.ACCEPT_BUTTON_LABEL)
+
+        client.force_login(self.superuser)
         response = client.get(url)
         assertContains(response, self.ACCEPT_BUTTON_LABEL)
 
@@ -743,7 +733,7 @@ class TestPrescriberOrganizationAdmin:
         )
 
         updated_prescriber_organization = PrescriberOrganization.objects.get(pk=prescriber_organization.pk)
-        assert updated_prescriber_organization.authorization_status == PrescriberAuthorizationStatus.NOT_SET
+        assert updated_prescriber_organization.authorization_status == PrescriberAuthorizationStatus.NOT_REQUIRED
         assert not PrescriberAuthorizationLog.objects.exists()
 
         # can validate it with changed type
@@ -756,7 +746,7 @@ class TestPrescriberOrganizationAdmin:
         assert updated_prescriber_organization.kind == PrescriberOrganizationKind.FT
         assert updated_prescriber_organization.authorization_status == PrescriberAuthorizationStatus.VALIDATED
         log = PrescriberAuthorizationLog.objects.get()
-        assert log.user == self.user
+        assert log.user == self.superuser
         assert log.organization == prescriber_organization
         assert log.user_prescriber_organization is None
         assert log.user_institution is None

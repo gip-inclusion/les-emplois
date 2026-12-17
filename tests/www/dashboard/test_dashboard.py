@@ -4,10 +4,8 @@ from functools import partial
 
 import pytest
 from dateutil.relativedelta import relativedelta
-from django.conf import settings
 from django.contrib.auth.models import Group
 from django.core.management import call_command
-from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
 from freezegun import freeze_time
@@ -1128,26 +1126,6 @@ class TestDashboardView:
         )
         response = client.get(url)
         assert pretty_indented(parse_response_to_soup(response, selector="#geiq-eligibility-diagnosis")) == snapshot
-
-    @override_settings(TALLY_URL="http://tally.fake")
-    def test_prescriber_with_authorization_pending_dashboard_must_contain_tally_link(self, client):
-        prescriber_org = prescribers_factories.PrescriberOrganizationFactory(
-            kind=PrescriberOrganizationKind.OTHER,
-            with_pending_authorization=True,
-            with_membership=True,
-        )
-
-        prescriber = prescriber_org.members.first()
-        client.force_login(prescriber)
-        response = client.get(reverse("dashboard:index"))
-
-        assertContains(
-            response,
-            f"http://tally.fake/r/wgDzz1?"
-            f"idprescriber={prescriber_org.pk}"
-            f"&iduser={prescriber.pk}"
-            f"&source={settings.ITOU_ENVIRONMENT}",
-        )
 
     @pytest.mark.parametrize(
         "field,data",

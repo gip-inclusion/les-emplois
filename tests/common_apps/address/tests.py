@@ -3,7 +3,6 @@ from django.contrib.gis.geos import Point
 
 from itou.common_apps.address.departments import department_from_postcode
 from itou.common_apps.address.models import lat_lon_to_coords
-from itou.prescribers.models import PrescriberOrganization
 from itou.utils.apis.exceptions import GeocodingDataError
 from itou.utils.mocks.geocoding import BAN_GEOCODING_API_NO_RESULT_MOCK, BAN_GEOCODING_API_RESULT_MOCK
 from tests.prescribers.factories import PrescriberOrganizationFactory
@@ -49,7 +48,7 @@ class TestUtilsAddressMixinTest:
         Use `PrescriberOrganization` which inherits from abstract `AddressMixin`.
         """
         mocker.patch("itou.utils.apis.geocoding.call_ban_geocoding_api", return_value=BAN_GEOCODING_API_NO_RESULT_MOCK)
-        prescriber = PrescriberOrganization.objects.create(siret="12000015300011")
+        prescriber = PrescriberOrganizationFactory(siret="12000015300011")
 
         with pytest.raises(GeocodingDataError):
             prescriber.geocode_address()

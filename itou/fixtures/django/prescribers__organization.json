@@ -30942,7 +30942,7 @@
       "active_members_email_reminder_last_sent_at": null,
       "address_line_1": "",
       "address_line_2": "",
-      "authorization_status": "NOT_SET",
+      "authorization_status": "NOT_REQUIRED",
       "automatic_geocoding_update": true,
       "ban_api_resolved_address": null,
       "city": "Nîmes",
