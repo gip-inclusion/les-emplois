@@ -2209,7 +2209,7 @@ class TestHtmx(BaseTestDetails):
         _ = client.get(
             self.get_details_url(self.job_seeker, tab=random.choice(["diagnosis", "assignments", "informations"]))
         )
-        with assertNumQueries(23):
+        with assertNumQueries(19):
             _ = client.get(self.get_details_url(self.job_seeker), headers={"HX-Request": "true"})
 
     def test_htmx_sql_queries_for_diagnosis_tab(self, client):
@@ -2218,14 +2218,14 @@ class TestHtmx(BaseTestDetails):
         _ = client.get(
             self.get_details_url(self.job_seeker, tab=random.choice(["job", "assignments", "informations"]))
         )
-        with assertNumQueries(27):
+        with assertNumQueries(26):
             _ = client.get(self.get_details_url(self.job_seeker, tab="diagnosis"), headers={"HX-Request": "true"})
 
     def test_htmx_sql_queries_for_assignments_tab(self, client):
         client.force_login(self.user)
 
         _ = client.get(self.get_details_url(self.job_seeker, tab=random.choice(["job", "diagnosis", "informations"])))
-        with assertNumQueries(21):
+        with assertNumQueries(13):
             _ = client.get(self.get_details_url(self.job_seeker, tab="assignments"), headers={"HX-Request": "true"})
 
     @pytest.mark.parametrize("tab", ["job", "diagnosis", "assignments"])

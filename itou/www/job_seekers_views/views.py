@@ -460,7 +460,7 @@ class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
             "approval_contract_gap_display": approval_contract_gap_display,
         }
 
-    def get_job_tab_context(self, context):
+    def get_job_tab_context(self, context=None):
         # Approval-related context
         job_tab_context = {
             "can_view_approval_details": bool(
@@ -469,28 +469,45 @@ class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
         }
 
         # Contracts-related context
-        latest_contract = context["latest_contract"]
-        if context["can_view_contracts"] and latest_contract:
-            latest_contract.display_details = True
-            if latest_contract.has_ended and latest_contract.end_date:
+        if context:
+            can_view_contracts = context["can_view_contracts"]
+            contracts = context["contracts"]
+        else:
+            contracts_context = self.get_contracts_context()
+            can_view_contracts = contracts_context["can_view_contracts"]
+            contracts = contracts_context["contracts"]
+
+        if can_view_contracts and self.latest_contract:
+            self.latest_contract.display_details = True
+            if self.latest_contract.has_ended and self.latest_contract.end_date:
                 SIX_MONTHS_AGO = timezone.localdate() - relativedelta(months=6)
-                latest_contract.display_details = SIX_MONTHS_AGO < latest_contract.end_date
-            if latest_contract.display_details:
-                latest_contract.job = getattr(
+                self.latest_contract.display_details = SIX_MONTHS_AGO < self.latest_contract.end_date
+            if self.latest_contract.display_details:
+                self.latest_contract.job = getattr(
                     JobApplication.objects.accepted()
                     .select_related("hired_job")
-                    .filter(job_seeker=self.object, to_company=latest_contract.company)
+                    .filter(job_seeker=self.object, to_company=self.latest_contract.company)
                     .order_by("-hiring_start_at")
                     .first(),
                     "hired_job",
                     None,
                 )
         job_tab_context |= {
-            "latest_contract": latest_contract,
+            "can_view_contracts": can_view_contracts,
+            "contracts": contracts,
+            "latest_contract": self.latest_contract,
         }
 
         # Job applications-related context
         job_tab_context |= self.get_job_applications_context()
+
+        # We need to add the context surrounding the approval as well as `can_view_personal_information`
+        # to the context of the tab if it gets loaded by an HTMX request
+        if not context:
+            job_tab_context |= {
+                "can_view_personal_information": can_view_personal_information(self.request, self.object),
+                **self.get_approval_context(),
+            }
 
         return job_tab_context
 
@@ -525,10 +542,20 @@ class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
             "can_ask_for_report": can_ask_for_report,
         }
 
-    def get_diagnosis_tab_context(self, context):
+    def get_diagnosis_tab_context(self, context=None):
         # Pro support report
-        latest_contract = context["latest_contract"]
-        pro_support_report = context["pro_support_report"]
+        if context:
+            pro_support_report = context["pro_support_report"]
+            can_view_report = context["can_view_report"]
+            can_fill_report = context["can_fill_report"]
+            can_ask_for_report = context["can_ask_for_report"]
+        else:
+            pro_support_report_for_latest_contract_context = self.get_pro_support_report_for_latest_contract_context()
+            pro_support_report = pro_support_report_for_latest_contract_context["pro_support_report"]
+            can_view_report = pro_support_report_for_latest_contract_context["can_view_report"]
+            can_fill_report = pro_support_report_for_latest_contract_context["can_fill_report"]
+            can_ask_for_report = pro_support_report_for_latest_contract_context["can_ask_for_report"]
+
         # If no report has been filled yet for the latest contract, retrieve the last report
         if not pro_support_report:
             pro_support_report_qs = ProSupportReport.objects.filter(job_seeker=self.object).order_by(
@@ -543,19 +570,37 @@ class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
 
         # Retrieve company email if possible for authorized prescriber to ask them to fill a report
         pro_support_request_mailto = ""
-        if latest_contract:
-            company_email = latest_contract.company.email if latest_contract.company else None
+        if self.latest_contract:
+            company_email = self.latest_contract.company.email if self.latest_contract.company else None
             if company_email:
                 pro_support_request_mailto = _build_pro_support_request_mailto(
-                    company_email, self.object.get_full_name(), contract_ended=latest_contract.has_ended
+                    company_email, self.object.get_full_name(), contract_ended=self.latest_contract.has_ended
                 )
 
         diagnosis_tab_context = {
             "pro_support_request_mailto": pro_support_request_mailto,
             "pro_support_report": pro_support_report,
-            "can_view_report": bool(
-                pro_support_report and can_view_pro_support_report(self.request, pro_support_report)
-            ),
+            "can_view_report": can_view_report,
+            "can_fill_report": can_fill_report,
+            "can_ask_for_report": can_ask_for_report,
+            "latest_contract": self.latest_contract,
+        }
+
+        # IAE
+        if context:
+            iae_eligibility_diagnosis = context["iae_eligibility_diagnosis"]
+            can_edit_iae_eligibility = context["can_edit_iae_eligibility"]
+            can_validate_iae_eligibility = context["can_validate_iae_eligibility"]
+        else:
+            eligibility_diagnosis_context = self.get_eligibility_diagnosis_context()
+            iae_eligibility_diagnosis = eligibility_diagnosis_context["iae_eligibility_diagnosis"]
+            can_edit_iae_eligibility = eligibility_diagnosis_context["can_edit_iae_eligibility"]
+            can_validate_iae_eligibility = eligibility_diagnosis_context["can_validate_iae_eligibility"]
+
+        diagnosis_tab_context |= {
+            "iae_eligibility_diagnosis": iae_eligibility_diagnosis,
+            "can_edit_iae_eligibility": can_edit_iae_eligibility,
+            "can_validate_iae_eligibility": can_validate_iae_eligibility,
         }
 
         # GEIQ
@@ -573,6 +618,12 @@ class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
 
         # Orientations
         diagnosis_tab_context |= {"orientations": self.get_orientations()}
+
+        # We need to add `can_view_personal_information` to the context
+        # in case the diagnosis tab isn't the first one to load
+        diagnosis_tab_context |= {
+            "can_view_personal_information": can_view_personal_information(self.request, self.object)
+        }
 
         return diagnosis_tab_context
 
@@ -593,6 +644,17 @@ class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+
+        tabs_context = {
+            "job": self.get_job_tab_context,
+            "diagnosis": self.get_diagnosis_tab_context,
+            "assignments": lambda _=None: self.get_assignments_tab_context(),
+            "informations": lambda _: {},
+        }
+
+        # Return early if the request comes from HTMX -> we don't need all the extra context.
+        if self.request.htmx:
+            return context | {"active_tab": self.active_tab, **tabs_context[self.active_tab]()}
 
         # Retrieve context related to the IAE eligibility diagnosis.
         eligibility_diagnosis_context = self.get_eligibility_diagnosis_context()
@@ -628,12 +690,7 @@ class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
             **approval_context,
         }
 
-        if self.active_tab == "job":
-            context |= self.get_job_tab_context(context)
-        elif self.active_tab == "diagnosis":
-            context |= self.get_diagnosis_tab_context(context)
-        elif self.active_tab == "assignments":
-            context |= self.get_assignments_tab_context()
+        context |= tabs_context[self.active_tab](context)
 
         return context
 
