@@ -20,6 +20,7 @@ from itoutils.urls import add_url_params
 from itou.audit_trail.models import AuditTrail, AuditTrailEventType
 from itou.common_apps.organizations.utils import get_org_other_admins
 from itou.otp.emails import notify_backup_code_has_been_used, notify_mfa_reset_request_init
+from itou.otp.enums import ResetRequestRecipient
 from itou.otp.models import ItouStaticDevice, ItouTOTPDevice, ResetRequest
 from itou.otp.signals import user_logged_in_with_2fa
 from itou.otp.utils import (
@@ -100,7 +101,10 @@ def reset_request_init(request, template_name="otp_views/reset_request_init.html
         return render(request, template_name, context)
 
     if request.method == "POST":
-        reset_request = ResetRequest.objects.create(user=request.user)
+        reset_request = ResetRequest.objects.create(
+            user=request.user,
+            sent_to=ResetRequestRecipient.ADMINS if admins else ResetRequestRecipient.SUPPORT,
+        )
         AuditTrail.objects.log(
             AuditTrailEventType.MFA_RESET_REQUEST,
             request,

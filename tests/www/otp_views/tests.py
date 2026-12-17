@@ -19,7 +19,7 @@ from pytest_django.asserts import (
     assertRedirects,
 )
 
-from itou.otp.enums import ResetRequestState
+from itou.otp.enums import ResetRequestRecipient, ResetRequestState
 from itou.otp.models import ItouStaticDevice, ItouStaticToken, ItouTOTPDevice, ResetRequest
 from itou.otp.utils import (
     JUST_ENROLLED_DEVICE_NAME_SESSION_KEY,
@@ -886,6 +886,7 @@ def test_mfa_reset_mail_to_support_when_reset_request_submitted(client, settings
     assert support_mail.to == [settings.ITOU_EMAIL_CONTACT]
     assert "Vous avez demandé une réinitialisation de vos paramètres de 2FA" in user_mail.subject
     assert user_mail.to == [user.email]
+    assert ResetRequest.objects.get(user=user).sent_to == ResetRequestRecipient.SUPPORT
 
 
 @pytest.mark.usefixtures("require_mfa_for_pros")
@@ -914,6 +915,7 @@ def test_mfa_reset_mail_to_admins_when_reset_request_submitted(client, mailoutbo
     assert user_mail.to == [user.email]
 
     reset_request = ResetRequest.objects.get(user=user)
+    assert reset_request.sent_to == ResetRequestRecipient.ADMINS
 
 
 @pytest.mark.usefixtures("require_mfa_for_pros")

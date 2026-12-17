@@ -604,6 +604,7 @@
     'sender_prescriber_organization_kind': False,
     'sent': False,
     'sent_at': False,
+    'sent_to': False,
     'service': False,
     'service_count': False,
     'service_external_link': False,
