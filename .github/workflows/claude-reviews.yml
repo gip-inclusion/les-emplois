@@ -1,5 +1,9 @@
 name: 🤖 Claude reviews
 
+# The code review runs on demand, when the `review-claude` label is added.
+# The security review runs when the `review-claude-sec` label is added, and automatically when a pull request is opened
+# or marked ready for review if the `CLAUDE_SECURITY_REVIEW_AUTO` variable is `true`.
+# A push does not trigger any review. The label is removed once its review is over: add it again to review the new head.
 on:
   pull_request:
     types: [opened, ready_for_review, labeled]
@@ -127,6 +131,17 @@ jobs:
           footer="Claude ${CLAUDE_MODEL^}, effort $CLAUDE_EFFORT, commit ${HEAD_SHA:0:7}."
           footer+=" <a href=\"$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID\">Journal de la revue</a>."
           printf '%s\n\n<sub><i>%s</i></sub>\n' "$summary" "$footer" | gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file -
+      - &remove_label
+        name: 🏷️ Remove the label that requested the review
+        # So that adding it again is enough to review a new head, even after a failure or a timeout
+        if: ${{ always() && github.event.action == 'labeled' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          LABEL: ${{ github.event.label.name }}
+        run: |
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/labels/$LABEL" --silent \
+            || echo "::warning::Could not remove the $LABEL label"
       - &remove_eyes
         name: 👀 Remove 👀 from the pull request description
         # Skipped when a newer run cancelled the review: that run got the same 👀, which must stay while it runs.
@@ -197,4 +212,5 @@ jobs:
           TITLE: Revue de sécurité automatique
           NO_FINDINGS: ✅ Aucune faille de sécurité identifiée dans cette PR.
         run: *post_summary
+      - *remove_label
       - *remove_eyes
