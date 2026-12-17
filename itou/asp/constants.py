@@ -141,6 +141,8 @@ IGNORED_COMMUNES_TARGET_CODES = {
     # For Wallis et Futuna, users should choose one of the 3 customary kingdoms (Uvea, Alo & Sigave)
     ("98600", "WALLIS ET FUTUNA"): None,
     ("98609", "WALLIS ET FUTUNA"): None,
+    # For Nouvelle-Calédonie, users should choose one of its communes
+    ("98607", "NLLE CALEDONIE ET DEPENDAN"): None,
     ("98701", "ST PIERRE ET MIQUELON"): None,  # Users should choose St Pierre (97502) or Miquelon-Langlade (97501)
     ("98402", "ARCHIPEL DES COMORES"): None,  # User should use the country COMORES or one of Mayotte's communes
 }
