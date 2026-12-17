@@ -183,6 +183,7 @@ NON_SENSITIVE_KEYS = {
     # Whether a user accepts the tracking of the emails sent to them, and when they last said so
     "email_tracking_consent",
     "email_tracking_consent_updated_at",
+    "forwarded_to_organization_email",  # a boolean of itou.companies.models.ProSupportReport
     "had_nir",  # a boolean kept on anonymized job seekers
     "had_pole_emploi_id",  # a boolean kept on anonymized job seekers
     # The introduction email of a pro support report, see itou.companies.models.ProSupportReport,

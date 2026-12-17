@@ -1,0 +1,73 @@
+{% load components %}
+{% load django_bootstrap5 %}
+{% load matomo %}
+<div class="modal fade"
+     id="pro-support-report-forward-modal"
+     tabindex="-1"
+     aria-labelledby="pro-support-report-forward-modal-label"
+     aria-modal="true"
+     role="dialog">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        {% partialdef pro-support-report-forward-form inline %}
+            <form id="pro-support-report-forward-form"
+                  class="modal-content js-prevent-multiple-submit"
+                  hx-post="{% url "job_seekers_views:forward_pro_support_report" public_id=report.public_id %}"
+                  hx-target="#pro-support-report-forward-form"
+                  hx-swap="outerHTML"
+                  {% if form.to_organization %}data-emplois-elements-visibility-on-selection-controller="to_coworker"{% endif %}>
+                <div class="modal-header">
+                    <h3 class="modal-title" id="pro-support-report-forward-modal-label">
+                        {% if form.to_organization %}
+                            Transmettre le bilan
+                        {% else %}
+                            Transmettre le bilan à un collègue
+                        {% endif %}
+                    </h3>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                </div>
+                <div class="modal-body">
+                    {% component_alert content=content variant="info" %}
+                        {% fragment as content %}
+                            <p class="mb-0">
+                                À propos du bilan d’accompagnement de <strong>{{ report.job_seeker.get_full_name }}</strong> · rempli le {{ report.created_at|date:"d/m/Y" }}
+                            </p>
+                        {% endfragment %}
+                    {% endcomponent_alert %}
+                    {% csrf_token %}
+                    {% bootstrap_form_errors form type="all" %}
+                    {% if form.to_organization %}
+                        <fieldset class="form-group form-group-required"
+                                  aria-describedby="pro-support-report-forward-recipients-helptext">
+                            <legend class="form-label fs-base">Transmettre à</legend>
+                            {% bootstrap_field form.to_organization wrapper_class="form-group mb-1" %}
+                            {% bootstrap_field form.to_coworker wrapper_class="form-group mb-1" %}
+                            <div class="form-text" id="pro-support-report-forward-recipients-helptext">
+                                Choisissez la boîte e-mail de l’agence si vous ne savez pas qui accompagne {{ report.job_seeker.get_full_name }}, ou pour la mettre en copie de votre collègue.
+                            </div>
+                        </fieldset>
+                    {% else %}
+                        <p>
+                            Choisissez la personne de {{ request.current_organization.display_name }} qui accompagne désormais {{ report.job_seeker.get_full_name }}.
+                        </p>
+                    {% endif %}
+                    <hr class="my-3">
+                    <div {% if form.to_organization %}data-emplois-elements-visibility-on-selection="shown"{% if not form.to_coworker.value %} class="d-none"{% endif %}{% endif %}>
+                        {# Required whenever displayed: in the agency mode, it shows once "Un collègue" is checked. #}
+                        {% bootstrap_field form.coworker wrapper_class="form-group form-group-required" %}
+                        <div class="c-info mt-n1 mb-0">
+                            <span class="c-info__summary">Votre collègue recevra un e-mail avec un lien vers ce bilan.</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit"
+                            class="btn btn-primary"
+                            {% matomo_event "candidat" "submit" "envoyer-transmission-bilan" %}>
+                        Transmettre le bilan
+                    </button>
+                </div>
+            </form>
+        {% endpartialdef %}
+    </div>
+</div>
