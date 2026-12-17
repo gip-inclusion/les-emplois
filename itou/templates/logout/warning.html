@@ -12,6 +12,13 @@
     {% endcomponent_title %}
 {% endblock %}
 
+{% block title_messages %}
+    {{ block.super }}
+    {% if pending_invitations %}
+        {% include "invitations_views/includes/pending_received_invitations.html" %}
+    {% endif %}
+{% endblock %}
+
 {% block content %}
     <section class="s-section pt-lg-3">
         <div class="s-section__container container">

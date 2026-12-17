@@ -1,6 +1,7 @@
 from django.shortcuts import redirect
 from django.views.generic import TemplateView
 
+from itou.www.invitations_views.helpers import get_pending_invitations
 from itou.www.logout.enums import LogoutWarning
 
 
@@ -22,4 +23,5 @@ class LogoutWarningView(TemplateView):
         return context | {
             "LogoutWarning": LogoutWarning,
             "warning": self.kind,
+            "pending_invitations": get_pending_invitations(self.request.user),
         }
