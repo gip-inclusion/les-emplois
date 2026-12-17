@@ -526,8 +526,8 @@ class TestPrescriberSignup:
         assertRedirects(response, url)
 
         response = client.get(url)
-        assertContains(response, PrescriberOrganizationKind.CAP_EMPLOI.value)
-        assertNotContains(response, PrescriberOrganizationKind.FT.value)
+        assertContains(response, f'value="{PrescriberOrganizationKind.CAP_EMPLOI}"')
+        assertNotContains(response, f'value="{PrescriberOrganizationKind.FT}"')
         post_data = {
             "kind": PrescriberOrganizationKind.FT.value,
         }
