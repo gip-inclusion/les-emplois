@@ -382,7 +382,11 @@ class ServiceSearchForm(forms.Form):
 
     def clean(self):
         cleaned_data = super().clean()
-        if not cleaned_data.get("loc") and (not cleaned_data.get("keyword") or not cleaned_data.get("use_keyword")):
+        if (
+            not cleaned_data.get("loc")
+            and not cleaned_data.get("keyword")
+            and (not cleaned_data.get("use_keyword") or not cleaned_data.get("thematics"))
+        ):
             raise forms.ValidationError("Veuillez renseigner une localisation et/ou un mot-clé.")
 
 

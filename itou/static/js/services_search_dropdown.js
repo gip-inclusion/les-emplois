@@ -32,5 +32,24 @@ htmx.onLoad(function searchKeywordMenu() {
       menu.classList.remove('show');
     }
   });
-});
 
+  // If all thematics get unchecked, check use_keyword checkbox.
+  const allThematicsCheckboxes = document.querySelectorAll('[id^="nested-check-id-"]');
+  const useKeywordCheckbox = document.querySelector('[id^="id_services_use_keyword"]');
+
+  function updateUseKeywordCheckbox() {
+    const allUnchecked = !Array.from(allThematicsCheckboxes).some(checkbox => checkbox.checked);
+    if (useKeywordCheckbox && allUnchecked) {
+      useKeywordCheckbox.checked = true;
+    }
+  };
+
+  allThematicsCheckboxes.forEach(checkbox => {
+    checkbox.addEventListener("change", () => {
+      // Defer this check until `checkbox_nested_select_multiple` finishes.
+      setTimeout(updateUseKeywordCheckbox, 0);
+    });
+  });
+
+  updateUseKeywordCheckbox();
+});

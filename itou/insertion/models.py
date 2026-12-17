@@ -369,6 +369,7 @@ class ServiceQuerySet(models.QuerySet):
         - filter_search with city and keyword_search: 0.5×distance + 0.5×keyword_search_score
         - filter_search without city and keyword_search: keyword_search_score, then the service’s score_qualite
         - filter_search with a region, department or EPCI only: the service’s score_qualite
+        - filter_search without location nor keyword_search: the service’s score_qualite
         """
         queryset = self.filter_search(loc=loc, thematics=thematics, reception=reception, service_types=service_types)
 
@@ -394,6 +395,9 @@ class ServiceQuerySet(models.QuerySet):
                 queryset = queryset.order_by(
                     Round(models.F("search_score") * 10).desc(), models.F("score_qualite").desc(), "pk"
                 )
+
+        if not loc and not keyword:
+            queryset = queryset.order_by("-score_qualite", "pk")
 
         return queryset
 
