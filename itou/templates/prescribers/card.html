@@ -1,7 +1,6 @@
 {% extends "layout/base.html" %}
 {% load components %}
 {% load markdownify %}
-{% load static %}
 
 {% block title %}{{ prescriber_org.display_name }} {{ block.super }}{% endblock %}
 
@@ -25,28 +24,20 @@
     <section class="s-section">
         <div class="s-section__container container">
             <div class="s-section__row row">
-                <div class="s-section__col col-12 col-xxl-8 col-xxxl-9 order-2 order-xxl-1 mt-3 mt-xxl-0 {% if not prescriber_org.description %}d-none d-xxl-block{% endif %}">
-                    <div class="c-box h-100 {% if not prescriber_org.description %}d-flex align-items-center justify-content-center{% endif %}">
-                        {% if prescriber_org.description %}
+                <div class="s-section__col col-12 col-xxl-8 col-xxxl-9 order-2 order-xxl-1 mt-3 mt-xxl-0">
+                    {% if not prescriber_org.description %}
+                        {% component_box_no_results title=has_title description=has_description extra_classes="h-100" %}
+                            {% fragment as has_title %}Oups ! Aucune information en vue !{% endfragment %}
+                            {% fragment as has_description %}L'organisation n’a pas encore renseigné son activité.{% endfragment %}
+                        {% endcomponent_box_no_results %}
+                    {% else %}
+                        <div class="c-box h-100">
                             <article class="mb-3 mb-lg-5">
                                 <h2 class="h3">Son activité</h2>
                                 {{ prescriber_org.description|markdownify }}
                             </article>
-                        {% else %}
-                            <div class="text-center">
-                                <img class="img-fluid"
-                                     src="{% static 'img/illustration-card-no-result.png' %}"
-                                     alt=""
-                                     loading="lazy">
-                                <p class="mb-0 mt-3">
-                                    <strong>Oups ! Aucune information en vue !</strong>
-                                </p>
-                                <p>
-                                    <i>L'organisation n’a pas encore renseigné son activité.</i>
-                                </p>
-                            </div>
-                        {% endif %}
-                    </div>
+                        </div>
+                    {% endif %}
                 </div>
                 <div class="s-section__col col-12 col-xxl-4 col-xxxl-3 order-1 order-xxl-2 d-flex flex-column">
                     <div class="c-box c-box--coordinates mb-3 mb-md-4">

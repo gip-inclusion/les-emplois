@@ -74,7 +74,8 @@
                         </div>
                     {% endif %}
                     {% if not job_applications_by_month %}
-                        <h2 class="h4">Aucune candidature pour le moment.</h2>
+                        {% component_box_no_results title="Aucune candidature pour le moment." %}
+                        {% endcomponent_box_no_results %}
                     {% else %}
                         <h2 class="h4">Candidatures</h2>
                         <div class="table-responsive mt-3 mt-md-4">

@@ -83,45 +83,32 @@
                         {% endif %}
                         <div class="row">
                             <div class="col-12 col-xxl-8 col-xxxl-9 order-2 order-xxl-1">
-                                <div class="c-box h-100 {% if not company.description and not company.provided_support %}d-flex align-items-center justify-content-center{% endif %}">
-                                    {% if company.description %}
-                                        <article>
-                                            <h3>Son activité</h3>
-                                            {{ company.description|markdownify }}
-                                        </article>
-                                    {% endif %}
+                                {% if not company.description and not company.provided_support %}
+                                    {% component_box_no_results title=has_title description=has_description cta_label=has_cta_label cta_url=has_cta_url cta_icon=has_cta_icon cta_class="btn-primary" extra_classes="h-100" %}
+                                        {% fragment as has_title %}Oups ! Aucune information en vue !{% endfragment %}
+                                        {% fragment as has_description %}Vous n’avez pas encore renseigné d’informations à propos de votre structure.{% endfragment %}
+                                        {% fragment as has_cta_label %}Modifier{% endfragment %}
+                                        {% fragment as has_cta_url %}{% url 'companies_views:edit_company_step_contact_infos' %}?back_url={{ request.get_full_path|urlencode }}{% endfragment %}
+                                        {% fragment as has_cta_icon %}ri-pencil-line{% endfragment %}
+                                    {% endcomponent_box_no_results %}
+                                {% else %}
+                                    <div class="c-box h-100 d-flex align-items-center justify-content-center">
+                                        {% if company.description %}
+                                            <article>
+                                                <h3>Son activité</h3>
+                                                {{ company.description|markdownify }}
+                                            </article>
+                                        {% endif %}
 
-                                    {% if company.provided_support %}
-                                        <hr class="my-4">
-                                        <article>
-                                            <h3>L'accompagnement proposé</h3>
-                                            {{ company.provided_support|markdownify }}
-                                        </article>
-                                    {% endif %}
-
-                                    {% if not company.description and not company.provided_support %}
-                                        <div class="text-center">
-                                            <img class="img-fluid"
-                                                 src="{% static 'img/illustration-card-no-result.png' %}"
-                                                 alt=""
-                                                 loading="lazy">
-                                            <p class="mb-0 mt-3">
-                                                <strong>Oups ! Aucune information en vue !</strong>
-                                            </p>
-                                            <p>
-                                                <i>Vous n’avez pas encore renseigné d’informations
-                                                    <br class="d-none d-lg-inline">
-                                                    à propos de votre structure.
-                                                </i>
-                                            </p>
-                                            <a class="btn btn-sm btn-primary btn-ico"
-                                               href="{% url 'companies_views:edit_company_step_contact_infos' %}?back_url={{ request.get_full_path|urlencode }}">
-                                                <i class="ri-pencil-line ri-lg" aria-hidden="true"></i>
-                                                <span>Modifier</span>
-                                            </a>
-                                        </div>
-                                    {% endif %}
-                                </div>
+                                        {% if company.provided_support %}
+                                            <hr class="my-4">
+                                            <article>
+                                                <h3>L'accompagnement proposé</h3>
+                                                {{ company.provided_support|markdownify }}
+                                            </article>
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
                             </div>
                             <div class="col-12 col-xxl-4 col-xxxl-3 order-1 order-xxl-2">
                                 {% include "includes/organizations/_organization_info.html" with organization=company show=True company_show_cta=False extra_box_class="mb-3 mb-md-4" %}

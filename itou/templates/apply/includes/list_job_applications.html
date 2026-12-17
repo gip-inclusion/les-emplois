@@ -1,59 +1,36 @@
-{% load static %}
+{% load components %}
 
 <section aria-labelledby="apply-list-count" id="job-applications-section">
     {% if not job_applications_page %}
-        <div class="text-center my-3 my-md-4">
-            <img class="img-fluid" src="{% static 'img/illustration-card-no-result.png' %}" alt="" loading="lazy">
-            <p class="mb-1 mt-3">
-                <strong>
-                    {% if job_applications_list_kind is JobApplicationsListKind.RECEIVED %}
-                        {% if pending_states_job_applications_count == 0 %}
-                            Aucune candidature pour le moment
-                        {% else %}
-                            Aucune candidature ne correspond aux filtres sélectionnés
-                        {% endif %}
-                    {% else %}
+        {% if job_applications_list_kind is JobApplicationsListKind.RECEIVED %}
+            {% url 'companies_views:job_description_list' as has_cta_url %}
+        {% else %}
+            {% url 'search:employers_results' as has_cta_url %}
+        {% endif %}
+        {% component_box_no_results title=has_title description=has_description cta_label=has_cta_label cta_url=has_cta_url cta_icon=has_cta_icon extra_classes="my-3 my-md-4" %}
+            {% fragment as has_title %}
+                {% if job_applications_list_kind is JobApplicationsListKind.RECEIVED %}
+                    {% if pending_states_job_applications_count == 0 %}
                         Aucune candidature pour le moment
+                    {% else %}
+                        Aucune candidature ne correspond aux filtres sélectionnés
                     {% endif %}
-                </strong>
-            </p>
-            <p>
-                <i>
-                    {% if job_applications_list_kind is JobApplicationsListKind.SENT %}
-                        Vous trouverez ici les candidatures émises par votre organisation
-                        <br class="d-none d-lg-inline">
-                        pour les usagers.
-                    {% elif job_applications_list_kind is JobApplicationsListKind.RECEIVED %}
-                        Pour recevoir des candidatures, vérifiez que les postes ouverts
-                        <br class="d-none d-lg-inline">
-                        dans votre structure sont bien à jour.
-                    {% elif job_applications_list_kind is JobApplicationsListKind.SENT_FOR_ME %}
-                        Vous trouverez ici vos candidatures, émises par un prescripteur
-                        <br class="d-none d-lg-inline">
-                        ou par vous même.
-                    {% endif %}
-                </i>
-            </p>
-            {% if job_applications_list_kind is JobApplicationsListKind.SENT %}
-                <a href="{% url 'search:employers_results' %}"
-                   class="btn btn-outline-primary btn-ico w-100 w-md-auto justify-content-center">
-                    <i class="ri-user-follow-line ri-lg fw-normal" aria-hidden="true"></i>
-                    <span>Postuler pour un usager</span>
-                </a>
-            {% elif job_applications_list_kind is JobApplicationsListKind.RECEIVED %}
-                <a href="{% url 'companies_views:job_description_list' %}"
-                   class="btn btn-outline-primary btn-ico w-100 w-md-auto justify-content-center">
-                    <i class="ri-briefcase-line ri-lg fw-normal" aria-hidden="true"></i>
-                    <span>Gérer les métiers et recrutements</span>
-                </a>
-            {% elif job_applications_list_kind is JobApplicationsListKind.SENT_FOR_ME %}
-                <a href="{% url 'search:employers_results' %}"
-                   class="btn btn-outline-primary btn-ico w-100 w-md-auto justify-content-center">
-                    <i class="ri-briefcase-line ri-lg fw-normal" aria-hidden="true"></i>
-                    <span>Rechercher un emploi inclusif</span>
-                </a>
-            {% endif %}
-        </div>
+                {% else %}
+                    Aucune candidature pour le moment
+                {% endif %}
+            {% endfragment %}
+            {% fragment as has_description %}
+                {% if job_applications_list_kind is JobApplicationsListKind.SENT %}
+                    Vous trouverez ici les candidatures émises par votre organisation pour les usagers.
+                {% elif job_applications_list_kind is JobApplicationsListKind.RECEIVED %}
+                    Pour recevoir des candidatures, vérifiez que les postes ouverts dans votre structure sont bien à jour.
+                {% elif job_applications_list_kind is JobApplicationsListKind.SENT_FOR_ME %}
+                    Vous trouverez ici vos candidatures, émises par un prescripteur ou par vous même.
+                {% endif %}
+            {% endfragment %}
+            {% fragment as has_cta_label %}{% if job_applications_list_kind is JobApplicationsListKind.SENT %}Postuler pour un usager{% elif job_applications_list_kind is JobApplicationsListKind.RECEIVED %}Gérer les métiers et recrutements{% elif job_applications_list_kind is JobApplicationsListKind.SENT_FOR_ME %}Rechercher un emploi inclusif{% endif %}{% endfragment %}
+            {% fragment as has_cta_icon %}{% if job_applications_list_kind is JobApplicationsListKind.SENT %}ri-user-follow-line{% else %}ri-briefcase-line{% endif %}{% endfragment %}
+        {% endcomponent_box_no_results %}
     {% else %}
         <div class="table-responsive mt-3 mt-md-4">
             {% if job_applications_list_kind is JobApplicationsListKind.RECEIVED %}

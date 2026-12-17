@@ -1,3 +1,5 @@
+{% load components %}
+
 <div id="job-search-results">
     {% for item in results_page %}
         {% if request.resolver_match.view_name == "search:employers_results" or job_app_to_transfer|default:False %}
@@ -6,17 +8,15 @@
             {% include "companies/includes/_card_jobdescription.html" with job_description=item %}
         {% endif %}
     {% empty %}
-        <div class="c-box c-box--results mb-3 mb-md-4">
-            <div class="c-box--results__body">
-                <p class="mb-0">
-                    {% if form.is_bound %}
-                        Aucun résultat avec les filtres actuels.
-                    {% else %}
-                        Renseignez une ville pour lancer la recherche.
-                    {% endif %}
-                </p>
-            </div>
-        </div>
+        {% component_box_no_results title=has_title extra_classes="mb-3 mb-md-4" %}
+            {% fragment as has_title %}
+                {% if form.is_bound %}
+                    Aucun résultat avec les filtres actuels.
+                {% else %}
+                    Renseignez une ville pour lancer la recherche.
+                {% endif %}
+            {% endfragment %}
+        {% endcomponent_box_no_results %}
     {% endfor %}
     {% include "includes/pagination.html" with page=results_page boost=True boost_target="#job-search-results" boost_indicator="#job-search-results" request=request only %}
 </div>

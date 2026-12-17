@@ -102,40 +102,30 @@
     <section class="s-section">
         <div class="s-section__container container">
             <div class="s-section__row row">
-                <div class="s-section__col col-12 col-xxl-8 col-xxxl-9 order-2 order-xxl-1 mt-3 mt-xxl-0 {% if not siae.description and not siae.provided_support %}d-none d-xxl-block{% endif %}">
-                    <div class="c-box h-100 {% if not siae.description and not siae.provided_support %}d-flex align-items-center justify-content-center{% endif %}">
-                        {% if siae.description %}
-                            <article>
-                                <h2 class="h3">Son activité</h2>
-                                {{ siae.description|markdownify }}
-                            </article>
-                        {% endif %}
+                <div class="s-section__col col-12 col-xxl-8 col-xxxl-9 order-2 order-xxl-1 mt-3 mt-xxl-0">
+                    {% if not siae.description and not siae.provided_support %}
+                        {% component_box_no_results title=has_title description=has_description extra_classes="h-100" %}
+                            {% fragment as has_title %}Oups ! Aucune information en vue !{% endfragment %}
+                            {% fragment as has_description %}La structure n’a pas encore renseigné son activité et l’accompagnement proposé.{% endfragment %}
+                        {% endcomponent_box_no_results %}
+                    {% else %}
+                        <div class="c-box h-100 d-flex align-items-center justify-content-center">
+                            {% if siae.description %}
+                                <article>
+                                    <h2 class="h3">Son activité</h2>
+                                    {{ siae.description|markdownify }}
+                                </article>
+                            {% endif %}
 
-                        {% if siae.provided_support %}
-                            <hr class="my-4">
-                            <article>
-                                <h2 class="h3">L'accompagnement proposé</h2>
-                                {{ siae.provided_support|markdownify }}
-                            </article>
-                        {% endif %}
-
-                        {% if not siae.description and not siae.provided_support %}
-                            <div class="text-center">
-                                <img class="img-fluid"
-                                     src="{% static 'img/illustration-card-no-result.png' %}"
-                                     alt=""
-                                     loading="lazy">
-                                <p class="mb-0 mt-3">
-                                    <strong>Oups ! Aucune information en vue !</strong>
-                                </p>
-                                <p>
-                                    <i>La structure n’a pas encore renseigné son activité
-                                        <br class="d-none d-lg-inline">
-                                    et l’accompagnement proposé.</i>
-                                </p>
-                            </div>
-                        {% endif %}
-                    </div>
+                            {% if siae.provided_support %}
+                                <hr class="my-4">
+                                <article>
+                                    <h2 class="h3">L'accompagnement proposé</h2>
+                                    {{ siae.provided_support|markdownify }}
+                                </article>
+                            {% endif %}
+                        </div>
+                    {% endif %}
                 </div>
                 <div class="s-section__col col-12 col-xxl-4 col-xxxl-3 order-1 order-xxl-2 d-flex flex-column">
                     {% if not siae.has_active_members %}

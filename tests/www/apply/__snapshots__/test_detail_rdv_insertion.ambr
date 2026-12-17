@@ -2488,9 +2488,16 @@
               </form>
           </div>
       </div>
-      <p>
-          Aucune invitation en attente de réponse actuellement
-      </p>
+      <div class="c-box d-flex align-items-center justify-content-center mt-3 mt-md-4">
+          <div class="text-center text-balance mw-md-66">
+              <img alt="" loading="lazy" src="/static/img/illustration-card-no-result.png" width="150"/>
+              <p class="my-2">
+                  <strong>
+                      Aucune invitation en attente de réponse actuellement
+                  </strong>
+              </p>
+          </div>
+      </div>
   </div>
   
   '''
@@ -2524,9 +2531,16 @@
               </form>
           </div>
       </div>
-      <p>
-          Aucune invitation en attente de réponse actuellement
-      </p>
+      <div class="c-box d-flex align-items-center justify-content-center mt-3 mt-md-4">
+          <div class="text-center text-balance mw-md-66">
+              <img alt="" loading="lazy" src="/static/img/illustration-card-no-result.png" width="150"/>
+              <p class="my-2">
+                  <strong>
+                      Aucune invitation en attente de réponse actuellement
+                  </strong>
+              </p>
+          </div>
+      </div>
   </div>
   
   '''

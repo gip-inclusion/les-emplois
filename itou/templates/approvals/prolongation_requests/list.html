@@ -2,7 +2,6 @@
 {% load components %}
 {% load enums %}
 {% load format_filters %}
-{% load static %}
 {% load str_filters %}
 
 {% block title %}Gérer les prolongations de PASS IAE {{ block.super }}{% endblock %}
@@ -103,23 +102,11 @@
                             </table>
                         </div>
                     {% else %}
-                        <hr class="my-3">
-                        <div class="text-center my-3 my-md-4">
-                            <img class="img-fluid"
-                                 src="{% static 'img/illustration-card-no-result.png' %}"
-                                 alt=""
-                                 loading="lazy">
-                            <p class="mb-1 mt-3">
-                                <strong>Aucune demande de prolongation pour le moment</strong>
-                            </p>
-                            <p>
-                                <i>
-                                    Lorsqu'un employeur vous demandera de prolonger un PASS IAE,
-                                    <br class="d-none d-lg-inline">
-                                    vous la retrouverez sur cette page.
-                                </i>
-                            </p>
-                        </div>
+                        {% component_box_no_results title="Aucune demande de prolongation pour le moment" description=has_description extra_classes="mt-3 mt-md-4" %}
+                            {% fragment as has_description %}
+                                Lorsqu'un employeur vous demandera de prolonger un PASS IAE, vous la retrouverez sur cette page.
+                            {% endfragment %}
+                        {% endcomponent_box_no_results %}
                     {% endif %}
 
                     {% include "includes/pagination.html" with page=pager boost=True request=request only %}

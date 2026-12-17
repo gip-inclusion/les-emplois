@@ -158,7 +158,8 @@
                                 </table>
                             </div>
                         {% else %}
-                            <p class="fs-sm fst-italic">Aucune suspension enregistrée pour l’instant.</p>
+                            {% component_box_no_results title="Aucune suspension enregistrée pour l’instant." extra_classes="mt-3 mt-md-4 mb-3" %}
+                            {% endcomponent_box_no_results %}
                         {% endif %}
                         {% if can_manage_suspensions %}
                             {% component_info c_info__summary=c_info__summary c_info__detail=c_info__detail collapse_id="collapseSuspensionInfo" %}

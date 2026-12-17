@@ -151,26 +151,16 @@
                             {% include "geiq_assessments_views/includes/assessment_contracts_filters/offcanvas_footer.html" with request=request filters_counter=filters_form.get_qs_filters_counter only %}
                         {% endif %}
                         <div id="contracts-results-table">
-                            {% if filters_form.errors %}
-                                <div class="text-center my-3 my-md-4">
-                                    <img class="img-fluid"
-                                         src="{% static 'img/illustration-error.png' %}"
-                                         alt=""
-                                         loading="lazy">
-                                    <p class="mb-1 mt-3">
-                                        <strong>Les filtres contiennent des erreurs</strong>
-                                    </p>
-                                </div>
-                            {% elif not contracts_page %}
-                                <div class="text-center my-3 my-md-4">
-                                    <img class="img-fluid"
-                                         src="{% static 'img/illustration-card-no-result.png' %}"
-                                         alt=""
-                                         loading="lazy">
-                                    <p class="mb-1 mt-3">
-                                        <strong>Aucun contrat pour le moment</strong>
-                                    </p>
-                                </div>
+                            {% if filters_form.errors or not contracts_page %}
+                                {% component_box_no_results title=has_title extra_classes="mt-3 mt-md-4 mb-3" %}
+                                    {% fragment as has_title %}
+                                        {% if filters_form.errors %}
+                                            Les filtres contiennent des erreurs
+                                        {% else %}
+                                            Aucun contrat pour le moment
+                                        {% endif %}
+                                    {% endfragment %}
+                                {% endcomponent_box_no_results %}
                             {% else %}
                                 <div class="table-responsive mt-3 mt-md-4">
                                     <table class="table table-hover">
