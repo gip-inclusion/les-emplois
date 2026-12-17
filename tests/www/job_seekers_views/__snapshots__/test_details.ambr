@@ -8204,6 +8204,7 @@
         'origin': list([
           'QuerySet.first[<site-packages>/django/db/models/query.py]',
           'Approval.pending_prolongation_request[approvals/models.py]',
+          'JobSeekerDetailView.get_approval_context[www/job_seekers_views/views.py]',
           'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
@@ -11509,6 +11510,7 @@
       dict({
         'origin': list([
           'JobApplicationQuerySet.first[<site-packages>/django/db/models/query.py]',
+          'JobSeekerDetailView.get_approval_context[www/job_seekers_views/views.py]',
           'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),

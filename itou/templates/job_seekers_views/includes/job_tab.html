@@ -1,8 +1,11 @@
 {% load badges %}
 {% load components %}
+{% load enums %}
 {% load matomo %}
 {% load progress_bar %}
 {% load str_filters %}
+
+{% enums "approvals" "ApprovalStatus" as ApprovalStatus %}
 
 <div class="tab-pane fade{% if active_tab == 'job' %} show active{% endif %}"
      id="job-tab"

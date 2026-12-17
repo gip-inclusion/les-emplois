@@ -23,7 +23,7 @@ from django.utils.html import format_html
 from django.views.decorators.http import require_POST
 from django.views.generic import DetailView, TemplateView, View
 
-from itou.approvals.enums import ApprovalStatus, ProlongationRequestStatus
+from itou.approvals.enums import ProlongationRequestStatus
 from itou.approvals.models import ProlongationRequest
 from itou.approvals.perms import can_view_approval_details, is_ft_prescriber_and_allowed_to_suspend
 from itou.approvals.utils import get_contracts
@@ -385,6 +385,81 @@ class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
             "can_validate_iae_eligibility": can_validate_iae_eligibility,
         }
 
+    def get_approval_context(self):
+        # If `latest_contract` is None but the job seeker has a valid approval,
+        # we need to figure out if the job seeker has been hired elsewhere.
+        # We consider the job seeker has no ongoing contract if their last accepted job application
+        # is more than 2 months old and no contract has been received from the ASP.
+        planned_hiring_date = None
+        if self.approval and self.approval.is_valid and not self.latest_contract:
+            two_months_ago = timezone.now() - relativedelta(months=2)
+            most_recently_accepted_jobapp = (
+                self.object.job_applications.accepted()
+                .with_accepted_at()
+                .filter(approval=self.approval, accepted_at__gte=two_months_ago)
+                .order_by("-accepted_at")
+                .first()
+            )
+            planned_hiring_date = getattr(most_recently_accepted_jobapp, "hiring_start_at", None)
+        next_contract_started = planned_hiring_date and planned_hiring_date <= timezone.localdate()
+
+        # Check if there is any pending prolongation request to handle for the authorized prescriber.
+        pending_prolongation_request = None
+        user_should_suspend_approval = False
+        user_should_prolong_approval = False
+        approval_contract_gap_display = ""
+        if self.approval:
+            if self.request.from_authorized_prescriber:
+                pending_prolongation_request = self.approval.pending_prolongation_request()
+                # Reset pending prolongation request to None if the prescriber organization is different.
+                if (
+                    pending_prolongation_request
+                    and pending_prolongation_request.prescriber_organization_id != self.request.current_organization.pk
+                ):
+                    pending_prolongation_request = None
+            if self.latest_contract:
+                # If the latest contract has ended and another contract has not
+                # yet began, the approval should be suspended if not already.
+                if self.latest_contract.has_ended and not next_contract_started:
+                    user_should_suspend_approval = (
+                        self.request.from_employer
+                        and self.approval.can_be_suspended_by_siae(self.request.current_organization)
+                    ) or (
+                        is_ft_prescriber_and_allowed_to_suspend(self.request, self.approval)
+                        and self.approval.can_be_suspended
+                    )
+                # If the approval is set to expire before the contract's end,
+                # a prolongation of the approval should be suggested.
+                elif (
+                    self.approval.expires_soon
+                    and self.latest_contract.end_date
+                    and self.approval.end_at < self.latest_contract.end_date
+                ):
+                    user_should_prolong_approval = self.request.from_employer and self.approval.can_be_prolonged
+                    if user_should_prolong_approval:
+                        approval_contract_gap_display = get_human_readable_estimate(
+                            get_timedelta(self.approval.end_at, self.latest_contract.end_date)
+                        ).lower()
+            # If there is no hiring date in sight or the next contract hasn't
+            # started yet, the approval should be suspended if possible.
+            elif not next_contract_started:
+                user_should_suspend_approval = (
+                    self.request.from_employer
+                    and self.approval.can_be_suspended_by_siae(self.request.current_organization)
+                ) or (
+                    is_ft_prescriber_and_allowed_to_suspend(self.request, self.approval)
+                    and self.approval.can_be_suspended
+                )
+
+        return {
+            "approval": self.approval,
+            "planned_hiring_date": planned_hiring_date,
+            "pending_prolongation_request": pending_prolongation_request,
+            "user_should_suspend_approval": user_should_suspend_approval,
+            "user_should_prolong_approval": user_should_prolong_approval,
+            "approval_contract_gap_display": approval_contract_gap_display,
+        }
+
     def get_job_tab_context(self, context):
         # Approval-related context
         job_tab_context = {
@@ -521,71 +596,9 @@ class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
         # If not, a banner will be displayed for authorized prescribers and the employer.
         pro_support_report_for_latest_contract_context = self.get_pro_support_report_for_latest_contract_context()
 
-        # If `latest_contract` is None but the job seeker has a valid approval,
-        # we need to figure out if the job seeker has been hired elsewhere.
-        # We consider the job seeker has no ongoing contract if their last accepted job application
-        # is more than 2 months old and no contract has been received from the ASP.
-        planned_hiring_date = None
-        if self.approval and self.approval.is_valid and not self.latest_contract:
-            two_months_ago = timezone.now() - relativedelta(months=2)
-            most_recently_accepted_jobapp = (
-                self.object.job_applications.accepted()
-                .with_accepted_at()
-                .filter(approval=self.approval, accepted_at__gte=two_months_ago)
-                .order_by("-accepted_at")
-                .first()
-            )
-            planned_hiring_date = getattr(most_recently_accepted_jobapp, "hiring_start_at", None)
-        next_contract_started = planned_hiring_date and planned_hiring_date <= timezone.localdate()
-
-        # Check if the approval should be suspended or prolonged.
-        pending_prolongation_request = None
-        user_should_suspend_approval = False
-        user_should_prolong_approval = False
-        approval_contract_gap_display = ""
-        if self.approval:
-            # Check if there is any pending prolongation request to handle for the authorized prescriber.
-            if self.request.from_authorized_prescriber:
-                pending_prolongation_request = self.approval.pending_prolongation_request()
-                # Reset pending prolongation request to None if the prescriber organization is different.
-                if (
-                    pending_prolongation_request
-                    and pending_prolongation_request.prescriber_organization_id != self.request.current_organization.pk
-                ):
-                    pending_prolongation_request = None
-            if self.latest_contract:
-                # If the latest contract has ended and another contract has not
-                # yet began, the approval should be suspended if not already.
-                if self.latest_contract.has_ended and not next_contract_started:
-                    user_should_suspend_approval = (
-                        self.request.from_employer
-                        and self.approval.can_be_suspended_by_siae(self.request.current_organization)
-                    ) or (
-                        is_ft_prescriber_and_allowed_to_suspend(self.request, self.approval)
-                        and self.approval.can_be_suspended
-                    )
-                # If the approval is set to expire before the contract's end,
-                # a prolongation of the approval should be suggested.
-                elif (
-                    self.approval.expires_soon
-                    and self.latest_contract.end_date
-                    and self.approval.end_at < self.latest_contract.end_date
-                ):
-                    user_should_prolong_approval = self.request.from_employer and self.approval.can_be_prolonged
-                    if user_should_prolong_approval:
-                        approval_contract_gap_display = get_human_readable_estimate(
-                            get_timedelta(self.approval.end_at, self.latest_contract.end_date)
-                        ).lower()
-            # If there is no hiring date in sight or the next contract hasn't
-            # started yet, the approval should be suspended if possible.
-            elif not next_contract_started:
-                user_should_suspend_approval = (
-                    self.request.from_employer
-                    and self.approval.can_be_suspended_by_siae(self.request.current_organization)
-                ) or (
-                    is_ft_prescriber_and_allowed_to_suspend(self.request, self.approval)
-                    and self.approval.can_be_suspended
-                )
+        # Retrieve context for approval: the approval itself, and the expected
+        # action if there is any (such as a suspension or a prolongation).
+        approval_context = self.get_approval_context()
 
         fallback_back_url = (
             reverse("apply:list_prescriptions") if self.request.from_employer else reverse("job_seekers_views:list")
@@ -603,13 +616,6 @@ class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
 
         context |= {
             "active_tab": self.active_tab,
-            "approval": self.approval,
-            "ApprovalStatus": ApprovalStatus,
-            "planned_hiring_date": planned_hiring_date,
-            "pending_prolongation_request": pending_prolongation_request,
-            "user_should_suspend_approval": user_should_suspend_approval,
-            "user_should_prolong_approval": user_should_prolong_approval,
-            "approval_contract_gap_display": approval_contract_gap_display,
             "personal_info_subtitle": personal_info_subtitle,
             "matomo_custom_title": "Détail candidat",
             "back_url": get_safe_url(self.request, "back_url", fallback_back_url),
@@ -619,6 +625,7 @@ class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
             **eligibility_diagnosis_context,
             **contracts_context,
             **pro_support_report_for_latest_contract_context,
+            **approval_context,
         }
 
         if self.active_tab == "job":
