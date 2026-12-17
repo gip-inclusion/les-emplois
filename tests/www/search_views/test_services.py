@@ -550,8 +550,8 @@ class TestSearchServices:
                     "keyword": "formation",
                     "thematics": ["se-former--trouver-sa-formation"],
                 },
-                ["0 résultat", "Veuillez renseigner une localisation et/ou un mot-clé."],
-                ["Service de formation de Vannes", "Service de mobilité"],
+                ["1 résultat", "Service de formation de Vannes"],
+                ["Veuillez renseigner une localisation et/ou un mot-clé.", "Service de mobilité"],
             ),
             (
                 {
