@@ -39,6 +39,10 @@
         </div>
     {% endif %}
 
+    {% if pending_invitations %}
+        {% include "invitations_views/includes/pending_received_invitations.html" %}
+    {% endif %}
+
     {% if request.from_employer and request.current_organization and not request.current_organization.jobs.exists %}
         {% component_alert content=content variant="warning" dismissible=True %}
             {% fragment as content %}

@@ -1,0 +1,22 @@
+{% load components %}
+{% component_alert title=title content=content variant="warning" dismissible=True extra_classes="mb-3" %}
+    {% fragment as title %}
+        Invitations en attente, vous pouvez les accepter ou les ignorer : sans action de votre part, elles expireront
+    {% endfragment %}
+    {% fragment as content %}
+        <ul class="mb-0">
+            {% for invitation in pending_invitations %}
+                <li class="d-flex justify-content-between align-items-center mb-1">
+                    {{ invitation.sender.get_full_name }} vous a invité à rejoindre l’organisation {{ invitation.target.display_name }}
+                    (expire le {{ invitation.expiration_date|date:"d F Y" }}) :
+                    <a class="btn btn-sm btn-link btn-ico"
+                       href="{{ invitation.acceptance_url_for_existing_user }}"
+                       aria-label="Accepter l’invitation à rejoindre l’organisation {{ invitation.target.display_name }}">
+                        <i class="ri-check-line" aria-hidden="true"></i>
+                        <span>Accepter</span>
+                    </a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endfragment %}
+{% endcomponent_alert %}

@@ -517,6 +517,25 @@ class BaseTestAcceptInvitation:
         assertRedirects(response, reverse("dashboard:activate_pro_connect_account"))
         self.assert_invitation_is_accepted(response, user, invitation, mailoutbox)
 
+    def test_pending_invitation_on_dashboard(self, client, mailoutbox):
+        membership = self.membership_factory(user__has_completed_welcoming_tour=True)
+        user = membership.user
+        invitation = self.invitation_factory(email=user.email)
+        client.force_login(user)
+
+        INFO_STR = "Invitations en attente"
+        response = client.get(reverse("dashboard:index"))
+        organization = getattr(invitation, self.org_name)
+        assertContains(response, INFO_STR)
+        assertContains(response, escape(organization.display_name))
+        accept_url = invitation.acceptance_url_for_existing_user
+        assertContains(response, f'href="{accept_url}"')
+
+        response = client.get(accept_url, follow=True)
+        assertRedirects(response, reverse("dashboard:index"))
+        self.assert_invitation_is_accepted(response, user, invitation, mailoutbox)
+        assertNotContains(response, INFO_STR)
+
     def test_existing_user_has_bad_kind(self, client):
         user = random.choice([JobSeekerFactory, ItouStaffFactory])()
         invitation = self.invitation_factory(email=user.email)

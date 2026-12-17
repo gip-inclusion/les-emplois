@@ -60,6 +60,7 @@ from itou.www.dashboard.forms import (
     EmailTrackingConsentForm,
     PrescriberMembershipsFormSet,
 )
+from itou.www.invitations_views.helpers import get_pending_invitations
 from itou.www.search_views.forms import CompanySearchForm
 from itou.www.stats import utils as stats_utils
 from itou.www.stats.utils import get_stats_for_institution
@@ -187,6 +188,7 @@ def dashboard(request, template_name="dashboard/dashboard.html"):
         "stalled_job_seekers_count": None,
         "just_enrolled_otp_device_name": None,
         "just_enrolled_otp_alert_id": None,
+        "pending_invitations": get_pending_invitations(request.user),
     }
     # Displayed until the user logs out (the session is flushed) or dismisses it (a variable stored in the browser).
     if just_enrolled_otp_device_name := request.session.get(JUST_ENROLLED_DEVICE_NAME_SESSION_KEY):
