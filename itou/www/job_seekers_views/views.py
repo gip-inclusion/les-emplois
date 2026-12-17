@@ -324,6 +324,30 @@ class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
             "beneficiary", "sender", "service", "service__structure"
         )
 
+    def get_eligibility_diagnosis_context(self):
+        iae_eligibility_diagnosis = None
+        can_edit_iae_eligibility = False
+        can_validate_iae_eligibility = False
+
+        if self.request.from_iae_actor:
+            iae_eligibility_diagnosis = EligibilityDiagnosis.objects.last_considered_valid(
+                self.object,
+                for_siae=self.request.current_organization if self.request.from_employer else None,
+                prefetch=["selected_administrative_criteria__administrative_criteria"],
+            )
+            if iae_eligibility_diagnosis:
+                # The job_seeker object already contains a lot of information: no need to re-retrieve it
+                iae_eligibility_diagnosis.job_seeker = self.object
+                can_edit_iae_eligibility = self.request.from_authorized_prescriber and self.approval_missing_or_expired
+            else:
+                can_validate_iae_eligibility = self.request.from_authorized_prescriber
+
+        return {
+            "iae_eligibility_diagnosis": iae_eligibility_diagnosis,
+            "can_edit_iae_eligibility": can_edit_iae_eligibility,
+            "can_validate_iae_eligibility": can_validate_iae_eligibility,
+        }
+
     def get_job_tab_context(self, context):
         # Approval-related context
         job_tab_context = {
@@ -417,22 +441,8 @@ class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
-        iae_eligibility_diagnosis = None
-        can_edit_iae_eligibility = False
-        can_validate_iae_eligibility = False
-
-        if self.request.from_iae_actor:
-            iae_eligibility_diagnosis = EligibilityDiagnosis.objects.last_considered_valid(
-                self.object,
-                for_siae=self.request.current_organization if self.request.from_employer else None,
-                prefetch=["selected_administrative_criteria__administrative_criteria"],
-            )
-            if iae_eligibility_diagnosis:
-                # The job_seeker object already contains a lot of information: no need to re-retrieve it
-                iae_eligibility_diagnosis.job_seeker = self.object
-                can_edit_iae_eligibility = self.request.from_authorized_prescriber and self.approval_missing_or_expired
-            else:
-                can_validate_iae_eligibility = self.request.from_authorized_prescriber
+        # Retrieve context related to the IAE eligibility diagnosis.
+        eligibility_diagnosis_context = self.get_eligibility_diagnosis_context()
 
         # We need the latest contract to decide whether to display some alerts
         # or not in the navbar, so might as well fetch all the contracts now.
@@ -563,9 +573,6 @@ class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
             "can_view_contracts": can_view_contracts,
             "contracts": contracts,
             "latest_contract": latest_contract,
-            "can_edit_iae_eligibility": can_edit_iae_eligibility,
-            "can_validate_iae_eligibility": can_validate_iae_eligibility,
-            "iae_eligibility_diagnosis": iae_eligibility_diagnosis,
             "planned_hiring_date": planned_hiring_date,
             "pro_support_report": pro_support_report,
             "can_view_report": can_view_report,
@@ -581,6 +588,7 @@ class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
             "can_view_personal_information": can_view_personal_information(self.request, self.object),
             "can_edit_personal_information": can_edit_personal_information(self.request, self.object),
             "services_search_url": build_services_search_url(self.request, job_seeker=self.object),
+            **eligibility_diagnosis_context,
         }
 
         if self.active_tab == "job":
