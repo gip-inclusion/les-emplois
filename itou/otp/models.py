@@ -22,7 +22,7 @@ from encrypted_fields import EncryptedCharField
 
 from itou.audit_trail.models import AuditTrail, AuditTrailEventType
 from itou.otp import emails
-from itou.otp.enums import ResetRequestState, ResetRequestTransition
+from itou.otp.enums import ResetRequestRecipient, ResetRequestState, ResetRequestTransition
 from itou.utils.models import CopyModelFieldsMeta
 from itou.utils.urls import get_absolute_url
 
@@ -247,6 +247,12 @@ class ResetRequest(xwf_models.WorkflowEnabled, models.Model):
     updated_at = models.DateTimeField("date de modification", auto_now=True)
     state = xwf_models.StateField(ResetRequestWorkflow, verbose_name="état")
     token = models.CharField(default=secrets.token_hex, editable=False)
+    sent_to = models.CharField(
+        verbose_name="envoyée à",
+        choices=ResetRequestRecipient.choices,
+        default=ResetRequestRecipient.SUPPORT,
+        help_text="Destinataires de la demande : le support ou les administrateurs de la structure.",
+    )
 
     def __str__(self):
         return f"Demande de réinitialisation 2FA de {self.user.get_full_name()}"

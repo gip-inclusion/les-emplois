@@ -11,6 +11,11 @@ class ResetRequestState(models.TextChoices):
     DONE = "done", "Effectuée (les appareils d’authentification ont été supprimés)"
 
 
+class ResetRequestRecipient(models.TextChoices):
+    SUPPORT = "support", "Support"
+    ADMINS = "admins", "Admins structure"
+
+
 class ResetRequestTransition(enum.StrEnum):
     ACCEPT = "accept"
     RESEND = "resend"

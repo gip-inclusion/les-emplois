@@ -66,11 +66,11 @@ HIDDEN_TRANSITIONS = {
 class ResetRequestAdmin(ItouModelAdmin):
     save_on_top = False
     change_form_template = "admin/otp/resetrequest/change_form.html"
-    list_display = ("user", "state", "created_at", "updated_at")
-    fields = ("user", "devices", "structure", "audit_trail", "state", "created_at", "updated_at")
+    list_display = ("user", "state", "sent_to", "created_at", "updated_at")
+    fields = ("user", "devices", "structure", "audit_trail", "state", "sent_to", "created_at", "updated_at")
     readonly_fields = fields
     inlines = (PkSupportRemarkInline, ResetRequestTransitionsInline)
-    list_filter = ["state", "created_at"]
+    list_filter = ["state", "sent_to", "created_at"]
     search_fields = ["user__email", "user__full_name_search_vector"]
 
     def devices(self, obj):
