@@ -2736,6 +2736,7 @@
           'JobSeekerDetailView.approval[www/job_seekers_views/views.py]',
           'JobSeekerDetailView.approval_missing_or_expired[www/job_seekers_views/views.py]',
           'JobSeekerDetailView.get_contracts[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_contracts_context[www/job_seekers_views/views.py]',
           'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
@@ -2767,6 +2768,7 @@
       }),
       dict({
         'origin': list([
+          'JobSeekerDetailView.get_contracts_context[www/job_seekers_views/views.py]',
           'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
@@ -5070,6 +5072,7 @@
           'JobSeekerDetailView.approval[www/job_seekers_views/views.py]',
           'JobSeekerDetailView.approval_missing_or_expired[www/job_seekers_views/views.py]',
           'JobSeekerDetailView.get_contracts[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_contracts_context[www/job_seekers_views/views.py]',
           'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
@@ -5101,6 +5104,7 @@
       }),
       dict({
         'origin': list([
+          'JobSeekerDetailView.get_contracts_context[www/job_seekers_views/views.py]',
           'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
@@ -8078,6 +8082,7 @@
           'JobSeekerDetailView.approval[www/job_seekers_views/views.py]',
           'JobSeekerDetailView.approval_missing_or_expired[www/job_seekers_views/views.py]',
           'JobSeekerDetailView.get_contracts[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_contracts_context[www/job_seekers_views/views.py]',
           'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
@@ -8113,6 +8118,7 @@
           'JobSeekerDetailView.approval[www/job_seekers_views/views.py]',
           'JobSeekerDetailView.approval_missing_or_expired[www/job_seekers_views/views.py]',
           'JobSeekerDetailView.get_contracts[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_contracts_context[www/job_seekers_views/views.py]',
           'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
@@ -8136,6 +8142,7 @@
       }),
       dict({
         'origin': list([
+          'JobSeekerDetailView.get_contracts_context[www/job_seekers_views/views.py]',
           'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
@@ -10287,6 +10294,7 @@
           'JobSeekerDetailView.approval[www/job_seekers_views/views.py]',
           'JobSeekerDetailView.approval_missing_or_expired[www/job_seekers_views/views.py]',
           'JobSeekerDetailView.get_contracts[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_contracts_context[www/job_seekers_views/views.py]',
           'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
@@ -10322,6 +10330,7 @@
           'JobSeekerDetailView.approval[www/job_seekers_views/views.py]',
           'JobSeekerDetailView.approval_missing_or_expired[www/job_seekers_views/views.py]',
           'JobSeekerDetailView.get_contracts[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_contracts_context[www/job_seekers_views/views.py]',
           'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
@@ -10345,6 +10354,7 @@
       }),
       dict({
         'origin': list([
+          'JobSeekerDetailView.get_contracts_context[www/job_seekers_views/views.py]',
           'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
