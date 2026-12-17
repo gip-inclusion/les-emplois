@@ -581,6 +581,16 @@ class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
             "appointments": _get_job_seeker_appointments(self.request, self.object),
         }
 
+    def get_personal_info_subtitle(self):
+        personal_informations = []
+        if self.object.jobseeker_profile.birthdate:
+            personal_informations.append(f"{self.object.jobseeker_profile.age} ans")
+        if self.object.city:
+            personal_informations.append(f"{self.object.city}{' (QPV)' if self.object.address_in_qpv else ''}")
+        if self.object.jobseeker_profile.pole_emploi_id:
+            personal_informations.append("Identifiant France Travail " + self.object.jobseeker_profile.pole_emploi_id)
+        return " · ".join(personal_informations)
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
@@ -604,19 +614,9 @@ class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
             reverse("apply:list_prescriptions") if self.request.from_employer else reverse("job_seekers_views:list")
         )
 
-        # Build subtitle with the job seeker's personal info
-        personal_informations = []
-        if self.object.jobseeker_profile.birthdate:
-            personal_informations.append(f"{self.object.jobseeker_profile.age} ans")
-        if self.object.city:
-            personal_informations.append(f"{self.object.city}{' (QPV)' if self.object.address_in_qpv else ''}")
-        if self.object.jobseeker_profile.pole_emploi_id:
-            personal_informations.append("Identifiant France Travail " + self.object.jobseeker_profile.pole_emploi_id)
-        personal_info_subtitle = " · ".join(personal_informations)
-
         context |= {
             "active_tab": self.active_tab,
-            "personal_info_subtitle": personal_info_subtitle,
+            "personal_info_subtitle": self.get_personal_info_subtitle(),
             "matomo_custom_title": "Détail candidat",
             "back_url": get_safe_url(self.request, "back_url", fallback_back_url),
             "can_view_personal_information": can_view_personal_information(self.request, self.object),
