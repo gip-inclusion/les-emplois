@@ -164,6 +164,22 @@ class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
     def can_view_external(self):
         return can_view_external_actions(self.object, self.request)
 
+    @property
+    def active_tab(self):
+        active_tab = self.request.GET.get("tab")
+        if active_tab in ["job", "diagnosis", "assignments", "informations"]:
+            return active_tab
+        return "job"
+
+    def get_template_names(self):
+        htmx_templates = {
+            "job": "job_seekers_views/includes/job_tab.html",
+            "diagnosis": "job_seekers_views/includes/diagnosis_tab.html",
+            "assignments": "job_seekers_views/includes/assignments_tab.html",
+            "informations": "job_seekers_views/includes/informations_tab.html",
+        }
+        return [self.request.htmx and htmx_templates.get(self.active_tab) or "job_seekers_views/details.html"]
+
     def get_job_applications(self):
         if self.request.from_employer:
             # Retrieve the applications of the job seeker sent by the company or to the company
@@ -307,22 +323,6 @@ class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
         return orientations.order_by("-updated_at", "-created_at", "-pk").select_related(
             "beneficiary", "sender", "service", "service__structure"
         )
-
-    @property
-    def active_tab(self):
-        active_tab = self.request.GET.get("tab")
-        if active_tab in ["job", "diagnosis", "assignments", "informations"]:
-            return active_tab
-        return "job"
-
-    def get_template_names(self):
-        htmx_templates = {
-            "job": "job_seekers_views/includes/job_tab.html",
-            "diagnosis": "job_seekers_views/includes/diagnosis_tab.html",
-            "assignments": "job_seekers_views/includes/assignments_tab.html",
-            "informations": "job_seekers_views/includes/informations_tab.html",
-        }
-        return [self.request.htmx and htmx_templates.get(self.active_tab) or "job_seekers_views/details.html"]
 
     def get_job_tab_context(self, context):
         # Approval-related context
