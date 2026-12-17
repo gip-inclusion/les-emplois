@@ -598,6 +598,24 @@ class TestSearchServices:
         [assertContains(response, item) for item in expected]
         [assertNotContains(response, item) for item in unexpected]
 
+    def test_search_thematics_with_categories_filter(self, client):
+        service = ServiceFactory()
+        Service.include_inactive.update_search_index()
+
+        # All categories are available since we do not check any of the suggested ones.
+        response = client.get(self.URL, {"keyword": KEYWORD, "use_keyword": "on"})
+        assertQuerySetEqual(response.context["results"], [service])
+        categories_filter = parse_response_to_soup(response).find_all("input", attrs={"name": "categories"})
+        assert len(categories_filter) == len(data_inclusion_v1.Categorie)
+
+        # Only the categories matching the checked suggested thematics are available.
+        response = client.get(
+            self.URL, {"keyword": KEYWORD, "use_keyword": "on", "thematics": ["mobilite--acceder-a-un-vehicule"]}
+        )
+        assertQuerySetEqual(response.context["results"], [service])
+        categories_filter = parse_response_to_soup(response).find_all("input", attrs={"name": "categories"})
+        assert len(categories_filter) == 1
+
     @pytest.mark.parametrize("keyword", [KEYWORD, "fle"], ids=["keyword_long_enoug", "short_keyword_matches_synonym"])
     def test_search_keyword_dropdown_htmx(self, client, htmx_client, keyword):
         """

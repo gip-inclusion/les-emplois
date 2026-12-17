@@ -433,15 +433,16 @@ def search_services_results(request, template_name="search/services/results.html
         loc = form.cleaned_data["loc"]
         keyword = form.cleaned_data["keyword"] if form.cleaned_data["use_keyword"] else None
 
+        categories = form.cleaned_data["categories"]
         thematics = form.cleaned_data["thematics"]
-
+        if categories:
+            data_inclusion_thematics_values = [t.value for t in data_inclusion_v1.Thematique]
+            thematics = [
+                t for t in thematics or data_inclusion_thematics_values if any([t.startswith(c) for c in categories])
+            ]
         if not thematics:
-            if categories := form.cleaned_data["categories"]:
-                thematics = [
-                    t.value for t in data_inclusion_v1.Thematique if any([t.value.startswith(c) for c in categories])
-                ]
-            else:
-                thematics = [t.value for t in data_inclusion_v1.Thematique]
+            thematics = [t.value for t in data_inclusion_v1.Thematique]
+
         reception = form.cleaned_data["reception"]
         if reception == form.RECEPTION_ALL_VALUE:
             reception = ""

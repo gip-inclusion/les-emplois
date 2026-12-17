@@ -365,11 +365,19 @@ class ServiceSearchForm(forms.Form):
                 )
             ][0:5]
             self.fields["thematics"].choices = filtered_choices
-
         else:
             self.fields["thematics"].choices = []
 
-        if not self.data.get("thematics"):
+        if isinstance(self.data, QueryDict) and (thematics := self.data.getlist("thematics")):
+            # If thematics are selected, only allow filtering on their categories, as filtering on other categories
+            # will not return any result.
+            filtered_categories_choices = [
+                (c.value, c.label)
+                for c in data_inclusion_v1.Categorie
+                if any(t.startswith(c.value) for t in thematics)
+            ]
+            self.fields["categories"].choices = filtered_categories_choices
+        else:
             self.data["use_keyword"] = True
 
     def clean(self):
