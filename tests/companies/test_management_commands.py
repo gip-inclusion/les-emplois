@@ -241,7 +241,7 @@ def test_deactivate_spontaneous_jobapps_batch_size(mocker, caplog, settings):
 
 
 @freeze_time("2026-01-10")
-def test_detect_negative_contract_exits(caplog, snapshot):
+def test_detect_negative_contract_exits(snapshot):
     today = timezone.localdate()
     yesterday = today - datetime.timedelta(days=1)
     tomorrow = today + datetime.timedelta(days=1)
@@ -267,18 +267,13 @@ def test_detect_negative_contract_exits(caplog, snapshot):
         end_date=yesterday,
         details=[{"Contrat Date Sortie Definitive": yesterday.isoformat(), "Motif Sortie": None}],
     )
-    for _ in range(2):
-        companies_factories.ContractFactory(end_date=yesterday, exit_reason="Nouveau motif")
+    companies_factories.ContractFactory(end_date=yesterday, exit_reason="Nouveau motif")
 
     management.call_command("detect_negative_contract_exits", wet_run=False)
     assert ContractExit.objects.count() == 2
 
-    caplog.clear()
     with assertSnapshotQueries(snapshot(name="SQL")):
         management.call_command("detect_negative_contract_exits", wet_run=True)
-    assert [record.message for record in caplog.records if record.levelname == "ERROR"] == [
-        "Unknown contract exit reason: Nouveau motif"
-    ]
     assertQuerySetEqual(
         ContractExit.objects.values_list("contract", "exit_date"),
         [

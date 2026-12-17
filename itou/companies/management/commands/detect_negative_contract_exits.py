@@ -1,7 +1,6 @@
 import datetime
 
 from django.db.models import Exists, OuterRef
-from django.template.defaultfilters import pluralize
 from django.utils import timezone
 from itoutils.django.commands import dry_runnable
 
@@ -98,9 +97,10 @@ class Command(BaseCommand):
             elif exit_reason is not None and exit_reason not in OTHER_EXIT_REASONS:
                 unknown_reasons.add(exit_reason)
 
-        # A new label means the ASP changed its list: the exits using it are ignored until we classify it.
+        # The ASP may update its list of exit reasons. If so, we must update `NEGATIVE_EXIT_REASONS`
+        # or `OTHER_EXIT_REASONS` on our side.
         for exit_reason in sorted(unknown_reasons):
-            self.logger.error("Unknown contract exit reason: %s", exit_reason)
+            self.logger.error("ASP sent unknown (new) contract exit reason: %s", exit_reason)
 
         ContractExit.objects.bulk_create(exits)
-        self.logger.info("Detected %d new contract exit%s.", len(exits), pluralize(len(exits)))
+        self.logger.info("Detected %d new contract exits.", len(exits))
