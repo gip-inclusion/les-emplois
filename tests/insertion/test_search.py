@@ -565,3 +565,10 @@ class TestMixedSearchAndOrder:
             service_remote,
             service_no_coords,
         }
+
+    def test_filter_search_ranks_by_quality(self):
+        lower_quality = ServiceFactory(score_qualite=0.2)
+        better_quality = ServiceFactory(score_qualite=0.9)
+        Service.include_inactive.update_search_index()
+
+        assert list(self._search(thematics=[THEMATIC_VALUE])) == [better_quality, lower_quality]
