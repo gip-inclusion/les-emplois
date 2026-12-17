@@ -1,12 +1,12 @@
 ---
-allowed-tools: Agent, Read(./**), Glob, Grep, Bash(gh pr view:*), Bash(gh pr diff:*), Bash(git diff:*), Bash(git log:*), Bash(git show:*), Bash(git grep:*), Bash(git blame:*)
+allowed-tools: Agent, Read(./**), Glob, Grep, Bash(gh pr view:*), Bash(git diff:*), Bash(git log:*), Bash(git show:*), Bash(git grep:*), Bash(git blame:*)
 description: Code review of a pull request of Les Emplois de l’inclusion (correctness and written conventions), comments in French
-argument-hint: "[PR number] [head SHA]"
+argument-hint: "[PR number] [head SHA] [merge-base SHA]"
 ---
 
 # Code review of a pull request
 
-You review the pull request given in `$ARGUMENTS` (its number, optionally the full SHA of its head commit). Prompts are in English, but everything you post on GitHub is in French.
+You review the pull request given in `$ARGUMENTS` (its number, optionally the full SHAs of its head commit and of the merge base to compare it with, see C2). Prompts are in English, but everything you post on GitHub is in French.
 
 Read `.claude/review-common.md` first and follow it: it holds the rules, steps and posting format shared with `/security-review-pr`. Sections C1 to C5 refer to it.
 
