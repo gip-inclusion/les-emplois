@@ -44,6 +44,19 @@
             <div class="s-section__row row">
                 <div class="s-section__col col-12">
                     <div class="c-form">
+                        {% component_info c_info__summary=c_info__summary c_info__detail=c_info__detail extra_classes="mb-3 mb-md-4" %}
+                            {% fragment as c_info__summary %}
+                                Pourquoi cette demande ?
+                            {% endfragment %}
+                            {% fragment as c_info__detail %}
+                                <p>
+                                    La double authentification protège l’accès au compte par un code généré sur le téléphone de l’utilisateur. Georges REMI indique <strong>ne plus avoir accès à son application d’authentification ou à l’appareil</strong> sur lequel elle était installée (téléphone perdu, changé ou réinitialisé).
+                                </p>
+                                <p>
+                                    Sans votre validation, il ne peut plus se connecter. Une demande frauduleuse permettrait en revanche à un tiers de prendre le contrôle de son compte.
+                                </p>
+                            {% endfragment %}
+                        {% endcomponent_info %}
                         <h2 class="h3">Détails de la demande</h2>
                         {% if is_pending %}
                             {% component_alert content=content variant="info" %}
