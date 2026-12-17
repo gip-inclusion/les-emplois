@@ -164,6 +164,15 @@ class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
     def can_view_external(self):
         return can_view_external_actions(self.object, self.request)
 
+    @cached_property
+    def latest_contract(self):
+        contracts = self.get_contracts()
+        if self.request.from_authorized_prescriber:
+            return contracts.first()
+        if self.request.from_employer and self.request.current_organization.is_subject_to_iae_rules:
+            return contracts.filter(company=self.request.current_organization).first()
+        return None
+
     @property
     def active_tab(self):
         active_tab = self.request.GET.get("tab")
@@ -257,6 +266,8 @@ class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
                 latest_contract = next(
                     filter(lambda c: c.company == self.request.current_organization, contracts), None
                 )
+        # Avoid an unnecessary recomputation of the latest contract
+        self.latest_contract = latest_contract
 
         return {
             "can_view_contracts": can_view_contracts,
@@ -474,7 +485,6 @@ class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
         # with a valid approval or ends soon. All the contracts are fetched to avoid
         # an extra query if the job tab gets loaded.
         contracts_context = self.get_contracts_context()
-        latest_contract = contracts_context["latest_contract"]
 
         # Check if a pro support report has been filled for the latest contract if need be.
         # If not, a banner will be displayed for authorized prescribers and the employer.
@@ -482,26 +492,30 @@ class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
         can_view_report = False
         can_fill_report = False
         can_ask_for_report = False
-        if latest_contract:
-            if (self.approval and self.approval.is_valid and latest_contract.has_ended) or latest_contract.ends_soon:
+        if self.latest_contract:
+            if (
+                self.approval and self.approval.is_valid and self.latest_contract.has_ended
+            ) or self.latest_contract.ends_soon:
                 pro_support_report = (
                     ProSupportReport.objects.covering_contract_end_date()
-                    .filter(job_seeker=self.object, contract=latest_contract)
+                    .filter(job_seeker=self.object, contract=self.latest_contract)
                     .order_by("-contract_end_date")
                     .first()
                 )
                 if pro_support_report:
                     can_view_report = can_view_pro_support_report(self.request, pro_support_report)
                 else:
-                    can_fill_report = bool(self.request.from_employer and latest_contract.end_date)
-                    can_ask_for_report = bool(self.request.from_authorized_prescriber and latest_contract.end_date)
+                    can_fill_report = bool(self.request.from_employer and self.latest_contract.end_date)
+                    can_ask_for_report = bool(
+                        self.request.from_authorized_prescriber and self.latest_contract.end_date
+                    )
 
         # If `latest_contract` is None but the job seeker has a valid approval,
         # we need to figure out if the job seeker has been hired elsewhere.
         # We consider the job seeker has no ongoing contract if their last accepted job application
         # is more than 2 months old and no contract has been received from the ASP.
         planned_hiring_date = None
-        if self.approval and self.approval.is_valid and not latest_contract:
+        if self.approval and self.approval.is_valid and not self.latest_contract:
             two_months_ago = timezone.now() - relativedelta(months=2)
             most_recently_accepted_jobapp = (
                 self.object.job_applications.accepted()
@@ -528,10 +542,10 @@ class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
                     and pending_prolongation_request.prescriber_organization_id != self.request.current_organization.pk
                 ):
                     pending_prolongation_request = None
-            if latest_contract:
+            if self.latest_contract:
                 # If the latest contract has ended and another contract has not
                 # yet began, the approval should be suspended if not already.
-                if latest_contract.has_ended and not next_contract_started:
+                if self.latest_contract.has_ended and not next_contract_started:
                     user_should_suspend_approval = (
                         self.request.from_employer
                         and self.approval.can_be_suspended_by_siae(self.request.current_organization)
@@ -543,13 +557,13 @@ class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
                 # a prolongation of the approval should be suggested.
                 elif (
                     self.approval.expires_soon
-                    and latest_contract.end_date
-                    and self.approval.end_at < latest_contract.end_date
+                    and self.latest_contract.end_date
+                    and self.approval.end_at < self.latest_contract.end_date
                 ):
                     user_should_prolong_approval = self.request.from_employer and self.approval.can_be_prolonged
                     if user_should_prolong_approval:
                         approval_contract_gap_display = get_human_readable_estimate(
-                            get_timedelta(self.approval.end_at, latest_contract.end_date)
+                            get_timedelta(self.approval.end_at, self.latest_contract.end_date)
                         ).lower()
             # If there is no hiring date in sight or the next contract hasn't
             # started yet, the approval should be suspended if possible.
