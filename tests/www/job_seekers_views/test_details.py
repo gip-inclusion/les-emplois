@@ -21,6 +21,7 @@ from pytest_django.asserts import (
     assertInHTML,
     assertNotContains,
     assertNotInHTML,
+    assertNumQueries,
     assertRedirects,
     assertTemplateNotUsed,
     assertTemplateUsed,
@@ -46,12 +47,14 @@ from tests.companies.factories import (
     CompanyFactory,
     CompanyMembershipFactory,
     ContractFactory,
+    JobDescriptionFactory,
     ProSupportReportFactory,
 )
 from tests.eligibility.factories import GEIQEligibilityDiagnosisFactory, IAEEligibilityDiagnosisFactory
 from tests.geo.factories import create_qpv
 from tests.insertion.factories import OrientationFactory
 from tests.job_applications.factories import JobApplicationFactory
+from tests.jobs.factories import create_test_romes_and_appellations
 from tests.prescribers.factories import PrescriberMembershipFactory, PrescriberOrganizationFactory
 from tests.rdv_insertion.factories import ParticipationFactory
 from tests.users.factories import (
@@ -2149,6 +2152,93 @@ class TestNavBar(BaseTestDetails):
         client.force_login(user)
         response = client.get(self.get_details_url(job_seeker))
         assert pretty_indented(parse_response_to_soup(response, selector="#informations-tab-title")) == snapshot
+
+
+@freeze_time("2026-12-18")
+class TestHtmx(BaseTestDetails):
+    @pytest.fixture(autouse=True)
+    def setup_method(self):
+        prescriber_organization = PrescriberOrganizationFactory(authorized=True)
+        self.user = PrescriberFactory(membership__organization=prescriber_organization)
+        self.job_seeker = JobSeekerFactory()
+        ApprovalFactory(user=self.job_seeker, start_at="2026-01-01", end_at="2027-12-31")
+        current_company = CompanyFactory(kind=CompanyKind.EI)
+        ContractFactory(job_seeker=self.job_seeker, start_date="2026-11-01", company=current_company)
+        ContractFactory(job_seeker=self.job_seeker, start_date="2026-01-01", end_date="2026-10-01")
+        create_test_romes_and_appellations(["N1101", "N1105"])
+        JobApplicationFactory(
+            sent_by_authorized_prescriber=True,
+            job_seeker=self.job_seeker,
+            to_company=current_company,
+            selected_jobs=[JobDescriptionFactory(company=current_company)],
+            sender=self.user,
+            sender_prescriber_organization=prescriber_organization,
+            with_job_seeker_assignment=True,
+            was_hired=True,
+            hiring_start_at="2026-11-01",
+        )
+        JobApplicationFactory(
+            sent_by_prescriber=True,
+            job_seeker=self.job_seeker,
+        )
+        JobApplicationFactory(
+            sent_by_another_employer=True,
+            job_seeker=self.job_seeker,
+        )
+        IAEEligibilityDiagnosisFactory(
+            job_seeker=self.job_seeker,
+            from_prescriber=True,
+            criteria_kinds=[AdministrativeCriteriaKind.RSA, AdministrativeCriteriaKind.ZRR],
+        )
+        GEIQEligibilityDiagnosisFactory(
+            job_seeker=self.job_seeker,
+            from_prescriber=True,
+            criteria_kinds=[AdministrativeCriteriaKind.AAH, AdministrativeCriteriaKind.PM],
+        )
+        JobSeekerAssignmentFactory(job_seeker=self.job_seeker)
+        OrientationFactory(
+            beneficiary=self.job_seeker,
+            sender=self.user,
+            sender_prescriber_organization=prescriber_organization,
+        )
+        OrientationFactory(beneficiary=self.job_seeker)
+
+    def test_htmx_sql_queries_for_job_tab(self, client):
+        client.force_login(self.user)
+
+        _ = client.get(
+            self.get_details_url(self.job_seeker, tab=random.choice(["diagnosis", "assignments", "informations"]))
+        )
+        with assertNumQueries(23):
+            _ = client.get(self.get_details_url(self.job_seeker), headers={"HX-Request": "true"})
+
+    def test_htmx_sql_queries_for_diagnosis_tab(self, client):
+        client.force_login(self.user)
+
+        _ = client.get(
+            self.get_details_url(self.job_seeker, tab=random.choice(["job", "assignments", "informations"]))
+        )
+        with assertNumQueries(27):
+            _ = client.get(self.get_details_url(self.job_seeker, tab="diagnosis"), headers={"HX-Request": "true"})
+
+    def test_htmx_sql_queries_for_assignments_tab(self, client):
+        client.force_login(self.user)
+
+        _ = client.get(self.get_details_url(self.job_seeker, tab=random.choice(["job", "diagnosis", "informations"])))
+        with assertNumQueries(21):
+            _ = client.get(self.get_details_url(self.job_seeker, tab="assignments"), headers={"HX-Request": "true"})
+
+    @pytest.mark.parametrize("tab", ["job", "diagnosis", "assignments"])
+    def test_tab_with_htmx_same_as_fresh_load(self, client, tab):
+        client.force_login(self.user)
+        other_tabs = list({"job", "diagnosis", "assignments"} - {tab})
+        response = client.get(self.get_details_url(self.job_seeker, tab=random.choice(other_tabs)))
+        simulated_page = parse_response_to_soup(response, selector="#main")
+        response = client.get(self.get_details_url(self.job_seeker, tab=tab), headers={"HX-Request": "true"})
+        update_page_with_htmx(simulated_page, f"#{tab}-tab-title", response)
+        response = client.get(self.get_details_url(self.job_seeker, tab=tab))
+        job_tab_simulated = simulated_page.select_one(f"#{tab}-tab")
+        assert job_tab_simulated == parse_response_to_soup(response, selector=f"#{tab}-tab")
 
 
 class TestLastAdvisor:
