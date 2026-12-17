@@ -419,6 +419,37 @@ class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
 
         return job_tab_context
 
+    def get_pro_support_report_for_latest_contract_context(self):
+        pro_support_report = None
+        can_view_report = False
+        can_fill_report = False
+        can_ask_for_report = False
+        # Look for a report if the latest contract ended and an approval
+        # is still valid or if the current contract if about to end.
+        if (
+            getattr(self.approval, "is_valid", False)
+            and getattr(self.latest_contract, "has_ended", False)
+            or getattr(self.latest_contract, "ends_soon", False)
+        ):
+            pro_support_report = (
+                ProSupportReport.objects.covering_contract_end_date()
+                .filter(job_seeker=self.object, contract=self.latest_contract)
+                .order_by("-contract_end_date")
+                .first()
+            )
+            if pro_support_report:
+                can_view_report = can_view_pro_support_report(self.request, pro_support_report)
+            else:
+                can_fill_report = bool(self.request.from_employer and self.latest_contract.end_date)
+                can_ask_for_report = bool(self.request.from_authorized_prescriber and self.latest_contract.end_date)
+
+        return {
+            "pro_support_report": pro_support_report,
+            "can_view_report": can_view_report,
+            "can_fill_report": can_fill_report,
+            "can_ask_for_report": can_ask_for_report,
+        }
+
     def get_diagnosis_tab_context(self, context):
         # Pro support report
         latest_contract = context["latest_contract"]
@@ -488,27 +519,7 @@ class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
 
         # Check if a pro support report has been filled for the latest contract if need be.
         # If not, a banner will be displayed for authorized prescribers and the employer.
-        pro_support_report = None
-        can_view_report = False
-        can_fill_report = False
-        can_ask_for_report = False
-        if self.latest_contract:
-            if (
-                self.approval and self.approval.is_valid and self.latest_contract.has_ended
-            ) or self.latest_contract.ends_soon:
-                pro_support_report = (
-                    ProSupportReport.objects.covering_contract_end_date()
-                    .filter(job_seeker=self.object, contract=self.latest_contract)
-                    .order_by("-contract_end_date")
-                    .first()
-                )
-                if pro_support_report:
-                    can_view_report = can_view_pro_support_report(self.request, pro_support_report)
-                else:
-                    can_fill_report = bool(self.request.from_employer and self.latest_contract.end_date)
-                    can_ask_for_report = bool(
-                        self.request.from_authorized_prescriber and self.latest_contract.end_date
-                    )
+        pro_support_report_for_latest_contract_context = self.get_pro_support_report_for_latest_contract_context()
 
         # If `latest_contract` is None but the job seeker has a valid approval,
         # we need to figure out if the job seeker has been hired elsewhere.
@@ -595,10 +606,6 @@ class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
             "approval": self.approval,
             "ApprovalStatus": ApprovalStatus,
             "planned_hiring_date": planned_hiring_date,
-            "pro_support_report": pro_support_report,
-            "can_view_report": can_view_report,
-            "can_fill_report": can_fill_report,
-            "can_ask_for_report": can_ask_for_report,
             "pending_prolongation_request": pending_prolongation_request,
             "user_should_suspend_approval": user_should_suspend_approval,
             "user_should_prolong_approval": user_should_prolong_approval,
@@ -611,6 +618,7 @@ class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
             "services_search_url": build_services_search_url(self.request, job_seeker=self.object),
             **eligibility_diagnosis_context,
             **contracts_context,
+            **pro_support_report_for_latest_contract_context,
         }
 
         if self.active_tab == "job":

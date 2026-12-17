@@ -11450,6 +11450,7 @@
         'origin': list([
           'ApprovalQuerySet.first[<site-packages>/django/db/models/query.py]',
           'JobSeekerDetailView.approval[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_pro_support_report_for_latest_contract_context[www/job_seekers_views/views.py]',
           'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
@@ -11483,6 +11484,7 @@
         'origin': list([
           'ApprovalQuerySet.first[<site-packages>/django/db/models/query.py]',
           'JobSeekerDetailView.approval[www/job_seekers_views/views.py]',
+          'JobSeekerDetailView.get_pro_support_report_for_latest_contract_context[www/job_seekers_views/views.py]',
           'JobSeekerDetailView.get_context_data[www/job_seekers_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
