@@ -80,6 +80,12 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }} # comments are authored by `github-actions[bot]`
+          # Shows the session report in the job summary, linked from the footer of the summary comment: each tool call (files
+          # read, subagents) with a truncated and redacted result, then cost and duration. Forks are excluded, so the input
+          # comes from people with write access. The repository is public, and so is this report: it stays off the security
+          # review, whose rejected candidates and attack paths must not be published. `show_full_output` would print the raw
+          # results.
+          display_report: "true"
           # Versioned prompt, see .claude/commands/review-pr.md
           prompt: "/review-pr ${{ github.event.pull_request.number }} ${{ github.event.pull_request.head.sha }} ${{ steps.revision.outputs.merge_base }}"
           # Read-only tools are granted by the command frontmatter. Inline comments are granted here only, scoped to the reviewed PR.
