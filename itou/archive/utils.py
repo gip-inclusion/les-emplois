@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from itou.approvals.models import Approval
 from itou.eligibility.models import EligibilityDiagnosis, GEIQEligibilityDiagnosis
+from itou.insertion.models import Orientation
 from itou.job_applications.models import JobApplication
 from itou.siae_evaluations.models import EvaluatedJobApplication
 from itou.users.models import User, UserKind
@@ -78,6 +79,9 @@ def inactive_jobseekers_without_recent_related_objects(inactive_since, notified,
         job_seeker_id=OuterRef("pk"),
     )
     evaluated_job_application = EvaluatedJobApplication.objects.filter(job_application__job_seeker_id=OuterRef("pk"))
+    recent_orientation = Orientation.objects.filter(
+        Q(created_at__gt=inactive_since) | Q(logs__timestamp__gt=inactive_since), beneficiary_id=OuterRef("pk")
+    )
 
     qs = (
         User.objects.filter(
@@ -92,6 +96,7 @@ def inactive_jobseekers_without_recent_related_objects(inactive_since, notified,
             ~Exists(recent_geiq_eligibility_diagnosis),
             ~Exists(recent_job_application),
             ~Exists(evaluated_job_application),
+            ~Exists(recent_orientation),
         )
         .order_by("date_joined", "pk")
     )

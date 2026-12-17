@@ -40,6 +40,8 @@ from itou.eligibility.models.geiq import (
 )
 from itou.eligibility.models.iae import EligibilityDiagnosis
 from itou.files.models import File
+from itou.insertion.enums import OrientationStatus
+from itou.insertion.models import OrientationTransitionLog
 from itou.institutions.models import InstitutionMembership
 from itou.job_applications.enums import JobApplicationState, SenderKind
 from itou.job_applications.models import JobApplication, JobApplicationTransitionLog
@@ -62,6 +64,7 @@ from tests.eligibility.factories import (
 )
 from tests.employee_record.factories import EmployeeRecordFactory
 from tests.files.factories import FileFactory
+from tests.insertion.factories import OrientationFactory
 from tests.institutions.factories import InstitutionMembershipFactory
 from tests.job_applications.factories import JobApplicationFactory
 from tests.prescribers.factories import PrescriberMembershipFactory, PrescriberOrganizationFactory
@@ -141,6 +144,9 @@ class TestNotifyInactiveJobseekersManagementCommand:
             job_application__approval__start_at=timezone.localdate() - relativedelta(years=3),
             job_application__approval__end_at=timezone.localdate() - INACTIVITY_PERIOD,
         )
+
+        # jobseeker_with_recent_orientation
+        OrientationFactory(beneficiary__joined_days_ago=DAYS_OF_INACTIVITY)
 
         # professional_without_recent_activity
         ProfessionalFactory(joined_days_ago=DAYS_OF_INACTIVITY)
@@ -411,6 +417,71 @@ class TestNotifyInactiveJobseekersManagementCommand:
             ordered=False,
         )
 
+    def test_notify_inactive_jobseekers_on_orientation_dates(self):
+        old_orientation_kwargs = {
+            "beneficiary__joined_days_ago": DAYS_OF_INACTIVITY,
+            "created_at": timezone.now() - relativedelta(days=DAYS_OF_INACTIVITY),
+        }
+        recent_orientation_kwargs = {
+            **old_orientation_kwargs,
+            "created_at": old_orientation_kwargs["created_at"] + relativedelta(days=1),
+        }
+        log_kwargs = {
+            "from_state": OrientationStatus.PENDING,
+            "to_state": OrientationStatus.ACCEPTED,
+        }
+
+        # old orientation without transition
+        old_orientation_without_log = OrientationFactory(**old_orientation_kwargs)
+
+        # old orientation with old transition
+        old_orientation_with_old_log = OrientationFactory(**old_orientation_kwargs)
+        OrientationTransitionLog.objects.create(
+            orientation=old_orientation_with_old_log,
+            timestamp=old_orientation_with_old_log.created_at,
+            **log_kwargs,
+        )
+
+        # old orientation with recent transition
+        old_orientation_with_recent_log = OrientationFactory(**old_orientation_kwargs)
+        OrientationTransitionLog.objects.create(
+            orientation=old_orientation_with_recent_log,
+            timestamp=old_orientation_with_recent_log.created_at + relativedelta(days=1),
+            **log_kwargs,
+        )
+
+        # recent orientation without transition
+        recent_orientation_without_log = OrientationFactory(**recent_orientation_kwargs)
+
+        # recent orientation with recent transition
+        recent_orientation_with_recent_log = OrientationFactory(**recent_orientation_kwargs)
+        OrientationTransitionLog.objects.create(
+            orientation=recent_orientation_with_recent_log,
+            timestamp=recent_orientation_with_recent_log.created_at,
+            **log_kwargs,
+        )
+
+        call_command("notify_inactive_jobseekers", wet_run=True)
+
+        assertQuerySetEqual(
+            User.objects.filter(kind=UserKind.JOB_SEEKER, upcoming_deletion_notified_at__isnull=False),
+            [
+                old_orientation_without_log.beneficiary,
+                old_orientation_with_old_log.beneficiary,
+            ],
+            ordered=False,
+        )
+
+        assertQuerySetEqual(
+            User.objects.filter(kind=UserKind.JOB_SEEKER, upcoming_deletion_notified_at__isnull=True),
+            [
+                old_orientation_with_recent_log.beneficiary,
+                recent_orientation_without_log.beneficiary,
+                recent_orientation_with_recent_log.beneficiary,
+            ],
+            ordered=False,
+        )
+
 
 class TestAnonymizeJobseekersManagementCommand:
     @pytest.mark.parametrize("suspended", [True, False])
@@ -491,6 +562,17 @@ class TestAnonymizeJobseekersManagementCommand:
             job_seeker__notified_days_ago=1,
         )
 
+        recent_orientation_of_inactive_jobseeker = OrientationFactory(
+            beneficiary__joined_days_ago=DAYS_OF_INACTIVITY,
+            beneficiary__notified_days_ago=1,
+            beneficiary__is_active=False,
+        )
+
+        recent_orientation_of_notified_jobseeker = OrientationFactory(
+            beneficiary__joined_days_ago=DAYS_OF_INACTIVITY,
+            beneficiary__notified_days_ago=1,
+        )
+
         recent_approval_of_notified_jobseeker = ApprovalFactory(
             user__joined_days_ago=DAYS_OF_INACTIVITY, user__notified_days_ago=1
         )
@@ -529,6 +611,8 @@ class TestAnonymizeJobseekersManagementCommand:
                 notified_jobseeker_with_recent_date_joined,
                 recent_job_application_of_inactive_jobseeker.job_seeker,
                 recent_job_application_of_notified_jobseeker.job_seeker,
+                recent_orientation_of_inactive_jobseeker.beneficiary,
+                recent_orientation_of_notified_jobseeker.beneficiary,
                 recent_approval_of_notified_jobseeker.user,
                 approval_ending_after_grace_period_of_notified_jobseeker.user,
                 recent_eligibility_diagnosis_of_notified_jobseeker.job_seeker,
