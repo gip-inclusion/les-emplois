@@ -3214,9 +3214,9 @@ slippers==0.8.0 \
     --hash=sha256:16a25333929a787c63d5e657184cc11c43615452ebac52cab8a269940bef6206 \
     --hash=sha256:75f9e9a0a524f22d5d5a4d76e7cac76da2cd9b2cbbd4626a47ff1688afb45093
     # via -r base.txt
-soupsieve==4.1.4 \
-    --hash=sha256:03bbb16915c1e13a4746fdc84a97e5999888aae3208516604d7bfc786aba0aef \
-    --hash=sha256:9f12cb9fabef3bbde8eea07539412512960fe2320d67834b3c5be71d9aea522f
+soupsieve==4.1.5 \
+    --hash=sha256:dc826c879da19a5f4bac5bc326dbf02972eaae9fb63da33737ffa176112e073e \
+    --hash=sha256:ecf116ecab8a6e45683751760e7b0808a830695ee0323ccb297bb25cb2f40646
     # via beautifulsoup4
 sqlparse==0.6.1 \
     --hash=sha256:3be5a72d04c873d690d7c6dedd33d6fae2ef82759881ceec02fc2efd0cba564f \
