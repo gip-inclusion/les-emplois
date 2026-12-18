@@ -1,0 +1,27 @@
+<script nonce="{{ csp_nonce }}">
+    var _paq = _paq || [];
+    _paq.push(['AbTesting::create', {
+        name: 'ServicesSearchSuggestedThematicsDropdown', // the name is the same in both environments
+        percentage: 100,
+        includedTargets: [{
+            "attribute": "url",
+            "type": "any",
+            "inverted": "0",
+            "value": ""
+        }],
+        excludedTargets: [],
+        variations: [{
+            name: 'original',
+            activate: function(event) {}
+        }, {
+            name: 'NoSuggestions',
+            activate: function(event) {
+                $('#keyword-dropdown .dropdown-indicator').html('<input type="hidden" name="no_suggestion" value="on">');
+                $('#keyword-dropdown').addClass('d-none');
+            }
+        }],
+        trigger: function() {
+            return true;
+        }
+    }]);
+</script>

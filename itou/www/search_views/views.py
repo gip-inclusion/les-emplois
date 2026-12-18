@@ -518,6 +518,7 @@ def search_services_results(request, template_name="search/services/results.html
         "loc": loc,
         "keyword": keyword,
         "display_dropdown": display_dropdown,
+        "no_suggestion": "no_suggestion" in request.GET,
         "display_funding_labels_filter": display_funding_labels_filter,
         "refresh_funding_labels_filter": _must_refresh_funding_labels_filter(request),
         "results": results,
@@ -538,7 +539,7 @@ def search_services_results(request, template_name="search/services/results.html
 def search_services_dropdown(request):
     if not request.htmx:
         raise Http404
-    context = {}
+    context = {"no_suggestion": "no_suggestion" in request.GET}
     data = request.GET.copy()
     if data.get("keyword"):
         [keyword] = data.pop("keyword")
