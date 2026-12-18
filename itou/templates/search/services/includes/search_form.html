@@ -28,12 +28,16 @@
                    hx-get="{% url "search:services_dropdown" %}"
                    hx-trigger="input changed delay:.5s"
                    hx-target="#keyword-dropdown"
+                   hx-include="[name='no_suggestion']"
                    hx-indicator="#keyword-dropdown .dropdown-indicator"
                    hx-swap="outerHTML">
             {% partialdef keyword-dropdown inline %}
-                <div class="dropdown-menu{% if request.htmx|default:False %} show{% endif %}" id="keyword-dropdown">
+                <div class="dropdown-menu{% if no_suggestion|default:False %} d-none{% elif request.htmx|default:False %} show{% endif %}"
+                     id="keyword-dropdown">
                     <div class="dropdown-indicator">
-                        {% if display_dropdown|default:False %}
+                        {% if no_suggestion|default:False %}
+                            <input type="hidden" name="no_suggestion" value="on">
+                        {% elif display_dropdown|default:False %}
                             <fieldset>
                                 <legend class="dropdown-header">Recherche par mot-clé</legend>
                                 <ul class="list-unstyled mb-0">

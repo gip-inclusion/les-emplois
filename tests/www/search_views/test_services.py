@@ -669,6 +669,18 @@ class TestSearchServices:
         link = parse_response_to_soup(response, "a[aria-label='Réinitialiser les filtres actifs']")
         assert link["href"] == "?keyword=v%C3%A9hicule&thematics=mobilite--acceder-a-un-vehicule"
 
+    def test_search_no_suggestion(self, client):
+        ServiceFactory(name="Service de formation")
+        Service.include_inactive.update_search_index()
+
+        response = client.get(self.URL, {"keyword": "formation"})
+        assertContains(response, "Service de formation")
+        assertContains(response, "Recherche par mot-clé")
+
+        response = client.get(self.URL, {"keyword": "formation", "no_suggestion": "on"})
+        assertContains(response, "Service de formation")
+        assertNotContains(response, "Recherche par mot-clé")
+
     @pytest.mark.parametrize("keyword", [KEYWORD, "fle"], ids=["keyword_long_enoug", "short_keyword_matches_synonym"])
     def test_search_keyword_dropdown_htmx(self, client, htmx_client, keyword):
         """
@@ -737,6 +749,19 @@ class TestSearchServicesDropdown:
 
         assertContains(response, expected)
         assertNotContains(response, keyword)
+
+    def test_no_suggestion(self, client):
+        headers = {"HX-Request": "true"}
+        hidden_input = '<input type="hidden" name="no_suggestion" value="on">'
+
+        response = client.get(self.get_url(data={"keyword": "abcd"}), headers=headers)
+        assertContains(response, "Recherche par mot-clé")
+        assertNotContains(response, hidden_input)
+
+        response = client.get(self.get_url(data={"keyword": "abcd", "no_suggestion": "on"}), headers=headers)
+        assertNotContains(response, "Recherche par mot-clé")
+        assertContains(response, hidden_input)
+        assertContains(response, 'class="dropdown-menu d-none"')
 
     def test_display_5_categories_at_most(self, client):
         headers = {"HX-Request": "true"}

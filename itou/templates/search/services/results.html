@@ -34,7 +34,7 @@
                 {% if job_seeker.public_id %}
                     <input type="hidden" name="job_seeker_public_id" value="{{ job_seeker.public_id }}">
                 {% endif %}
-                {% include "search/services/includes/search_form.html" with form=form is_home=False display_dropdown=display_dropdown only %}
+                {% include "search/services/includes/search_form.html" with form=form is_home=False display_dropdown=display_dropdown no_suggestion=no_suggestion only %}
             </form>
         </div>
     </div>
@@ -93,6 +93,7 @@
 
 {% block script %}
     {{ block.super }}
+    {% include "search/services/includes/matomo_ab_test.html" with csp_nonce=csp_nonce only %}
     <script src='{% static "js/htmx_compat.js" %}'></script>
     <script src='{% static "js/htmx_dropdown_filter.js" %}'></script>
     <script src='{% static "js/services_search_dropdown.js" %}'></script>

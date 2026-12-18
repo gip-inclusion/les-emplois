@@ -471,7 +471,7 @@
          </i>
         </label>
         <div class="dropdown w-100">
-         <input autocomplete="off" class="form-control" hx-get="/search/services/dropdown" hx-indicator="#keyword-dropdown .dropdown-indicator" hx-swap="outerHTML" hx-target="#keyword-dropdown" hx-trigger="input changed delay:.5s" id="id_services_keyword" name="keyword" placeholder="Mot-clé, nom de structure, thématique" type="text" value=""/>
+         <input autocomplete="off" class="form-control" hx-get="/search/services/dropdown" hx-include="[name='no_suggestion']" hx-indicator="#keyword-dropdown .dropdown-indicator" hx-swap="outerHTML" hx-target="#keyword-dropdown" hx-trigger="input changed delay:.5s" id="id_services_keyword" name="keyword" placeholder="Mot-clé, nom de structure, thématique" type="text" value=""/>
          <div class="dropdown-menu" id="keyword-dropdown">
           <div class="dropdown-indicator">
           </div>
