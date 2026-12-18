@@ -41,12 +41,7 @@ from itou.files.models import save_file
 from itou.job_applications.enums import JobApplicationState
 from itou.job_applications.models import JobApplication
 from itou.utils import constants as global_constants
-from itou.utils.db import (
-    ExclusionViolationError,
-    UniqueViolationError,
-    maybe_exclusion_violation,
-    maybe_unique_violation,
-)
+from itou.utils.db import ExclusionViolationError, maybe_exclusion_violation
 from itou.utils.pagination import ItouPaginator, pager
 from itou.utils.perms.company import get_current_company_or_404
 from itou.utils.perms.prescriber import get_current_org_or_404, is_authorized_ft_prescriber
@@ -595,26 +590,43 @@ class ProlongationRequestShowView(ReadonlyViewMixin, ProlongationRequestViewMixi
     template_name = "approvals/prolongation_requests/show.html"
 
 
-class ProlongationRequestGrantView(ProlongationRequestViewMixin, View):
-    http_method_names = ["post"]
+class ProlongationRequestProcessViewMixin(ProlongationRequestViewMixin):
+    """Mixin for views processing (granting or denying) a prolongation request.
 
-    def post(self, request, *args, **kwargs):
-        if self.prolongation_request.status == approvals_enums.ProlongationRequestStatus.GRANTED:
-            messages.success(
+    A prolongation request is processed only once: when it is no longer pending, the view redirects without
+    changing it, even if the page the user comes from still offered to process it.
+    """
+
+    decision = None
+
+    def get_prolongation_request_queryset(self):
+        # Lock the prolongation request until the end of the transaction: a concurrent decision waits for this one,
+        # then sees the new status
+        return super().get_prolongation_request_queryset().select_for_update(of=("self",), no_key=True)
+
+    def dispatch(self, request, *args, **kwargs):
+        status = self.prolongation_request.status
+        if status != approvals_enums.ProlongationRequestStatus.PENDING:
+            messages.add_message(
                 request,
+                messages.SUCCESS if status == self.decision else messages.ERROR,
                 f"La prolongation de {self.prolongation_request.approval.user.get_inverted_full_name()} "
-                "a déjà été acceptée.",
+                f"a déjà été {self.prolongation_request.get_status_display().lower()}.",
                 extra_tags="toast",
             )
             return HttpResponseRedirect(reverse("approvals:prolongation_requests_list"))
+        return super().dispatch(request, *args, **kwargs)
 
+
+class ProlongationRequestGrantView(ProlongationRequestProcessViewMixin):
+    http_method_names = ["post"]
+    decision = approvals_enums.ProlongationRequestStatus.GRANTED
+
+    def post(self, request, *args, **kwargs):
         try:
-            with (
-                maybe_exclusion_violation(Prolongation, "exclude_prolongation_overlapping_dates"),
-                maybe_unique_violation(Prolongation, "approvals_prolongation_request_id_key"),
-            ):
+            with maybe_exclusion_violation(Prolongation, "exclude_prolongation_overlapping_dates"):
                 self.prolongation_request.grant(request.user)
-        except (ExclusionViolationError, UniqueViolationError) as e:
+        except ExclusionViolationError as e:
             messages.error(request, str(e), extra_tags="toast")
             return HttpResponseRedirect(
                 reverse(
@@ -637,7 +649,8 @@ def _show_proposed_actions_form(wizard):
     return cleaned_data.get("reason") == approvals_enums.ProlongationRequestDenyReason.IAE
 
 
-class ProlongationRequestDenyView(ProlongationRequestViewMixin, NamedUrlSessionWizardView):
+class ProlongationRequestDenyView(ProlongationRequestProcessViewMixin, NamedUrlSessionWizardView):
+    decision = approvals_enums.ProlongationRequestStatus.DENIED
     template_name = "approvals/prolongation_requests/deny.html"
     form_list = [
         ("reason", ProlongationRequestDenyInformationReasonForm),
