@@ -129,7 +129,8 @@ def test_orientation_wizard_happy_path(client, snapshot, mailoutbox):
         {
             "referent_last_name": "Dupont",
             "referent_first_name": "Jean",
-            "referent_phone": "0612345678",
+            "referent_phone_0": "FR",
+            "referent_phone_1": "0612345678",
             "referent_email": "jean@example.com",
         },
     )
@@ -168,7 +169,7 @@ def test_orientation_wizard_happy_path(client, snapshot, mailoutbox):
     assert orientation.referent_first_name == "Jean"
     assert orientation.referent_last_name == "Dupont"
     assert orientation.referent_email == "jean@example.com"
-    assert orientation.referent_phone == "0612345678"
+    assert orientation.referent_phone == "+33 6 12 34 56 78"
     assert orientation.data_protection_commitment is True
     assertQuerySetEqual(
         orientation.documents.all(),

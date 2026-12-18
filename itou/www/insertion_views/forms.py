@@ -11,7 +11,7 @@ from itou.users.enums import UserKind
 from itou.users.models import User
 from itou.utils.constants import MB
 from itou.utils.perms.utils import can_view_personal_information
-from itou.utils.phone import normalize_phone_number
+from itou.utils.phone import CustomSplitPhoneNumberField
 from itou.utils.templatetags.str_filters import mask_unless
 
 
@@ -95,12 +95,7 @@ class OrientationConformityForm(forms.Form):
 class OrientationReferentForm(forms.Form):
     referent_last_name = forms.CharField(required=True, label="Nom")
     referent_first_name = forms.CharField(required=True, label="Prénom")
-    referent_phone = forms.CharField(
-        required=True,
-        label="Téléphone",
-        help_text="Ex : 0123456789",
-        widget=forms.TextInput(attrs={"type": "tel"}),
-    )
+    referent_phone = CustomSplitPhoneNumberField(required=True, label="Téléphone")
     referent_email = forms.EmailField(required=True, label="Adresse e-mail", help_text="Ex : mail@domaine.fr")
     orientation_reason = forms.CharField(
         required=False,
@@ -112,12 +107,6 @@ class OrientationReferentForm(forms.Form):
         ),
         widget=forms.Textarea(attrs={"rows": 4}),
     )
-
-    def clean_referent_phone(self):
-        phone = self.cleaned_data["referent_phone"]
-        if normalized_phone := normalize_phone_number(phone):
-            return normalized_phone
-        raise ValidationError("Saisissez un numéro de téléphone valide à 10 chiffres.")
 
 
 class OrientationDocumentsForm(forms.Form):
