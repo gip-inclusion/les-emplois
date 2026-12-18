@@ -35,7 +35,7 @@ from itou.companies.models import Company, CompanyMembership, JobDescription, Pr
 from itou.eligibility.enums import AdministrativeCriteriaLevel
 from itou.eligibility.models import AdministrativeCriteria, EligibilityDiagnosis, SelectedAdministrativeCriteria
 from itou.geiq_assessments.models import Assessment, AssessmentInstitutionLink, EmployeeContract
-from itou.insertion.models import MobilizationEmail, MobilizationEvent, Orientation, Service
+from itou.insertion.models import MobilizationEmail, MobilizationEvent, Orientation, Service, ServiceSearch
 from itou.institutions.models import Institution, InstitutionMembership
 from itou.job_applications.enums import JobApplicationState, Origin, RefusalReason, SenderKind
 from itou.job_applications.models import JobApplication, JobApplicationTransitionLog
@@ -68,6 +68,7 @@ from itou.metabase.tables import (
     rome_codes,
     selected_jobs,
     services,
+    services_searches,
     suspensions,
     users,
 )
@@ -160,6 +161,7 @@ class Command(BaseCommand):
             "job_seeker_assignments": self.populate_job_seeker_assignments,
             "pro_support_reports": self.populate_pro_support_reports,
             "services": self.populate_services,
+            "services_searches": self.populate_services_searches,
             "mobilization_emails": self.populate_mobilization_emails,
             "mobilization_events": self.populate_mobilization_events,
             "orientations": self.populate_orientations,
@@ -701,6 +703,12 @@ class Command(BaseCommand):
     def populate_services(self):
         queryset = Service.include_inactive.all().select_related("structure", "source", "insee_city")
         metabase_db.populate_table(services.TABLE, batch_size=100_000, querysets=[queryset], schema="raw_emplois")
+
+    def populate_services_searches(self):
+        queryset = ServiceSearch.objects.all().select_related("user")
+        metabase_db.populate_table(
+            services_searches.TABLE, batch_size=100_000, querysets=[queryset], schema="raw_emplois"
+        )
 
     def populate_mobilization_emails(self):
         queryset = MobilizationEmail.objects.all().select_related("sender", "service")
