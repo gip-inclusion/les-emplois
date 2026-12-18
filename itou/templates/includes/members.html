@@ -1,3 +1,4 @@
+{% load components %}
 {% load str_filters %}
 
 <p class="mb-0">
@@ -87,5 +88,6 @@
     </div>
     {% include "includes/pagination.html" with page=page_obj %}
 {% else %}
-    <p>Aucun collaborateur pour cette structure.</p>
+    {% component_box_no_results title="Aucun collaborateur pour cette structure." extra_classes="mt-3 mt-md-4 mb-3" %}
+    {% endcomponent_box_no_results %}
 {% endif %}

@@ -17,9 +17,7 @@ from tests.users.factories import (
 
 
 NO_INFO_MARKUP = "<strong>Oups ! Aucune information en vue !</strong>"
-YOUR_ORGA_EMPTY_MARKUP = """<i>Vous n’avez pas encore renseigné d’informations
-           <br class="d-none d-lg-inline">
-           à propos de votre organisation.</i>"""
+YOUR_ORGA_EMPTY_MARKUP = "<i>Vous n’avez pas encore renseigné d’informations à propos de votre organisation.</i>"
 ADMIN_ORGA_EMPTY_MARKUP = "<i>L'administrateur n’a pas encore renseigné l’activité de l’organisation.</i>"
 
 PUBLIC_PAGE_MARKUP = "<span>Voir la fiche publique</span>"

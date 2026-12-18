@@ -52,6 +52,80 @@ def test_matomo_event(snapshot):
     assert pretty_indented(template.render(Context({}))) == snapshot
 
 
+class TestBoxNoResults:
+    def test_title_only(self):
+        template = Template(
+            '{% load components %}{% component_box_no_results title="Aucun résultat" %}'
+            "{% endcomponent_box_no_results %}"
+        )
+
+        html = template.render(Context({}))
+
+        assert "<strong>Aucun résultat</strong>" in html
+        assert 'alt=""' in html
+        assert "<i>" not in html
+        assert "<a " not in html
+
+    def test_extra_classes(self):
+        template = Template(
+            '{% load components %}{% component_box_no_results title="Aucun résultat" extra_classes="mb-3" %}'
+            "{% endcomponent_box_no_results %}"
+        )
+
+        assert 'justify-content-center mb-3"' in template.render(Context({}))
+
+    def test_optional_fragments(self):
+        template = Template(
+            """
+            {% load components %}
+            {% component_box_no_results title=title description=description cta_label=cta_label cta_url=cta_url %}
+                {% fragment as title %}Aucun résultat pour {{ query }}{% endfragment %}
+                {% fragment as description %}Modifiez vos critères.{% endfragment %}
+            {% endcomponent_box_no_results %}
+            """
+        )
+
+        html = template.render(
+            Context({"query": "<test>", "cta_label": "Modifier la recherche", "cta_url": "/recherche"})
+        )
+
+        assert "<strong>Aucun résultat pour &lt;test&gt;</strong>" in html
+        assert "<i>Modifiez vos critères.</i>" in html
+        assert 'class="btn btn-outline-primary"' in html
+        assert 'href="/recherche"' in html
+        assert "Modifier la recherche" in html
+        assert "btn-ico" not in html
+
+    def test_link_with_icon(self):
+        template = Template(
+            '{% load components %}{% component_box_no_results title="Aucun résultat" '
+            'cta_label="Modifier la recherche" cta_url="/recherche" cta_icon="ri-search-line" %}'
+            "{% endcomponent_box_no_results %}"
+        )
+
+        html = template.render(Context({}))
+
+        assert 'class="btn btn-outline-primary btn-ico"' in html
+        assert '<i class="ri-search-line ri-lg" aria-hidden="true"></i>' in html
+        assert "<span>Modifier la recherche</span>" in html
+
+    def test_title_is_required(self):
+        template = Template("{% load components %}{% component_box_no_results %}{% endcomponent_box_no_results %}")
+
+        with pytest.raises(ValueError, match="component_box_no_results requires a title"):
+            template.render(Context({}))
+
+    @pytest.mark.parametrize("cta", [{"cta_label": "Modifier"}, {"cta_url": "/recherche"}])
+    def test_link_requires_label_and_url(self, cta):
+        template = Template(
+            '{% load components %}{% component_box_no_results title="Aucun résultat" '
+            "cta_label=cta_label cta_url=cta_url %}{% endcomponent_box_no_results %}"
+        )
+
+        with pytest.raises(ValueError, match="requires both cta_label and cta_url"):
+            template.render(Context({"cta_label": None, "cta_url": None, **cta}))
+
+
 class TestButtonsForm:
     def test_itou_buttons_form(self, snapshot):
         template = Template("{% load buttons_form %}{% itou_buttons_form %}")

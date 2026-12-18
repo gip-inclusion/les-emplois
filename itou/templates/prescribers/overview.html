@@ -60,43 +60,22 @@
                         </div>
                         <div class="row">
                             <div class="col-12 col-xxl-8 col-xxxl-9 order-2 order-xxl-1">
-                                <div class="c-box h-100 {% if not organization.description %}d-flex align-items-center justify-content-center{% endif %}">
-                                    {% if organization.description %}
+                                {% if not organization.description %}
+                                    {% component_box_no_results title=has_title description=has_description cta_label=has_cta_label cta_url=has_cta_url cta_icon=has_cta_icon cta_class="btn-primary btn-sm" extra_classes="h-100" %}
+                                        {% fragment as has_title %}Oups ! Aucune information en vue !{% endfragment %}
+                                        {% fragment as has_description %}{% if organization.kind != PrescriberOrganizationKind.FT %}{% if can_edit %}Vous n’avez pas encore renseigné d’informations à propos de votre organisation.{% else %}L'administrateur n’a pas encore renseigné l’activité de l’organisation.{% endif %}{% endif %}{% endfragment %}
+                                        {% fragment as has_cta_label %}{% if organization.kind != PrescriberOrganizationKind.FT and can_edit %}Modifier{% endif %}{% endfragment %}
+                                        {% fragment as has_cta_url %}{% if organization.kind != PrescriberOrganizationKind.FT and can_edit %}{% url 'prescribers_views:edit_organization' %}?back_url={{ request.get_full_path|urlencode }}{% endif %}{% endfragment %}
+                                        {% fragment as has_cta_icon %}ri-pencil-line{% endfragment %}
+                                    {% endcomponent_box_no_results %}
+                                {% else %}
+                                    <div class="c-box h-100">
                                         <article>
                                             <h3>Son activité</h3>
                                             {{ organization.description|markdownify }}
                                         </article>
-                                    {% else %}
-                                        <div class="text-center">
-                                            <img class="img-fluid"
-                                                 src="{% static 'img/illustration-card-no-result.png' %}"
-                                                 alt=""
-                                                 loading="lazy">
-                                            <p class="mb-0 mt-3">
-                                                <strong>Oups ! Aucune information en vue !</strong>
-                                            </p>
-                                            {% if organization.kind != PrescriberOrganizationKind.FT %}
-                                                {% if can_edit %}
-                                                    <p>
-                                                        <i>Vous n’avez pas encore renseigné d’informations
-                                                            <br class="d-none d-lg-inline">
-                                                            à propos de votre organisation.
-                                                        </i>
-                                                    </p>
-                                                    <a class="btn btn-sm btn-primary btn-ico"
-                                                       href="{% url 'prescribers_views:edit_organization' %}?back_url={{ request.get_full_path|urlencode }}">
-                                                        <i class="ri-pencil-line ri-lg" aria-hidden="true"></i>
-                                                        <span>Modifier</span>
-                                                    </a>
-                                                {% else %}
-                                                    <p>
-                                                        <i>L'administrateur n’a pas encore renseigné l’activité de l’organisation.</i>
-                                                    </p>
-                                                {% endif %}
-                                            {% endif %}
-                                        </div>
-                                    {% endif %}
-                                </div>
+                                    </div>
+                                {% endif %}
 
                                 {% component_info c_info__summary=c_info__summary c_info__detail=c_info__detail extra_classes="mt-3 mt-lg-4" %}
                                     {% fragment as c_info__summary %}

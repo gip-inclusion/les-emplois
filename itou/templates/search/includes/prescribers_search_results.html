@@ -1,3 +1,5 @@
+{% load components %}
+
 <div id="prescribers-search-results">
     {% for prescriber_org in prescriber_orgs_page %}
         <div class="c-box c-box--results has-one-link-inside mb-3 mb-md-4">
@@ -40,17 +42,15 @@
             </div>
         </div>
     {% empty %}
-        <div class="c-box c-box--results mb-3 mb-md-4">
-            <div class="c-box--results__body">
-                <p class="mb-0">
-                    {% if form.is_bound %}
-                        Aucun résultat avec les filtres actuels.
-                    {% else %}
-                        Renseignez une ville pour lancer la recherche.
-                    {% endif %}
-                </p>
-            </div>
-        </div>
+        {% component_box_no_results title=has_title extra_classes="mb-3 mb-md-4" %}
+            {% fragment as has_title %}
+                {% if form.is_bound %}
+                    Aucun résultat avec les filtres actuels.
+                {% else %}
+                    Renseignez une ville pour lancer la recherche.
+                {% endif %}
+            {% endfragment %}
+        {% endcomponent_box_no_results %}
     {% endfor %}
 
     {% include "includes/pagination.html" with page=prescriber_orgs_page boost=True boost_target="#prescribers-search-results" boost_indicator="#prescribers-search-results" request=request only %}

@@ -1,3 +1,4 @@
+{% load components %}
 {% load humanize %}
 {% load str_filters %}
 
@@ -49,17 +50,15 @@
                     </div>
                 {% endwith %}
             {% empty %}
-                <div class="c-box c-box--results mb-3 mb-md-4">
-                    <div class="c-box--results__body">
-                        <p class="mb-0">
-                            {% if filter_form.has_changed %}
-                                Aucun résultat avec les filtres actuels.
-                            {% else %}
-                                Aucun élément dans l’annuaire.
-                            {% endif %}
-                        </p>
-                    </div>
-                </div>
+                {% component_box_no_results title=has_title extra_classes="mb-3 mb-md-4" %}
+                    {% fragment as has_title %}
+                        {% if filter_form.has_changed %}
+                            Aucun résultat avec les filtres actuels.
+                        {% else %}
+                            Aucun élément dans l’annuaire.
+                        {% endif %}
+                    {% endfragment %}
+                {% endcomponent_box_no_results %}
             {% endfor %}
             {% include "includes/pagination.html" with page=results request=request only %}
         </div>

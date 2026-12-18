@@ -122,7 +122,8 @@
                                 </table>
                             </div>
                         {% else %}
-                            <p>Aucune annexe financière associée à cette structure.</p>
+                            {% component_box_no_results title="Aucune annexe financière associée à cette structure." %}
+                            {% endcomponent_box_no_results %}
                         {% endif %}
                     </div>
                 </div>
