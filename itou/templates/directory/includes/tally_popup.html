@@ -22,7 +22,7 @@ doc: https://tally.so/help/popup-forms#0646a5f050464bfbb72b5b1d97de357f
             const data = document.currentScript.dataset;
             const formId = "RGyB44";
             const storageKey = `directory-tally-next-display-${data.userId}`;
-            const secondsBeforeShowingPopup = 3 * 60;
+            const secondsBeforeShowingPopup = 3;
             const hoursBeforeNextDisplayAfterClose = 5;
             const daysBeforeNextDisplayAfterSubmit = 15;
 
@@ -40,13 +40,9 @@ doc: https://tally.so/help/popup-forms#0646a5f050464bfbb72b5b1d97de357f
 
             function shouldDisplayTallyPopup() {
                 try {
-                    if (getNextDisplay() > Date.now()) {
-                        return false;
-                    }
-                    // Check that storage is writable to remember the user's choice.
-                    localStorage.setItem(storageKey, "0");
-                    return true;
+                    return getNextDisplay() <= Date.now();
                 } catch (e) {
+                    // localStorage unavailable
                     return false;
                 }
             }
