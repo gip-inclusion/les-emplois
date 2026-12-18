@@ -11,8 +11,7 @@ def test_pro_support_report_created(settings, snapshot):
     settings.PRO_SUPPORT_REPORT_REPLY_TO_EMAIL = "bilans@example.com"
     report = ProSupportReportFactory(
         for_snapshot=True,
-        job_seeker__first_name="Salomé",
-        job_seeker__last_name="Salarié",
+        contract__job_seeker__for_snapshot=True,
         notified_prescriber_source=ProSupportReportRecipientSource.SUGGESTED,
     )
     prescriber = PrescriberFactory(for_snapshot=True, membership=False)
@@ -25,9 +24,6 @@ def test_pro_support_report_created(settings, snapshot):
     assert email.reply_to == ["bilans@example.com"]
     assert email.subject == snapshot(name="subject")
     assert email.body == snapshot(name="body")
-    # The job seeker's name is only visible once logged in.
-    assert "Salomé" not in email.subject + email.body
-    assert "Salarié" not in email.subject + email.body
 
     settings.PRO_SUPPORT_REPORT_REPLY_TO_EMAIL = None
     assert notification.build().reply_to == []
@@ -40,8 +36,8 @@ def test_pro_support_report_created_for_a_recipient_chosen_by_the_employer(sourc
     email = ProSupportReportCreatedNotification(prescriber, PrescriberOrganizationFactory(), report=report).build()
 
     assert (
-        "La structure d’insertion ACME Inc. vous envoie un bilan de fin d’accompagnement pour un salarié en fin "
-        "de contrat de travail\xa0: elle a indiqué votre adresse e-mail "
-        "comme celle du prescripteur habilité de ce salarié."
+        "La structure d’insertion ACME Inc. vous envoie un bilan de fin d’accompagnement pour "
+        f"{report.job_seeker.get_full_name()}, en fin de contrat de travail. La structure a indiqué votre adresse "
+        "e-mail comme celle du prescripteur habilité de cette personne."
     ) in email.body
     assert "que vous accompagnez" not in email.body
