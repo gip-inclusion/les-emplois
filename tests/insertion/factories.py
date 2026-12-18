@@ -6,7 +6,12 @@ import factory
 from django.urls import reverse
 from django.utils import timezone
 
-from itou.insertion.enums import MobilizationEventKind, OrientationRefusalReason, OrientationStatus
+from itou.insertion.enums import (
+    MobilizationEventKind,
+    OrientationContactKind,
+    OrientationRefusalReason,
+    OrientationStatus,
+)
 from itou.insertion.models import (
     GenericReferenceItem,
     GenericReferenceItemKind,
@@ -189,6 +194,10 @@ class OrientationFactory(factory.django.DjangoModelFactory):
     )
     refusal_details = factory.LazyAttribute(
         lambda obj: "C’est un refus car…" if obj.status == OrientationStatus.REFUSED else ""
+    )
+    # A "prise de contact" always carries the kind of contact that created it.
+    contact_kind = factory.LazyAttribute(
+        lambda obj: OrientationContactKind.PHONE if obj.status == OrientationStatus.DIRECT_CONTACT else ""
     )
     status = OrientationStatus.PENDING
 

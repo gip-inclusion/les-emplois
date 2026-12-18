@@ -4,7 +4,7 @@ from itoutils.django.testing import assertSnapshotQueries
 from rest_framework.test import APIClient
 
 from itou.api.models import ServiceToken
-from itou.insertion.enums import OrientationStatus
+from itou.insertion.enums import OrientationContactKind, OrientationStatus
 from itou.insertion.models import OrientationProcessLink
 from itou.job_applications.enums import SenderKind
 from tests.companies.factories import CompanyFactory
@@ -133,6 +133,27 @@ class TestOrientationAPI:
         response = api_client.post(self.url, data={"structure_uid": "no_match"})
         assert response.json() == {"count": 0, "next": None, "previous": None, "results": []}
 
+    def test_direct_contact_orientation_excluded(self):
+        api_client = self.api_client()
+
+        orientation = OrientationFactory(status=OrientationStatus.DIRECT_CONTACT)
+
+        response = api_client.post(self.url, data={"structure_uid": orientation.service.structure.uid})
+
+        assert response.json() == {"count": 0, "next": None, "previous": None, "results": []}
+
+    def test_completed_orientation_with_contact_kind_excluded(self):
+        api_client = self.api_client()
+
+        orientation = OrientationFactory(
+            status=OrientationStatus.ACCEPTED,
+            contact_kind=OrientationContactKind.EMAIL,
+        )
+
+        response = api_client.post(self.url, data={"structure_uid": orientation.service.structure.uid})
+
+        assert response.json() == {"count": 0, "next": None, "previous": None, "results": []}
+
 
 class TestOrientationCountAPI:
     url = reverse("v1:orientations-count")
@@ -163,7 +184,9 @@ class TestOrientationCountAPI:
         with assertSnapshotQueries(snapshot):
             response = api_client.get(self.url, query_params={"structure_uid": structure.uid})
 
-        assert response.json() == {"pending_count": 2, "total_count": len(OrientationStatus) + 1}
+        # Direct contact orientations are excluded from the count so the correct amount is 5:
+        # One for each of the 4 eligibile statuses plus the extra pending orientation
+        assert response.json() == {"pending_count": 2, "total_count": 5}
 
     def test_bad_input(self):
         api_client = self.api_client()
@@ -178,4 +201,25 @@ class TestOrientationCountAPI:
         api_client = self.api_client()
 
         response = api_client.get(self.url, query_params={"structure_uid": "no_match"})
+        assert response.json() == {"pending_count": 0, "total_count": 0}
+
+    def test_exclude_direct_contact_orientations(self):
+        api_client = self.api_client()
+
+        orienation = OrientationFactory(status=OrientationStatus.DIRECT_CONTACT)
+
+        response = api_client.get(self.url, query_params={"structure_uid": orienation.service.structure.uid})
+
+        assert response.json() == {"pending_count": 0, "total_count": 0}
+
+    def test_exclude_orientations_with_contact_kind(self):
+        api_client = self.api_client()
+
+        orientation = OrientationFactory(
+            status=OrientationStatus.PENDING,
+            contact_kind=OrientationContactKind.PHONE,
+        )
+
+        response = api_client.get(self.url, query_params={"structure_uid": orientation.service.structure.uid})
+
         assert response.json() == {"pending_count": 0, "total_count": 0}
