@@ -206,3 +206,130 @@ class ProSupportReportRecipientSource(models.TextChoices):
     SUGGESTED = "SUGGESTED", "Proposé par la plateforme"
     CHOSEN = "CHOSEN", "Choisi par la structure à la place de la proposition"
     ADDED = "ADDED", "Indiqué par la structure faute de proposition"
+
+
+# Exit reasons declared by the SIAE to the ASP, as received in `Contract.details`.
+# They are identified by their label, which the data team guarantees stable, and not by their ASP code:
+# several labels share a code.
+class ContractExitReason(models.TextChoices):
+    OTHER_POSITIVE_EXIT = "OTHER_POSITIVE_EXIT", "Autre sortie reconnue comme positive"
+    UNEMPLOYED = "UNEMPLOYED", "Au chômage"
+    GENERAL_SERVICE = "GENERAL_SERVICE", "Classement au service général"
+    PRISON_CONCESSIONAIRE = (
+        "PRISON_CONCESSIONAIRE",
+        "Classement auprès d'un concessionnaire de l'établissement pénitentiaire",
+    )
+    LONG_TERM_LEAVE = "LONG_TERM_LEAVE", "Congés de longue durée (maternité, maladie)"
+    BUSINESS_CREATION_OUTSIDE_PRISON = (
+        "BUSINESS_CREATION_OUTSIDE_PRISON",
+        "Création et reprise d'entreprise à son compte hors détention",
+    )
+    BUSINESS_CREATION = "BUSINESS_CREATION", "Création ou reprise d'entreprise à son compte"
+    BUSINESS_CREATION_EXCLUDING_EITI = (
+        "BUSINESS_CREATION_EXCLUDING_EITI",
+        "Création ou reprise d'entreprise à son compte (hors EITI)",
+    )
+    ADMINISTRATIVE_OR_COURT_DECISION = (
+        "ADMINISTRATIVE_OR_COURT_DECISION",
+        "Décision administrative / Décision de justice",
+    )
+    DOWNGRADING = "DOWNGRADING", "Décision de déclassement du chef d'établissement"
+    DEATH = "DEATH", "Décès"
+    RESIGNATION = "RESIGNATION", "Démission du bénéficiaire"
+    FIXED_TERM_6_MONTHS_OR_MORE = (
+        "FIXED_TERM_6_MONTHS_OR_MORE",
+        "Embauche en CDD (sans aide publique à l'emploi) d'une durée de 6 mois et plus",
+    )
+    FIXED_TERM_6_MONTHS_OR_MORE_OUTSIDE_PRISON = (
+        "FIXED_TERM_6_MONTHS_OR_MORE_OUTSIDE_PRISON",
+        "Embauche en CDD (sans aide publique à l'emploi) d'une durée de 6 mois et plus hors détention",
+    )
+    FIXED_TERM_UNDER_6_MONTHS_EXCLUDING_IAE = (
+        "FIXED_TERM_UNDER_6_MONTHS_EXCLUDING_IAE",
+        "Embauche en CDD (sans aide publique à l'emploi) de moins de 6 mois (hors IAE)",
+    )
+    FIXED_TERM_UNDER_6_MONTHS_OTHER_EMPLOYER = (
+        "FIXED_TERM_UNDER_6_MONTHS_OTHER_EMPLOYER",
+        "Embauche en CDD (sans aide publique à l'emploi) de moins de 6 mois par un autre employeur",
+    )
+    FIXED_TERM_UNDER_6_MONTHS_OTHER_EMPLOYER_OUTSIDE_PRISON = (
+        "FIXED_TERM_UNDER_6_MONTHS_OTHER_EMPLOYER_OUTSIDE_PRISON",
+        (
+            "Embauche en CDD (sans aide publique à l'emploi) de moins de 6 mois par un autre employeur "
+            "hors détention ou contrat de travail temporaire"
+        ),
+    )
+    SUBSIDIZED_PERMANENT = "SUBSIDIZED_PERMANENT", "Embauche en CDI aidé"
+    SUBSIDIZED_PERMANENT_OTHER_EMPLOYER = (
+        "SUBSIDIZED_PERMANENT_OTHER_EMPLOYER",
+        "Embauche en CDI aidé par un autre employeur",
+    )
+    PERMANENT_IN_COMPANY = "PERMANENT_IN_COMPANY", "Embauche en CDI dans la structure ou filiale"
+    PERMANENT_I = "PERMANENT_I", "Embauche en CDI Inclusion"
+    UNSUBSIDIZED_PERMANENT = "UNSUBSIDIZED_PERMANENT", "Embauche en CDI non aidé"
+    UNSUBSIDIZED_PERMANENT_OTHER_EMPLOYER = (
+        "UNSUBSIDIZED_PERMANENT_OTHER_EMPLOYER",
+        "Embauche en CDI non aidé par un autre employeur",
+    )
+    UNSUBSIDIZED_PERMANENT_OTHER_EMPLOYER_OUTSIDE_PRISON = (
+        "UNSUBSIDIZED_PERMANENT_OTHER_EMPLOYER_OUTSIDE_PRISON",
+        "Embauche en CDI non aidé par un autre employeur hors détention",
+    )
+    SUBSIDIZED_FIXED_TERM_EXCLUDING_IAE = (
+        "SUBSIDIZED_FIXED_TERM_EXCLUDING_IAE",
+        "Embauche en contrat aidé pour une durée déterminée (hors IAE)",
+    )
+    SUBSIDIZED_FIXED_TERM_OTHER_EMPLOYER_EXCLUDING_IAE = (
+        "SUBSIDIZED_FIXED_TERM_OTHER_EMPLOYER_EXCLUDING_IAE",
+        "Embauche en contrat aidé pour une durée déterminée par un autre employeur (hors IAE)",
+    )
+    BRIDGE_CONTRACT = "BRIDGE_CONTRACT", "Embauche en contrat passerelle"
+    FIXED_TERM_OTHER_IAE_COMPANY = (
+        "FIXED_TERM_OTHER_IAE_COMPANY",
+        "Embauche pour une durée déterminée dans une autre structure IAE",
+    )
+    QUALIFYING_TRAINING = (
+        "QUALIFYING_TRAINING",
+        "Entrée en formation qualifiante ou poursuite de formation qualifiante",
+    )
+    QUALIFYING_TRAINING_IN_PRISON = (
+        "QUALIFYING_TRAINING_IN_PRISON",
+        "Entrée en formation qualifiante ou poursuite de formation qualifiante en détention",
+    )
+    QUALIFYING_TRAINING_OUTSIDE_PRISON = (
+        "QUALIFYING_TRAINING_OUTSIDE_PRISON",
+        "Entrée en formation qualifiante ou poursuite de formation qualifiante hors détention",
+    )
+    INACTIVE = "INACTIVE", "Inactif"
+    CIVIL_SERVICE = "CIVIL_SERVICE", "Intégration dans la fonction publique"
+    RELEASE = "RELEASE", "Libération"
+    FIXED_TERM_OTHER_IAE_COMPANY_OUTSIDE_PRISON = (
+        "FIXED_TERM_OTHER_IAE_COMPANY_OUTSIDE_PRISON",
+        "Pour une durée déterminée dans une autre structure IAE hors détention",
+    )
+    EITI_ABOVE_POVERTY_LINE = (
+        "EITI_ABOVE_POVERTY_LINE",
+        "Poursuite au sein de l'EITI sans aide au poste avec un CA supérieur au seuil de pauvreté",
+    )
+    EITI_ABOVE_70_PERCENT_OF_MEDIAN_SALARY = (
+        "EITI_ABOVE_70_PERCENT_OF_MEDIAN_SALARY",
+        "Poursuite au sein de l'EITI sans aide au poste avec un CA supérieur à 70% du salaire médian mensuel",
+    )
+    RETIREMENT = "RETIREMENT", "Prise des droits à la retraite"
+    DISMISSAL_FOR_SERIOUS_MISCONDUCT = (
+        "DISMISSAL_FOR_SERIOUS_MISCONDUCT",
+        "Rupture employeur pour faute grave du salarié",
+    )
+    TRIAL_PERIOD_TERMINATION_BY_EMPLOYER = (
+        "TRIAL_PERIOD_TERMINATION_BY_EMPLOYER",
+        "Rupture pendant la période d'essai à l'initiative de l'employeur",
+    )
+    TRIAL_PERIOD_TERMINATION_BY_EMPLOYEE = (
+        "TRIAL_PERIOD_TERMINATION_BY_EMPLOYEE",
+        "Rupture pendant la période d'essai à l'initiative du salarié",
+    )
+    NO_NEWS = "NO_NEWS", "Sans nouvelle"
+    AUTOMATIC_EXIT = "AUTOMATIC_EXIT", "Sortie automatique"
+    FIXED_TERM_I_CVG = "FIXED_TERM_I_CVG", "Sortie en CDDI CVG"
+    FIXED_TERM_I = "FIXED_TERM_I", "Sortie en CDDI Classique"
+    EMPLOYER_TRANSFER = "EMPLOYER_TRANSFER", "Transfert d'employeur"

@@ -7,7 +7,7 @@ from itoutils.django.testing import assertSnapshotQueries
 from pytest_django.asserts import assertQuerySetEqual
 
 from itou.companies.constants import CONTRACT_EXIT_DETECTION_DAYS
-from itou.companies.enums import CompanyKind, JobSource
+from itou.companies.enums import CompanyKind, ContractExitReason, JobSource
 from itou.companies.models import Company, Contract, ContractExit, JobDescription
 from tests.cities.factories import create_city_guerande
 from tests.companies import factories as companies_factories
@@ -241,7 +241,7 @@ def test_deactivate_spontaneous_jobapps_batch_size(mocker, caplog, settings):
 
 
 @freeze_time("2026-01-10")
-def test_detect_negative_contract_exits(snapshot):
+def test_detect_contract_exits(snapshot):
     today = timezone.localdate()
     yesterday = today - datetime.timedelta(days=1)
     tomorrow = today + datetime.timedelta(days=1)
@@ -251,15 +251,19 @@ def test_detect_negative_contract_exits(snapshot):
     contract_exited_today = companies_factories.ContractFactory(end_date=today, exit_reason="Au chômage")
     oldest_exited_contract = companies_factories.ContractFactory(end_date=oldest_to_alert, exit_reason="Inactif")
     already_detected_exit = companies_factories.ContractExitFactory(
-        contract__end_date=yesterday, contract__exit_reason="Sans nouvelle"
+        contract__end_date=yesterday, reason=ContractExitReason.NO_NEWS
     )
     # The exit date changed (corrected by the ASP, or a renewal followed by a new exit): a new exit is recorded
     contract_with_moved_exit = companies_factories.ContractFactory(
         end_date=yesterday, exit_reason="Démission du bénéficiaire"
     )
-    companies_factories.ContractExitFactory(contract=contract_with_moved_exit, exit_date=today)
+    companies_factories.ContractExitFactory(
+        contract=contract_with_moved_exit, exit_date=today, reason=ContractExitReason.RESIGNATION
+    )
+    contract_with_automatic_exit = companies_factories.ContractFactory(
+        end_date=yesterday, exit_reason="Sortie automatique"
+    )
     # Ignored
-    companies_factories.ContractFactory(end_date=yesterday, exit_reason="Sortie automatique")
     companies_factories.ContractFactory(end_date=too_old_to_alert, exit_reason="Inactif")
     companies_factories.ContractFactory(end_date=tomorrow, exit_reason="Inactif")
     companies_factories.ContractFactory(end_date=yesterday)
@@ -269,19 +273,20 @@ def test_detect_negative_contract_exits(snapshot):
     )
     companies_factories.ContractFactory(end_date=yesterday, exit_reason="Nouveau motif")
 
-    management.call_command("detect_negative_contract_exits", wet_run=False)
+    management.call_command("detect_contract_exits", wet_run=False)
     assert ContractExit.objects.count() == 2
 
     with assertSnapshotQueries(snapshot(name="SQL")):
-        management.call_command("detect_negative_contract_exits", wet_run=True)
+        management.call_command("detect_contract_exits", wet_run=True)
     assertQuerySetEqual(
-        ContractExit.objects.values_list("contract", "exit_date"),
+        ContractExit.objects.values_list("contract", "exit_date", "reason"),
         [
-            (already_detected_exit.contract_id, yesterday),
-            (contract_with_moved_exit.pk, today),
-            (contract_exited_today.pk, today),
-            (oldest_exited_contract.pk, oldest_to_alert),
-            (contract_with_moved_exit.pk, yesterday),
+            (already_detected_exit.contract_id, yesterday, ContractExitReason.NO_NEWS),
+            (contract_with_moved_exit.pk, today, ContractExitReason.RESIGNATION),
+            (contract_exited_today.pk, today, ContractExitReason.UNEMPLOYED),
+            (oldest_exited_contract.pk, oldest_to_alert, ContractExitReason.INACTIVE),
+            (contract_with_moved_exit.pk, yesterday, ContractExitReason.RESIGNATION),
+            (contract_with_automatic_exit.pk, yesterday, ContractExitReason.AUTOMATIC_EXIT),
         ],
         ordered=False,
     )
@@ -289,19 +294,20 @@ def test_detect_negative_contract_exits(snapshot):
     # The reason arrives the next night
     contract_without_exit_reason_yet.details[0]["Motif Sortie"] = "Au chômage"
     contract_without_exit_reason_yet.save()
-    management.call_command("detect_negative_contract_exits", wet_run=True)
-    assert ContractExit.objects.filter(contract=contract_without_exit_reason_yet, exit_date=yesterday).exists()
+    management.call_command("detect_contract_exits", wet_run=True)
+    contract_exit = ContractExit.objects.get(contract=contract_without_exit_reason_yet, exit_date=yesterday)
+    assert contract_exit.reason == ContractExitReason.UNEMPLOYED
 
 
 @freeze_time("2026-01-10")
-def test_detect_negative_contract_exits_after_contract_recreation():
+def test_detect_contract_exits_after_contract_recreation():
     today = timezone.localdate()
     contract_exit = companies_factories.ContractExitFactory(
-        contract__end_date=today, contract__exit_reason="Au chômage"
+        contract__end_date=today, reason=ContractExitReason.UNEMPLOYED
     )
     # Like fetch_riae_contracts when a contract is missing from one night's ASP data and comes back the next
     Contract.objects.filter(pk=contract_exit.contract_id).delete()
     companies_factories.ContractFactory(pk=contract_exit.contract_id, end_date=today, exit_reason="Au chômage")
 
-    management.call_command("detect_negative_contract_exits", wet_run=True)
+    management.call_command("detect_contract_exits", wet_run=True)
     assertQuerySetEqual(ContractExit.objects.all(), [contract_exit])

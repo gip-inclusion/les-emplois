@@ -29,6 +29,7 @@ from itou.companies.enums import (
     POLE_EMPLOI_SIRET,
     CompanyKind,
     CompanySource,
+    ContractExitReason,
     ContractType,
     JobDescriptionSource,
     JobSource,
@@ -1312,7 +1313,7 @@ class Contract(models.Model):
 
 class ContractExit(models.Model):
     """
-    A negative exit declared to the ASP, recorded the night it reaches our data.
+    An exit declared to the ASP, recorded the night it reaches our data.
 
     `Contract.updated_at` is rewritten every night by the import: it can't tell when an exit appeared.
     """
@@ -1327,6 +1328,7 @@ class ContractExit(models.Model):
         related_name="exits",
     )
     exit_date = models.DateField(verbose_name="date de sortie")
+    reason = models.CharField(verbose_name="motif de sortie", choices=ContractExitReason.choices)
 
     class Meta:
         verbose_name = "sortie de contrat IAE"

@@ -12,6 +12,7 @@ from itou.companies import models
 from itou.companies.enums import (
     CompanyKind,
     CompanySource,
+    ContractExitReason,
     ContractType,
     ProSupportReportAutonomy,
     ProSupportReportBarrier,
@@ -267,7 +268,11 @@ class ContractExitFactory(factory.django.DjangoModelFactory):
     class Meta:
         model = models.ContractExit
 
-    contract = factory.SubFactory(ContractFactory)
+    reason = ContractExitReason.UNEMPLOYED
+    contract = factory.SubFactory(
+        ContractFactory,
+        exit_reason=factory.SelfAttribute("..reason.label"),
+    )
     exit_date = factory.SelfAttribute("contract.end_date")
 
 
