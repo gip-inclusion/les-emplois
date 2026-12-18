@@ -369,6 +369,7 @@ class ServiceQuerySet(models.QuerySet):
         - filter_search with city and keyword_search: 0.5×distance + 0.5×keyword_search_score
         - filter_search without city and keyword_search: keyword_search_score, then the service’s score_qualite
         - filter_search with a region, department or EPCI only: the service’s score_qualite
+        - filter_search without location nor keyword_search: the service’s score_qualite
         """
         queryset = self.filter_search(loc=loc, thematics=thematics, reception=reception, service_types=service_types)
 
@@ -395,12 +396,22 @@ class ServiceQuerySet(models.QuerySet):
                     Round(models.F("search_score") * 10).desc(), models.F("score_qualite").desc(), "pk"
                 )
 
+        if not loc and not keyword:
+            queryset = queryset.order_by("-score_qualite", "pk")
+
         return queryset
 
     @transaction.atomic
     def update_search_index(self):
         """Weighted like data·inclusion's `build_search_index`."""
         thematics = self.model.thematics.through.objects.filter(service=models.OuterRef("pk"))
+        category = models.Func(
+            "genericreferenceitem__value",
+            models.Value("--"),
+            models.Value(1),
+            function="split_part",
+            output_field=models.TextField(),
+        )
         structure = Structure.include_inactive.filter(pk=models.OuterRef("structure"))
         self.update(
             search_vector=postgres_search.SearchVector(
@@ -409,17 +420,29 @@ class ServiceQuerySet(models.QuerySet):
                         text=Concat(
                             "genericreferenceitem__label",
                             models.Value(" "),
-                            _aliases(insertion_search.SINGLE_WORD_ALIASES),
+                            _aliases(insertion_search.SINGLE_WORD_ALIASES, "genericreferenceitem__value"),
                             output_field=models.TextField(),
                         )
                     )
+                ),
+                _joined(
+                    thematics.values(text=_aliases(insertion_search.SINGLE_WORD_ALIASES, category))
+                    .distinct()
+                    .order_by("text")
                 ),
                 "name",
                 config="french_unaccent",
                 weight="A",
             )
             + postgres_search.SearchVector(
-                _joined(thematics.values(text=_aliases(insertion_search.MULTI_WORD_ALIASES))),
+                _joined(
+                    thematics.values(text=_aliases(insertion_search.MULTI_WORD_ALIASES, "genericreferenceitem__value"))
+                ),
+                _joined(
+                    thematics.values(text=_aliases(insertion_search.MULTI_WORD_ALIASES, category))
+                    .distinct()
+                    .order_by("text")
+                ),
                 config="simple",
                 weight="A",
             )
@@ -464,10 +487,10 @@ def _joined(queryset):
     )
 
 
-def _aliases(aliases_by_thematic):
+def _aliases(aliases_by_thematic, value):
     return models.Func(
         models.Value(aliases_by_thematic, output_field=models.JSONField()),
-        "genericreferenceitem__value",
+        value,
         function="jsonb_extract_path_text",
         output_field=models.TextField(),
     )

@@ -1,0 +1,49 @@
+<script nonce="{{ csp_nonce }}">
+    var _paq = _paq || [];
+    _paq.push(['AbTesting::create', {
+        name: 'ServicesSearchSuggestedThematicsDropdown', // the name is the same in both environments
+        percentage: 100,
+        includedTargets: [{
+            "attribute": "url",
+            "inverted": "0",
+            "type": "equals_simple",
+            "value": "{{ a_b_test_url }}"
+        }, {
+            "attribute": "url",
+            "type": "equals_simple",
+            "value": "{% url "search:services_results" %}",
+            "inverted": "0"
+        }],
+        excludedTargets: [],
+        variations: [{
+            name: 'original',
+            activate: function(event) {
+                // usually nothing needs to be done here
+            }
+        }, {
+            name: 'NoSuggestions',
+            activate: function(event) {
+                // To send the info to the backend and count the number of searches without suggestion,
+                // we could create a hidden input here to send the info via the form (GET) and save it
+                // in the searches stats.
+                var input = document.createElement("input");
+                input.setAttribute("type", "hidden");
+                input.setAttribute("name", "no_suggestion");
+                input.setAttribute("value", "on");
+                $("#keyword-dropdown").closest("form").append(input);
+
+                // This works on the first load.
+                $('#keyword-dropdown').addClass("d-none");
+
+                // Here we want to disable htmx, but the element was already 'htmx-ed', so it won’t work.
+                $('#keyword-dropdown').attr("hx-disable", "");
+
+                // Another radical solution: remove the #keyword-drowdown altogether, but errors will be in the console.
+                $('#keyword-dropdown').remove();
+            }
+        }],
+        trigger: function() {
+            return true;
+        }
+    }]);
+</script>

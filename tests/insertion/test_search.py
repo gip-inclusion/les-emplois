@@ -1,3 +1,5 @@
+import re
+
 import pytest
 from django.contrib.gis.geos import Point
 from itoutils.django.decoupage_administratif.models import EPCI, Department, Region
@@ -197,9 +199,9 @@ class TestServiceKeywordSearch:
 
         service.refresh_from_db()
         assert service.search_vector == (
-            "'agefiph':11B 'decouvr':1A 'emploi':22C 'franc':9B 'garag':5A 'handicape':18B 'insert':15B 'jeun':19C "
-            "'meti':3A 'person':17B,20C 'reconvers':4A 'repar':12B 'san':21C 'solidair':6A 'travail':10B "
-            "'vehicul':14B 'zzdecouvertemetier':7A 'zzforummetiers':8A"
+            "'agefiph':13B 'decouvr':1A 'emploi':24C 'franc':11B 'garag':6A 'handicape':20B 'insert':17B 'jeun':21C "
+            "'meti':3A,5A 'person':19B,22C 'reconvers':4A 'repar':14B 'san':23C 'solidair':7A 'travail':12B "
+            "'vehicul':16B 'zzdecouvertemetier':8A 'zzforummetiers':9A 'zzorientationprofessionnelle':10A"
         )
 
     def test_update_search_index_without_thematics_nor_publics(self):
@@ -316,6 +318,33 @@ class TestServiceKeywordSearch:
 
         assert Service.objects.keyword_search(q).exists() is expected
 
+    @pytest.mark.parametrize("q,expected", [("mobilité", True), ("santé", False)])
+    def test_keyword_search_category_aliases(self, q, expected):
+        ServiceFactory(
+            thematics=[
+                GenericReferenceItemFactory(kind="THEMATIC", value="mobilite--preparer-un-permis", label="Code")
+            ],
+        )
+        Service.include_inactive.update_search_index()
+
+        assert Service.objects.keyword_search(q).exists() is expected
+
+    def test_update_search_index_category_aliases_once_per_service(self):
+        service = ServiceFactory(
+            thematics=[
+                GenericReferenceItemFactory(kind="THEMATIC", value="mobilite--preparer-un-permis", label="Code"),
+                GenericReferenceItemFactory(
+                    kind="THEMATIC", value="mobilite--entretenir-reparer-son-vehicule", label="Garage"
+                ),
+            ],
+        )
+        Service.include_inactive.update_search_index()
+
+        service.refresh_from_db()
+        positions_by_lexeme = dict(re.findall(r"'(\S+)':(\S+)", service.search_vector))
+        assert len(positions_by_lexeme["mobilit"].split(",")) == 1
+        assert len(positions_by_lexeme["zzcartedetransport"].split(",")) == 1
+
     @pytest.mark.parametrize(
         "name,q",
         [
@@ -417,17 +446,17 @@ class TestMixedSearchAndOrder:
 
     def test_keyword_search_also_ranks_by_quality(self):
         slightly_more_relevant = ServiceFactory(
-            name="Garage solidaire", description="Garage", structure__name="Nom", score_qualite=0.2
+            name="Atelier solidaire", description="Atelier", structure__name="Nom", score_qualite=0.2
         )
         better_quality = ServiceFactory(
-            name="Garage solidaire", description="", structure__name="Nom", score_qualite=0.9
+            name="Atelier solidaire", description="", structure__name="Nom", score_qualite=0.9
         )
         far_less_relevant = ServiceFactory(
-            publics_details="Garage solidaire", description="", structure__name="Nom", score_qualite=1
+            publics_details="Atelier solidaire", description="", structure__name="Nom", score_qualite=1
         )
         Service.include_inactive.update_search_index()
 
-        assert list(self._search(keyword="garage solidaire")) == [
+        assert list(self._search(keyword="atelier solidaire")) == [
             better_quality,
             slightly_more_relevant,
             far_less_relevant,
@@ -536,3 +565,10 @@ class TestMixedSearchAndOrder:
             service_remote,
             service_no_coords,
         }
+
+    def test_filter_search_ranks_by_quality(self):
+        lower_quality = ServiceFactory(score_qualite=0.2)
+        better_quality = ServiceFactory(score_qualite=0.9)
+        Service.include_inactive.update_search_index()
+
+        assert list(self._search(thematics=[THEMATIC_VALUE])) == [better_quality, lower_quality]

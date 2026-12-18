@@ -1,0 +1,66 @@
+{% load django_bootstrap5 %}
+
+{% bootstrap_form_errors form type="all" %}
+
+<div class="c-search__bar__grid">
+    <div class="input-group {% if is_home %}input-group-lg{% else %}input-group-xl input-group-search{% endif %} flex-nowrap align-items-center">
+        <label class="input-group-text mb-0" for="{{ form.loc.id_for_label }}">
+            <span class="visually-hidden">{{ form.loc.label }}</span>
+            <i class="ri-map-pin-line fw-medium ri-xl {% if is_home %}text-tertiary{% else %}text-disabled{% endif %}"
+               aria-hidden="true"></i>
+        </label>
+        {{ form.loc }}
+    </div>
+    <div class="input-group input-group-search {% if is_home %}input-group-lg{% else %}input-group-xl{% endif %} flex-nowrap align-items-center">
+        <label class="input-group-text input-group-text-compass mb-0" for="{{ form.keyword.id_for_label }}">
+            <span class="visually-hidden">{{ form.keyword.label }}</span>
+            <i class="ri-compass-3-line fw-medium ri-xl {% if is_home %}text-tertiary{% else %}text-disabled{% endif %}"
+               aria-hidden="true"></i>
+        </label>
+        <div class="dropdown w-100">
+            <input id="{{ form.keyword.id_for_label }}"
+                   class="form-control"
+                   type="text"
+                   name="keyword"
+                   autocomplete="off"
+                   value="{% if form.keyword.value %}{{ form.keyword.value }}{% endif %}"
+                   placeholder="{{ form.keyword.field.widget.attrs.placeholder }}"
+                   hx-get="{% url "search:services_dropdown" %}"
+                   hx-trigger="input changed delay:.5s"
+                   hx-target="#keyword-dropdown"
+                   hx-indicator="#keyword-dropdown .dropdown-indicator"
+                   hx-swap="outerHTML">
+            {% partialdef keyword-dropdown inline %}
+                <div class="dropdown-menu{% if request.htmx|default:False %} show{% endif %}" id="keyword-dropdown">
+                    {% if display_dropdown|default:False %}
+                        <div class="dropdown-indicator">
+                            <fieldset>
+                                <legend class="dropdown-header">Recherche par mot-clé</legend>
+                                <ul class="list-unstyled mb-0">
+                                    <li class="dropdown-item">
+                                        {% bootstrap_field form.use_keyword wrapper_class="mb-0" %}
+                                    </li>
+                                </ul>
+                            </fieldset>
+                            {% if form.thematics.field.choices %}
+                                <hr class="dropdown-divider">
+                                <fieldset>
+                                    <legend class="dropdown-header">Recherche par thématiques et besoins suggérés</legend>
+                                    {{ form.thematics }}
+                                </fieldset>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endpartialdef %}
+        </div>
+    </div>
+    <div class="input-group {% if is_home %}input-group-lg{% else %}input-group-xl{% endif %}">
+        <button type="submit"
+                class="btn btn-block btn-ico {% if is_home %}btn-primary{% else %}btn-link{% endif %} js-search-button"
+                aria-label="Rechercher un service d'insertion par ville, département, région...">
+            <i class="ri-search-line ri-xl fw-bold" aria-hidden="true"></i>
+            <span class="me-1">Rechercher</span>
+        </button>
+    </div>
+</div>

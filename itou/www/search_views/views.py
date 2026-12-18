@@ -8,7 +8,7 @@ from django.conf import settings
 from django.contrib.auth.decorators import login_not_required
 from django.contrib.gis.db.models.functions import Distance
 from django.db.models import Case, F, Prefetch, Q, When
-from django.http import HttpResponseRedirect, QueryDict
+from django.http import Http404, HttpResponseRedirect, QueryDict
 from django.shortcuts import render
 from django.template.response import TemplateResponse
 from django.urls import reverse
@@ -30,6 +30,7 @@ from itou.utils.auth import LoginNotRequiredMixin
 from itou.utils.htmx import hx_trigger_modal_control
 from itou.utils.pagination import pager
 from itou.utils.readonly import ReadonlyViewMixin, readonly_view
+from itou.utils.urls import get_absolute_url
 from itou.www.apply.views.submit_views import ApplyForJobSeekerMixin
 from itou.www.search_views.forms import (
     CompanySearchForm,
@@ -73,6 +74,7 @@ def search_home(request, template_name="search/search_home.html"):
             "prescribers_search_form": PrescriberSearchForm(auto_id="id_prescribers_%s"),
             "services_search_form": ServiceSearchForm(auto_id="id_services_%s"),
             "job_seeker": None,
+            "a_b_test_url": get_absolute_url(reverse("search:home")).replace("/", "\\/"),
         },
     )
 
@@ -419,19 +421,33 @@ def _must_refresh_funding_labels_filter(request):
 @readonly_view
 def search_services_results(request, template_name="search/services/results.html"):
     loc, keyword = None, None
-    form = ServiceSearchForm(data=request.GET or None)
+    form = ServiceSearchForm(
+        data=request.GET or None,
+        auto_id="id_services_%s",  # a js script is shared between search_home.html and the services/results.html
+    )
     services = Service.objects.none()
     display_funding_labels_filter = False
+    display_dropdown = False
+    if data := form.data:
+        display_dropdown = len(data.get("keyword", "")) >= 4 or bool(form.fields["thematics"].choices)
+
+        if data.get("no_suggestion"):
+            pass
 
     if form.is_valid():
         loc = form.cleaned_data["loc"]
-        keyword = form.cleaned_data["keyword"]
-        if categories := form.cleaned_data["categories"]:
+        keyword = form.cleaned_data["keyword"] if form.cleaned_data["use_keyword"] else None
+
+        categories = form.cleaned_data["categories"]
+        thematics = form.cleaned_data["thematics"]
+        if categories:
+            data_inclusion_thematics_values = [t.value for t in data_inclusion_v1.Thematique]
             thematics = [
-                t.value for t in data_inclusion_v1.Thematique if any([t.value.startswith(c) for c in categories])
+                t for t in thematics or data_inclusion_thematics_values if any([t.startswith(c) for c in categories])
             ]
-        else:
+        if not thematics:
             thematics = [t.value for t in data_inclusion_v1.Thematique]
+
         reception = form.cleaned_data["reception"]
         if reception == form.RECEPTION_ALL_VALUE:
             reception = ""
@@ -476,6 +492,7 @@ def search_services_results(request, template_name="search/services/results.html
         "form": form,
         "loc": loc,
         "keyword": keyword,
+        "display_dropdown": display_dropdown,
         "display_funding_labels_filter": display_funding_labels_filter,
         "refresh_funding_labels_filter": _must_refresh_funding_labels_filter(request),
         "results": results,
@@ -483,12 +500,31 @@ def search_services_results(request, template_name="search/services/results.html
         **banner_context,
         "matomo_custom_title": "Recherche de services d'insertion",
         "back_url": reverse("search:services_home"),
+        "a_b_test_url": get_absolute_url(reverse("search:services_results")).replace("/", "\\/"),
     }
     return render(
         request,
         "search/services/includes/results.html" if request.htmx and not request.htmx.boosted else template_name,
         context,
     )
+
+
+@login_not_required
+@readonly_view
+def search_services_dropdown(request):
+    if not request.htmx:
+        raise Http404
+    context = {}
+    data = request.GET.copy()
+    if data.get("keyword"):
+        [keyword] = data.pop("keyword")
+        form = ServiceSearchForm(
+            data=data or {"keyword": keyword},
+            auto_id="id_services_%s",  # a js script is shared between search_home.html and the services/results.html
+        )
+        display_dropdown = len(keyword) >= 4 or bool(form.fields["thematics"].choices)
+        context |= {"display_dropdown": display_dropdown, "form": form}
+    return TemplateResponse(request, "search/services/includes/search_form.html#keyword-dropdown", context=context)
 
 
 @require_POST

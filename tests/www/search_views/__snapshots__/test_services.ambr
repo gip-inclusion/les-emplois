@@ -417,11 +417,10 @@
          <i aria-hidden="true" class="ri-compass-3-line fw-medium ri-xl text-tertiary">
          </i>
         </label>
-        <div class="w-100">
-         <label class="visually-hidden" for="id_services_keyword">
-          Entrez un mot-clé
-         </label>
-         <input class="form-control" id="id_services_keyword" name="keyword" placeholder="Mot-clé, nom de structure, thématique" type="text"/>
+        <div class="dropdown w-100">
+         <input autocomplete="off" class="form-control" hx-get="/search/services/dropdown" hx-indicator="#keyword-dropdown .dropdown-indicator" hx-swap="outerHTML" hx-target="#keyword-dropdown" hx-trigger="input changed delay:.5s" id="id_services_keyword" name="keyword" placeholder="Mot-clé, nom de structure, thématique" type="text" value=""/>
+         <div class="dropdown-menu" id="keyword-dropdown">
+         </div>
         </div>
        </div>
        <div class="input-group input-group-lg">
@@ -483,7 +482,7 @@
                       </li>
                   </ul>
                   <div class="mt-md-1">
-                      <a aria-label="Voir la fiche détaillée de Une structure" class="btn btn-outline-primary btn-block w-100 w-md-auto white-space-nowrap stretched-link" href="/insertion/services/dora-presentiel/?back_url=%2Fsearch%2Fservices%2Fresults%3Floc%3Dvannes-56%26keyword%3Dv%25C3%25A9hicule%26reception%3Dtous">
+                      <a aria-label="Voir la fiche détaillée de Une structure" class="btn btn-outline-primary btn-block w-100 w-md-auto white-space-nowrap stretched-link" href="/insertion/services/dora-presentiel/?back_url=%2Fsearch%2Fservices%2Fresults%3Floc%3Dvannes-56%26keyword%3Dv%25C3%25A9hicule%26use_keyword%3Don%26reception%3Dtous">
                           <span>
                               Voir la fiche détaillée
                           </span>
@@ -524,7 +523,7 @@
                       </li>
                   </ul>
                   <div class="mt-md-1">
-                      <a aria-label="Voir la fiche détaillée de Une structure" class="btn btn-outline-primary btn-block w-100 w-md-auto white-space-nowrap stretched-link" href="/insertion/services/autre-distanciel/?back_url=%2Fsearch%2Fservices%2Fresults%3Floc%3Dvannes-56%26keyword%3Dv%25C3%25A9hicule%26reception%3Dtous">
+                      <a aria-label="Voir la fiche détaillée de Une structure" class="btn btn-outline-primary btn-block w-100 w-md-auto white-space-nowrap stretched-link" href="/insertion/services/autre-distanciel/?back_url=%2Fsearch%2Fservices%2Fresults%3Floc%3Dvannes-56%26keyword%3Dv%25C3%25A9hicule%26use_keyword%3Don%26reception%3Dtous">
                           <span>
                               Voir la fiche détaillée
                           </span>
@@ -541,6 +540,111 @@
                   Source : autre, via data·inclusion
               </span>
           </div>
+      </div>
+  </div>
+  
+  '''
+# ---
+# name: TestSearchServicesDropdown.test_display[0 char hidden]
+  '''
+  <div class="dropdown-menu show" id="keyword-dropdown">
+  </div>
+  
+  '''
+# ---
+# name: TestSearchServicesDropdown.test_display[1 char hidden]
+  '''
+  <div class="dropdown-menu show" id="keyword-dropdown">
+  </div>
+  
+  '''
+# ---
+# name: TestSearchServicesDropdown.test_display[3 chars hidden]
+  '''
+  <div class="dropdown-menu show" id="keyword-dropdown">
+  </div>
+  
+  '''
+# ---
+# name: TestSearchServicesDropdown.test_display[3 chars match displayed]
+  '''
+  <div class="dropdown-menu show" id="keyword-dropdown">
+      <div class="dropdown-indicator">
+          <fieldset>
+              <legend class="dropdown-header">
+                  Recherche par mot-clé
+              </legend>
+              <ul class="list-unstyled mb-0">
+                  <li class="dropdown-item">
+                      <div class="mb-0">
+                          <div class="form-check">
+                              <input checked="" class="form-check-input is-valid" id="id_services_use_keyword" name="use_keyword" type="checkbox"/>
+                              <label class="form-check-label" for="id_services_use_keyword">
+                                  Services qui contiennent «
+                                  <strong class="text-tertiary">
+                                      fle
+                                  </strong>
+                                  »
+                              </label>
+                          </div>
+                      </div>
+                  </li>
+              </ul>
+          </fieldset>
+          <hr class="dropdown-divider"/>
+          <fieldset>
+              <legend class="dropdown-header">
+                  Recherche par thématiques et besoins suggérés
+              </legend>
+              <div class="dropdown-item">
+                  <div class="form-check">
+                      <input class="form-check-input" id="nested-check-id-group-0" type="checkbox"/>
+                      <label class="form-check-label" for="nested-check-id-group-0">
+                          Lecture, écriture et calcul
+                      </label>
+                  </div>
+              </div>
+              <ul class="list-unstyled mb-0">
+                  <li class="dropdown-item">
+                      <div class="form-check ms-4">
+                          <input class="form-check-input" id="nested-check-id-item-0-0" name="thematics" type="checkbox" value="lecture-ecriture-calcul--maitriser-le-francais"/>
+                          <label class="form-check-label" for="nested-check-id-item-0-0">
+                              Maîtriser le français
+                          </label>
+                      </div>
+                  </li>
+              </ul>
+          </fieldset>
+      </div>
+  </div>
+  
+  '''
+# ---
+# name: TestSearchServicesDropdown.test_display[4 chars displayed]
+  '''
+  <div class="dropdown-menu show" id="keyword-dropdown">
+      <div class="dropdown-indicator">
+          <fieldset>
+              <legend class="dropdown-header">
+                  Recherche par mot-clé
+              </legend>
+              <ul class="list-unstyled mb-0">
+                  <li class="dropdown-item">
+                      <div class="mb-0">
+                          <div class="form-check">
+                              <input checked="" class="form-check-input is-valid" id="id_services_use_keyword" name="use_keyword" type="checkbox"/>
+                              <label class="form-check-label" for="id_services_use_keyword">
+                                  Services qui contiennent «
+                                  <strong class="text-tertiary">
+                                      abcd
+                                  </strong>
+                                  »
+                              </label>
+                          </div>
+                      </div>
+                  </li>
+              </ul>
+          </fieldset>
       </div>
   </div>
   
