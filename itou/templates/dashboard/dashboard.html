@@ -151,16 +151,6 @@
                 <p class="mb-0">
                     Votre habilitation à valider l'éligibilité d'une personne candidate au dispositif d'Insertion par l'Activité Économique est en cours de vérification par nos équipes. Vous ne pouvez pas encore réaliser le diagnostic d'éligibilité des usagers.
                 </p>
-                {% if request.current_organization.requires_authorization_proof %}
-                    <p class="mb-0">
-                        Merci de nous transmettre l'arrêté préfectoral portant mention de cette habilitation :
-                        <a href="{% tally_form_url "wgDzz1" idprescriber=request.current_organization.pk iduser=user.pk source=ITOU_ENVIRONMENT %}"
-                           rel="noopener"
-                           target="_blank"
-                           class="has-external-link"
-                           aria-label="Cliquez ici pour l'envoyer (ouverture dans un nouvel onglet)">cliquez ici pour l'envoyer</a>
-                    </p>
-                {% endif %}
             {% endfragment %}
         {% endcomponent_alert %}
     {% endif %}

@@ -220,10 +220,15 @@ class PrescriberOrganization(AddressMixin, OrganizationAbstract):
             models.CheckConstraint(
                 name="prevent_validated_authorization_if_other",
                 condition=~models.Q(
-                    authorization_status=PrescriberAuthorizationStatus.VALIDATED,
+                    authorization_status__in=[
+                        PrescriberAuthorizationStatus.VALIDATED,
+                        PrescriberAuthorizationStatus.NOT_SET,
+                    ],
                     kind=PrescriberOrganizationKind.OTHER,
                 ),
-                violation_error_message='Une organisation habilitée ne peut pas être de type "Autre".',
+                violation_error_message=(
+                    'Une organisation de type "autre" ne peut pas être habilitée ou en attente d’habilitation.'
+                ),
             ),
             models.CheckConstraint(
                 name="prevent_not_required_authorization_unless_other",
@@ -300,12 +305,6 @@ class PrescriberOrganization(AddressMixin, OrganizationAbstract):
         Pending manual verification of authorization by support staff.
         """
         return self.authorization_status == PrescriberAuthorizationStatus.NOT_SET
-
-    def requires_authorization_proof(self):
-        """
-        An unknown organization claiming to be authorized must provide a written proof.
-        """
-        return self.kind == PrescriberOrganizationKind.OTHER and self.has_pending_authorization()
 
     def validated_prescriber_organization_email(self):
         """
