@@ -358,7 +358,12 @@ class JobSeekerDetailView(UserPassesTestMixin, ReadonlyViewMixin, DetailView):
             orientations = orientations_qs.annotate(user_can_see_details=Value(True))
 
         return orientations.order_by("-updated_at", "-created_at", "-pk").select_related(
-            "beneficiary", "sender", "service", "service__structure"
+            "beneficiary",
+            "sender",
+            "service",
+            "service__structure",
+            "sender_prescriber_organization",
+            "sender_company",
         )
 
     def get_eligibility_diagnosis_context(self):

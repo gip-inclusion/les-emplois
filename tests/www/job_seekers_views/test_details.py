@@ -2218,7 +2218,7 @@ class TestHtmx(BaseTestDetails):
         _ = client.get(
             self.get_details_url(self.job_seeker, tab=random.choice(["job", "assignments", "informations"]))
         )
-        with assertNumQueries(26):
+        with assertNumQueries(24):
             _ = client.get(self.get_details_url(self.job_seeker, tab="diagnosis"), headers={"HX-Request": "true"})
 
     def test_htmx_sql_queries_for_assignments_tab(self, client):
