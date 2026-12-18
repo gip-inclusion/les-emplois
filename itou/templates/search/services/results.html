@@ -94,6 +94,8 @@
 
 {% block script %}
     {{ block.super }}
+    {% include "insertion/includes/matomo_ab_test.html" with csp_nonce=csp_nonce a_b_test_url=a_b_test_url only %}
+
     <script src='{% static "js/htmx_compat.js" %}'></script>
     <script src='{% static "js/htmx_dropdown_filter.js" %}'></script>
     <script src='{% static "js/services_search_dropdown.js" %}'></script>

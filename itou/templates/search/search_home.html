@@ -145,3 +145,7 @@
     <!-- Needed to use CheckboxNestedSelectMultiple. -->
     {{ services_search_form.media.js }}
 {% endblock %}
+
+{% block script %}
+    {% include "insertion/includes/matomo_ab_test.html" with csp_nonce=csp_nonce a_b_test_url=a_b_test_url only %}
+{% endblock %}

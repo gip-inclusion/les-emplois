@@ -30,6 +30,7 @@ from itou.utils.auth import LoginNotRequiredMixin
 from itou.utils.htmx import hx_trigger_modal_control
 from itou.utils.pagination import pager
 from itou.utils.readonly import ReadonlyViewMixin, readonly_view
+from itou.utils.urls import get_absolute_url
 from itou.www.apply.views.submit_views import ApplyForJobSeekerMixin
 from itou.www.search_views.forms import (
     CompanySearchForm,
@@ -73,6 +74,7 @@ def search_home(request, template_name="search/search_home.html"):
             "prescribers_search_form": PrescriberSearchForm(auto_id="id_prescribers_%s"),
             "services_search_form": ServiceSearchForm(auto_id="id_services_%s"),
             "job_seeker": None,
+            "a_b_test_url": get_absolute_url(reverse("search:home")).replace("/", "\\/"),
         },
     )
 
@@ -429,6 +431,9 @@ def search_services_results(request, template_name="search/services/results.html
     if data := form.data:
         display_dropdown = len(data.get("keyword", "")) >= 4 or bool(form.fields["thematics"].choices)
 
+        if data.get("no_suggestion"):
+            pass
+
     if form.is_valid():
         loc = form.cleaned_data["loc"]
         keyword = form.cleaned_data["keyword"] if form.cleaned_data["use_keyword"] else None
@@ -495,6 +500,7 @@ def search_services_results(request, template_name="search/services/results.html
         **banner_context,
         "matomo_custom_title": "Recherche de services d'insertion",
         "back_url": reverse("search:services_home"),
+        "a_b_test_url": get_absolute_url(reverse("search:services_results")).replace("/", "\\/"),
     }
     return render(
         request,
