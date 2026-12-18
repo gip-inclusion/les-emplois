@@ -152,4 +152,4 @@ jobs:
 
     - name: 🚀 Deploy to Clever Cloud
       timeout-minutes: 15
-      run: $CLEVER_CLI deploy --branch "$BRANCH" --alias "$REVIEW_APP_NAME" --force
+      run: $CLEVER_CLI deploy --branch "$BRANCH" --alias "$REVIEW_APP_NAME" --force --same-commit-policy restart
