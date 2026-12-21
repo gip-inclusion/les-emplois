@@ -1311,8 +1311,8 @@ class JobSeekerBaseView(ExpectedJobSeekerSessionMixin, TemplateView):
             # Hiring a job seeker that was found but not created: we check info
             view_name = "job_seekers_views:check_job_seeker_info_for_hire"
         elif created:
-            # We created a job seeker, and we apply for them
-            view_name = "apply:application_jobs"
+            # We created a job seeker, and we apply for them: check their info is complete
+            view_name = "job_seekers_views:check_job_seeker_info"
         else:
             # We found a job seeker to apply for, so we check their info
             view_name = "job_seekers_views:check_job_seeker_info"

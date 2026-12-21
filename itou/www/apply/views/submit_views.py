@@ -218,11 +218,12 @@ class StartViewForSubmit(ApplicationPermissionMixin, View):
 
         self.apply_session = initialize_apply_session(request, session_data)
 
-        # Go directly to step CheckPreviousApplicationsForSubmitView if we're carrying the job seeker public id with us
+        # Skip the job seeker identification steps if we're carrying the job seeker public id with us,
+        # but still check that their profile holds every field required to apply.
         if job_seeker_tunnel == "sender" and job_seeker:
             return HttpResponseRedirect(
                 reverse(
-                    "apply:step_check_prev_applications",
+                    "job_seekers_views:check_job_seeker_info",
                     kwargs={"session_uuid": self.apply_session.name},
                     query={"job_description_id": job_description_id} if job_description_id else {},
                 )

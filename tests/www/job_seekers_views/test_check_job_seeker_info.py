@@ -7,10 +7,12 @@ from pytest_django.asserts import assertContains, assertRedirects
 from itou.asp.models import Country
 from itou.companies.enums import CompanyKind
 from itou.users.enums import LackOfPoleEmploiId
+from itou.www.apply.views.submit_views import APPLY_SESSION_KIND
 from tests.cities.factories import create_city_geispolsheim
 from tests.companies.factories import CompanyFactory
 from tests.prescribers.factories import PrescriberFactory, PrescriberMembershipFactory
 from tests.users.factories import JobSeekerFactory
+from tests.utils.testing import get_session_name
 from tests.www.apply.test_submit import CHECK_INFO_ADDRESS_POST_DATA, fake_session_initialization
 
 
@@ -132,6 +134,23 @@ class TestCheckJobSeekerInformations:
 
         response = client.get(check_infos_url(apply_session))
         assertContains(response, EXPLANATION)
+
+    def test_apply_start_with_a_known_job_seeker_goes_through_the_step(self, client):
+        company = CompanyFactory(with_membership=True, kind=CompanyKind.AI)
+        prescriber = PrescriberFactory(membership__organization__authorized=True)
+        client.force_login(prescriber)
+        job_seeker = JobSeekerFactory(jobseeker_profile__birthdate=None)
+
+        response = client.get(
+            reverse("apply:start", kwargs={"company_pk": company.pk}),
+            {"job_seeker_public_id": job_seeker.public_id},
+        )
+        apply_session_name = get_session_name(client.session, APPLY_SESSION_KIND)
+        assertRedirects(
+            response,
+            reverse("job_seekers_views:check_job_seeker_info", kwargs={"session_uuid": apply_session_name}),
+            fetch_redirect_response=False,
+        )
 
     def test_stored_nir_and_birthdate_inconsistency_does_not_block(self, client):
         """Neither field is editable here, the user must not be stuck on this screen."""

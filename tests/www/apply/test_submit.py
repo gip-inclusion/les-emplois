@@ -1214,12 +1214,17 @@ class TestApplyAsAuthorizedPrescriber:
         ).get()
         assignment.delete()  # delete it to check it is created again when applying
 
-        next_url = reverse(
-            "apply:application_jobs",
+        check_infos_url = reverse(
+            "job_seekers_views:check_job_seeker_info",
             kwargs={"session_uuid": apply_session_name},
             query={"job_seeker_public_id": new_job_seeker.public_id},
         )
-        assertRedirects(response, next_url)
+        assertRedirects(response, check_infos_url, target_status_code=302, fetch_redirect_response=False)
+
+        # The job seeker was just created with all the required info: the check is skipped.
+        next_url = reverse("apply:application_jobs", kwargs={"session_uuid": apply_session_name})
+        response = client.get(check_infos_url, follow=True)
+        assert response.redirect_chain[-1][0] == next_url
 
         # Step application's jobs.
         # ----------------------------------------------------------------------
@@ -1522,12 +1527,17 @@ class TestApplyAsAuthorizedPrescriber:
         new_job_seeker = User.objects.get(email=dummy_job_seeker.email)
         assert new_job_seeker.jobseeker_profile.nationality == Nationality.FR
 
-        next_url = reverse(
-            "apply:application_jobs",
+        check_infos_url = reverse(
+            "job_seekers_views:check_job_seeker_info",
             kwargs={"session_uuid": apply_session_name},
             query={"job_seeker_public_id": new_job_seeker.public_id},
         )
-        assertRedirects(response, next_url)
+        assertRedirects(response, check_infos_url, target_status_code=302, fetch_redirect_response=False)
+
+        # The job seeker was just created with all the required info: the check is skipped.
+        next_url = reverse("apply:application_jobs", kwargs={"session_uuid": apply_session_name})
+        response = client.get(check_infos_url, follow=True)
+        assert response.redirect_chain[-1][0] == next_url
 
         # Check JobSeekerAssignment
         # ----------------------------------------------------------------------
@@ -2070,12 +2080,17 @@ class TestApplyAsPrescriber:
         assert new_job_seeker.jobseeker_profile.nationality == Nationality.FR
         assert new_job_seeker.jobseeker_profile.creation_source == "sender"
 
-        next_url = reverse(
-            "apply:application_jobs",
+        check_infos_url = reverse(
+            "job_seekers_views:check_job_seeker_info",
             kwargs={"session_uuid": apply_session_name},
             query={"job_seeker_public_id": new_job_seeker.public_id},
         )
-        assertRedirects(response, next_url)
+        assertRedirects(response, check_infos_url, target_status_code=302, fetch_redirect_response=False)
+
+        # The job seeker was just created with all the required info: the check is skipped.
+        next_url = reverse("apply:application_jobs", kwargs={"session_uuid": apply_session_name})
+        response = client.get(check_infos_url, follow=True)
+        assert response.redirect_chain[-1][0] == next_url
 
         # Check JobSeekerAssignment
         # ----------------------------------------------------------------------
@@ -2790,12 +2805,17 @@ class TestApplyAsCompany:
         new_job_seeker = User.objects.get(email=dummy_job_seeker.email)
         assert new_job_seeker.jobseeker_profile.nationality == Nationality.FR
 
-        next_url = reverse(
-            "apply:application_jobs",
+        check_infos_url = reverse(
+            "job_seekers_views:check_job_seeker_info",
             kwargs={"session_uuid": apply_session_name},
             query={"job_seeker_public_id": new_job_seeker.public_id},
         )
-        assertRedirects(response, next_url)
+        assertRedirects(response, check_infos_url, target_status_code=302, fetch_redirect_response=False)
+
+        # The job seeker was just created with all the required info: the check is skipped.
+        next_url = reverse("apply:application_jobs", kwargs={"session_uuid": apply_session_name})
+        response = client.get(check_infos_url, follow=True)
+        assert response.redirect_chain[-1][0] == next_url
 
         # Check JobSeekerAssignment
         # ----------------------------------------------------------------------
@@ -3381,8 +3401,8 @@ class TestApplicationView:
         check_infos_url = reverse(
             "job_seekers_views:check_job_seeker_info", kwargs={"session_uuid": apply_session_name}
         )
-        if response.wsgi_request.path == check_infos_url:
-            response = complete_check_job_seeker_info_step(client, check_infos_url)
+        assert response.wsgi_request.path == check_infos_url
+        response = complete_check_job_seeker_info_step(client, check_infos_url)
 
         assertRedirects(response, next_url)
 
