@@ -540,6 +540,7 @@ class TestServiceSearchTracking:
             "num_results": 2,
             "result_uids": [response.context["results"][0].uid],
             "query_string": response.request["QUERY_STRING"],
+            "no_suggestion": False,
             "created_at": mocker.ANY,
         }
 
@@ -578,6 +579,11 @@ class TestServiceSearchTracking:
         assert search.keyword == keyword
         assert search.num_results == 0
         assert search.result_uids == []
+
+    def test_records_no_suggestion(self, client):
+        client.get(self.URL, {"keyword": KEYWORD, "no_suggestion": "on"})
+
+        assert ServiceSearch.objects.get().no_suggestion is True
 
     def test_visit_id_is_kept_across_searches_and_login(self, client):
         client.get(self.URL, {"keyword": KEYWORD})

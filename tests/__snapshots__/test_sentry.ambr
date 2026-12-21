@@ -441,6 +441,7 @@
     'nir_sex': True,
     'nir_year': True,
     'no_sanction_reason': False,
+    'no_suggestion': False,
     'nombre_semaines': False,
     'nonce': False,
     'normalized_name': False,

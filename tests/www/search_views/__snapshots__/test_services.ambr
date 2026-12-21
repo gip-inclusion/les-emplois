@@ -427,8 +427,9 @@
                                                  "num_results",
                                                  "result_uids",
                                                  "query_string",
+                                                 "no_suggestion",
                                                  "created_at")
-          VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s::varchar[], %s::varchar[], %s, %s::varchar[], %s::varchar[], %s, %s, %s::varchar[], %s, %s) RETURNING "insertion_servicesearch"."id"
+          VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s::varchar[], %s::varchar[], %s, %s::varchar[], %s::varchar[], %s, %s, %s::varchar[], %s, %s, %s) RETURNING "insertion_servicesearch"."id"
         ''',
       }),
       dict({
