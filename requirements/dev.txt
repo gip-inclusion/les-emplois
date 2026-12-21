@@ -752,9 +752,9 @@ cssbeautifier==2.0.3 \
     # via
     #   -r test.txt
     #   djlint
-data-inclusion-schema==1.0.12 \
-    --hash=sha256:ccf445c5a204a04387ca0937b19085d51e49a18c92ea2a010a8743ec09b2fd41 \
-    --hash=sha256:de5df7e5b05bcfa5ae4c71c58090c6a9bdd535289e7b8f487793831e3f1296fa
+data-inclusion-schema==1.0.13 \
+    --hash=sha256:50b0cb63a18271969a2b1ca0d61f1b9749baa41197c90f3f5c201632218d61a3 \
+    --hash=sha256:ca9e5d09900f39e85418cccd1086b414198255a2df7f20dcc93d7407639dfb17
     # via -r test.txt
 decorator==5.3.2 \
     --hash=sha256:d3fb2a434ac31e231d14175ecbda823d83f26b7e45270cd7cd4d0350264b79e2 \
