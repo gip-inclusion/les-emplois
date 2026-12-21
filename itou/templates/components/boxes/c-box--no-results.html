@@ -1,0 +1,49 @@
+{% load should_not_happen %}
+{% load static %}
+
+{% comment %}
+    Box displayed when there are no results.
+
+    Required:
+    - title: string or HTML fragment describing the absence of results
+
+    Optional:
+    - description: string or inline HTML fragment
+    - cta_label and cta_url: link text and URL (both required to display the link)
+    - cta_icon: Remix Icon class displayed before the link text (e.g. "ri-search-line")
+    - cta_class: classes applied to the link in addition to `btn` (default: "btn-outline-primary")
+    - extra_classes: extra CSS classes on the wrapper
+
+    Documentation -> https://gip-inclusion.github.io/itou-theme/doc/?path=/docs/components-box-no-results--docs
+{% endcomment %}
+
+{% if not title|default:"" %}
+    {% should_not_happen "component_box_no_results requires a title" %}
+{% endif %}
+{% if cta_label|default:"" and not cta_url|default:"" or cta_url|default:"" and not cta_label|default:"" %}
+    {% should_not_happen "component_box_no_results requires both cta_label and cta_url" %}
+{% endif %}
+<div class="c-box d-flex align-items-center justify-content-center{% if extra_classes|default:'' %} {{ extra_classes }}{% endif %}">
+    <div class="text-center text-balance mw-md-66">
+        <img src="{% static 'img/illustration-card-no-result.png' %}" alt="" width="150" loading="lazy">
+        <p class="my-2">
+            <strong>{{ title }}</strong>
+        </p>
+        {% if description|default:"" %}
+            <p>
+                <i>{{ description }}</i>
+            </p>
+        {% endif %}
+        {% if cta_label|default:"" and cta_url|default:"" %}
+            <a class="btn {{ cta_class|default:'btn-outline-primary' }}{% if cta_icon|default:'' %} btn-ico{% endif %}"
+               href="{{ cta_url }}">
+                {% if cta_icon|default:"" %}
+                    <i class="{{ cta_icon }} ri-lg" aria-hidden="true"></i>
+                    <span>{{ cta_label }}</span>
+                {% else %}
+                    {{ cta_label }}
+                {% endif %}
+            </a>
+        {% endif %}
+    </div>
+</div>

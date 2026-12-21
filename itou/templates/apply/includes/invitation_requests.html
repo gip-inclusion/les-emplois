@@ -1,3 +1,5 @@
+{% load components %}
+
 <div id="rdvi-invitation-requests" class="mb-6">
     <div class="d-flex flex-column flex-md-row gap-3 align-items-md-center justify-content-md-between mb-3">
         <h2 class="mb-0">Invitations envoyées</h2>
@@ -31,6 +33,7 @@
             </table>
         </div>
     {% else %}
-        <p>Aucune invitation en attente de réponse actuellement</p>
+        {% component_box_no_results title="Aucune invitation en attente de réponse actuellement" extra_classes="mt-3 mt-md-4" %}
+        {% endcomponent_box_no_results %}
     {% endif %}
 </div>

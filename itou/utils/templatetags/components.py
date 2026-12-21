@@ -48,4 +48,5 @@ register.tag("component_alert_global", create_component_tag("components/alerts/a
 register.tag("component_title", create_component_tag("components/c-title.html"))
 register.tag("component_navinfo", create_component_tag("components/c-navinfo.html"))
 register.tag("component_box_dashboard", create_component_tag("components/boxes/c-box--dashboard.html"))
+register.tag("component_box_no_results", create_component_tag("components/boxes/c-box--no-results.html"))
 register.tag("component_info", create_component_tag("components/c-info.html"))

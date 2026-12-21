@@ -264,7 +264,7 @@ def test_exclude_opted_out_email(client):
     response = client.get(reverse("directory:people_results"))
 
     assert response.context["results"].object_list == []
-    assertContains(response, '<p class="mb-0">Aucun élément dans l’annuaire.</p>', html=True, count=1)
+    assertContains(response, "<strong>Aucun élément dans l’annuaire.</strong>", html=True, count=1)
 
 
 def test_ignores_inactive_companies(client):
@@ -480,7 +480,7 @@ def test_empty_results_message(client):
     client.force_login(user)
     response = client.get(reverse("directory:people_results"), {"kind": CompanyKind.EI})
 
-    assertContains(response, '<p class="mb-0">Aucun résultat avec les filtres actuels.</p>', html=True, count=1)
+    assertContains(response, "<strong>Aucun résultat avec les filtres actuels.</strong>", html=True, count=1)
 
 
 def test_invalid_form_data(client):
@@ -503,4 +503,4 @@ def test_invalid_form_data(client):
         html=True,
         count=1,
     )
-    assertContains(response, '<p class="mb-0">Aucun résultat avec les filtres actuels.</p>', html=True, count=1)
+    assertContains(response, "<strong>Aucun résultat avec les filtres actuels.</strong>", html=True, count=1)

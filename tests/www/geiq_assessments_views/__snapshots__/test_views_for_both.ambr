@@ -6018,13 +6018,15 @@
                       </div>
                   </div>
                   <div id="contracts-results-table">
-                      <div class="text-center my-3 my-md-4">
-                          <img alt="" class="img-fluid" loading="lazy" src="/static/img/illustration-card-no-result.png"/>
-                          <p class="mb-1 mt-3">
-                              <strong>
-                                  Aucun contrat pour le moment
-                              </strong>
-                          </p>
+                      <div class="c-box d-flex align-items-center justify-content-center mt-3 mt-md-4 mb-3">
+                          <div class="text-center text-balance mw-md-66">
+                              <img alt="" loading="lazy" src="/static/img/illustration-card-no-result.png" width="150"/>
+                              <p class="my-2">
+                                  <strong>
+                                      Aucun contrat pour le moment
+                                  </strong>
+                              </p>
+                          </div>
                       </div>
                   </div>
                   <form class="js-prevent-multiple-submit" id="validate-contracts-selection-form" method="post">
@@ -7481,13 +7483,15 @@
                       </div>
                   </div>
                   <div id="contracts-results-table">
-                      <div class="text-center my-3 my-md-4">
-                          <img alt="" class="img-fluid" loading="lazy" src="/static/img/illustration-card-no-result.png"/>
-                          <p class="mb-1 mt-3">
-                              <strong>
-                                  Aucun contrat pour le moment
-                              </strong>
-                          </p>
+                      <div class="c-box d-flex align-items-center justify-content-center mt-3 mt-md-4 mb-3">
+                          <div class="text-center text-balance mw-md-66">
+                              <img alt="" loading="lazy" src="/static/img/illustration-card-no-result.png" width="150"/>
+                              <p class="my-2">
+                                  <strong>
+                                      Aucun contrat pour le moment
+                                  </strong>
+                              </p>
+                          </div>
                       </div>
                   </div>
                   <form class="js-prevent-multiple-submit" id="validate-contracts-selection-form" method="post">
