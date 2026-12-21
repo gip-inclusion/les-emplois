@@ -503,6 +503,7 @@ def search_services_results(request, template_name="search/services/results.html
             loc_code=(loc.code_insee if isinstance(loc, City) else loc.code) if loc else "",
             keyword=keyword or "",
             categories=categories,
+            thematics=form.cleaned_data["thematics"],
             reception=form.cleaned_data["reception"],
             services=form.cleaned_data["services"],
             funding_labels=selected_funding_labels,
