@@ -17,6 +17,7 @@ from itou.utils.admin import (
     CreatedOrUpdatedByMixin,
     InconsistencyCheckMixin,
     ItouGISMixin,
+    ItouModelAdmin,
     ItouTabularInline,
     PkSupportRemarkInline,
     ReadonlyMixin,
@@ -367,3 +368,11 @@ class PrescriberOrgTransferView(BaseTransferView):
             "admin:prescribers_prescriberorganization_change",
             kwargs={"object_id": self.object.pk},
         )
+
+
+@admin.register(PrescriberAuthorizationLog)
+class PrescriberAuthorizationLogAdmin(ReadonlyMixin, ItouModelAdmin):
+    model = PrescriberAuthorizationLog
+
+    list_display = ("pk", "organization__name", "source")
+    list_filter = ("source",)
