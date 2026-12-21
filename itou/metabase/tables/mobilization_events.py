@@ -59,5 +59,6 @@ TABLE.add_columns(
             "comment": "ID C1 de l’usager de l’éventuelle orientation",
             "fn": lambda o: o.orientation.beneficiary_id if o.orientation_id else None,
         },
+        get_column_from_field(get_model_field(MobilizationEvent, "service_view"), name="service_view_id"),
     ]
 )

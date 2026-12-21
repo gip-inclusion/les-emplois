@@ -9240,7 +9240,7 @@
 # ---
 # name: test_populate_mobilization_events
   dict({
-    'num_queries': 25,
+    'num_queries': 26,
     'queries': list([
       dict({
         'origin': list([
@@ -9293,7 +9293,7 @@
         ]),
         'sql': '''
           CREATE TABLE IF NOT EXISTS "z_new_imer_v0" ("id" integer,"date" timestamp WITH TIME ZONE,
-                                                                                              "user_session" varchar,"user_kind" varchar,"user_id" integer,"user_prescriber_organization_id" integer,"user_company_id" integer,"structure_id" varchar,"kind" varchar,"service_id" varchar,"source" varchar,"external_link" varchar,"orientation_id" varchar,"beneficiary_id" integer,"date_mise_à_jour_metabase" date)
+                                                                                              "user_session" varchar,"user_kind" varchar,"user_id" integer,"user_prescriber_organization_id" integer,"user_company_id" integer,"structure_id" varchar,"kind" varchar,"service_id" varchar,"source" varchar,"external_link" varchar,"orientation_id" varchar,"beneficiary_id" integer,"service_view_id" integer,"date_mise_à_jour_metabase" date)
         ''',
       }),
       dict({
@@ -9477,6 +9477,19 @@
           'Command.execute[utils/command.py]',
         ]),
         'sql': 'COMMENT ON COLUMN "z_new_imer_v0"."beneficiary_id" IS \'ID C1 de l’usager de l’éventuelle orientation\'',
+      }),
+      dict({
+        'origin': list([
+          'populate_table[metabase/db.py]',
+          'Command.populate_mobilization_events[metabase/management/commands/populate_metabase_emplois.py]',
+          'Command.populate[metabase/management/commands/populate_metabase_emplois.py]',
+          'Command.handle[metabase/management/commands/populate_metabase_emplois.py]',
+          'Command.execute[utils/command.py]',
+          'Command.execute[itoutils/django/commands.py]',
+          'Command.execute[itoutils/django/commands.py]',
+          'Command.execute[utils/command.py]',
+        ]),
+        'sql': 'COMMENT ON COLUMN "z_new_imer_v0"."service_view_id" IS \'consultation de fiche service\'',
       }),
       dict({
         'origin': list([
@@ -9684,6 +9697,7 @@
                                 "external_link",
                                 "orientation_id",
                                 "beneficiary_id",
+                                "service_view_id",
                                 "date_mise_à_jour_metabase")
           FROM STDIN WITH (FORMAT BINARY)
         ''',
@@ -10414,7 +10428,7 @@
 # ---
 # name: test_populate_orientations
   dict({
-    'num_queries': 28,
+    'num_queries': 29,
     'queries': list([
       dict({
         'origin': list([
@@ -10474,7 +10488,7 @@
                                                                                                                                                                                                                                                                                                     "sender_kind" varchar,"sender_prescriber_organization_id" integer,"sender_prescriber_organization_uid" UUID,
                                                                                                                                                                                                                                                                                                                                                                                                            "sender_company_id" integer,"sender_company_uid" UUID,
                                                                                                                                                                                                                                                                                                                                                                                                                                                             "data_protection_commitment" integer,"last_reminder_email_sent_at" timestamp WITH TIME ZONE,
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   "date_mise_à_jour_metabase" date)
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   "service_view_id" integer,"date_mise_à_jour_metabase" date)
         ''',
       }),
       dict({
@@ -10697,6 +10711,19 @@
           'Command.execute[utils/command.py]',
         ]),
         'sql': 'COMMENT ON COLUMN "z_new_orientations_v0"."last_reminder_email_sent_at" IS \'date d’envoi du dernier rappel par email\'',
+      }),
+      dict({
+        'origin': list([
+          'populate_table[metabase/db.py]',
+          'Command.populate_orientations[metabase/management/commands/populate_metabase_emplois.py]',
+          'Command.populate[metabase/management/commands/populate_metabase_emplois.py]',
+          'Command.handle[metabase/management/commands/populate_metabase_emplois.py]',
+          'Command.execute[utils/command.py]',
+          'Command.execute[itoutils/django/commands.py]',
+          'Command.execute[itoutils/django/commands.py]',
+          'Command.execute[utils/command.py]',
+        ]),
+        'sql': 'COMMENT ON COLUMN "z_new_orientations_v0"."service_view_id" IS \'consultation de fiche service\'',
       }),
       dict({
         'origin': list([
@@ -10992,6 +11019,7 @@
                                         "sender_company_uid",
                                         "data_protection_commitment",
                                         "last_reminder_email_sent_at",
+                                        "service_view_id",
                                         "date_mise_à_jour_metabase")
           FROM STDIN WITH (FORMAT BINARY)
         ''',
