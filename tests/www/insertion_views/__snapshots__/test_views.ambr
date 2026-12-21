@@ -407,6 +407,8 @@
                  "insertion_orientation"."referent_phone",
                  "insertion_orientation"."referent_email",
                  "insertion_orientation"."orientation_reasons",
+                 "insertion_orientation"."referent_notes",
+                 "insertion_orientation"."contact_kind",
                  "insertion_orientation"."refusal_reasons",
                  "insertion_orientation"."refusal_details",
                  "insertion_orientation"."status",
@@ -1404,6 +1406,8 @@
                  "insertion_orientation"."referent_phone",
                  "insertion_orientation"."referent_email",
                  "insertion_orientation"."orientation_reasons",
+                 "insertion_orientation"."referent_notes",
+                 "insertion_orientation"."contact_kind",
                  "insertion_orientation"."refusal_reasons",
                  "insertion_orientation"."refusal_details",
                  "insertion_orientation"."status",
@@ -2080,6 +2084,44 @@
   
   '''
 # ---
+# name: TestOrientationDetailsForServiceProvider.test_display_actions[CONTACT]
+  '''
+  <section class="s-title-02">
+      <div class="s-title-02__container container">
+          <div class="s-title-02__row row">
+              <div class="s-title-02__col col-12">
+                  <div class="c-navinfo">
+                      <div class="c-navinfo__info">
+                          Mise à jour le 01/08/2026
+                      </div>
+                  </div>
+                  <div class="c-title">
+                      <div class="c-title__main">
+                          <h1>
+                              Accompagnement aux devoirs
+                              <span class="badge rounded-pill text-nowrap badge-base bg-accent-01 text-white">
+                                  Prise de contact
+                              </span>
+                          </h1>
+                          <p>
+                              Demande d’orientation - Émise le 01/08/2026
+                          </p>
+                      </div>
+                      <div class="c-title__cta">
+                          <a class="btn btn-lg btn-secondary" data-matomo-action="clic" data-matomo-category="orientation-detail" data-matomo-event="true" data-matomo-option="voir-service" href="/insertion/services/uid-service/?back_url=/insertion/orientations/process/%3Ftoken%3D[PK of OrientationProcessLink]">
+                              <span>
+                                  Accéder au détail du service
+                              </span>
+                          </a>
+                      </div>
+                  </div>
+              </div>
+          </div>
+      </div>
+  </section>
+  
+  '''
+# ---
 # name: TestOrientationDetailsForServiceProvider.test_display_actions[EXPIR\xc9E]
   '''
   <section class="s-title-02">
@@ -2368,6 +2410,14 @@
                                       </label>
                                   </div>
                               </li>
+                              <li>
+                                  <div class="form-check">
+                                      <input class="form-check-input" id="id_statuses_4" name="statuses" type="checkbox" value="CONTACT"/>
+                                      <label class="form-check-label" for="id_statuses_4">
+                                          Prise de contact
+                                      </label>
+                                  </div>
+                              </li>
                           </ul>
                       </div>
                   </fieldset>
@@ -2427,6 +2477,14 @@
                                           <input class="form-check-input" data-emplois-sync-with="id_statuses_3" id="id_statuses_3-top" name="statuses" type="checkbox" value="REFUSÉE"/>
                                           <label class="form-check-label" for="id_statuses_3-top">
                                               Déclinée
+                                          </label>
+                                      </div>
+                                  </li>
+                                  <li class="dropdown-item">
+                                      <div class="form-check">
+                                          <input class="form-check-input" data-emplois-sync-with="id_statuses_4" id="id_statuses_4-top" name="statuses" type="checkbox" value="CONTACT"/>
+                                          <label class="form-check-label" for="id_statuses_4-top">
+                                              Prise de contact
                                           </label>
                                       </div>
                                   </li>
@@ -2595,6 +2653,14 @@
                                       </label>
                                   </div>
                               </li>
+                              <li>
+                                  <div class="form-check">
+                                      <input class="form-check-input" id="id_statuses_4" name="statuses" type="checkbox" value="CONTACT"/>
+                                      <label class="form-check-label" for="id_statuses_4">
+                                          Prise de contact
+                                      </label>
+                                  </div>
+                              </li>
                           </ul>
                       </div>
                   </fieldset>
@@ -2703,6 +2769,14 @@
                                           <input class="form-check-input" data-emplois-sync-with="id_statuses_3" id="id_statuses_3-top" name="statuses" type="checkbox" value="REFUSÉE"/>
                                           <label class="form-check-label" for="id_statuses_3-top">
                                               Déclinée
+                                          </label>
+                                      </div>
+                                  </li>
+                                  <li class="dropdown-item">
+                                      <div class="form-check">
+                                          <input class="form-check-input" data-emplois-sync-with="id_statuses_4" id="id_statuses_4-top" name="statuses" type="checkbox" value="CONTACT"/>
+                                          <label class="form-check-label" for="id_statuses_4-top">
+                                              Prise de contact
                                           </label>
                                       </div>
                                   </li>
@@ -3247,6 +3321,8 @@
                  "insertion_orientation"."referent_phone",
                  "insertion_orientation"."referent_email",
                  "insertion_orientation"."orientation_reasons",
+                 "insertion_orientation"."referent_notes",
+                 "insertion_orientation"."contact_kind",
                  "insertion_orientation"."refusal_reasons",
                  "insertion_orientation"."refusal_details",
                  "insertion_orientation"."status",
@@ -3439,8 +3515,8 @@
                           </h2>
                           <div class="form-row align-items-center gx-3">
                               <div class="form-group col-12 col-lg-auto">
-                                  <button class="btn btn-lg btn-outline-white btn-block justify-content-center" data-bs-target="#service-contact-modal" data-bs-toggle="modal" data-emplois-mobilization-kind="service_contact" data-matomo-action="clic" data-matomo-category="fiche-service" data-matomo-event="true" data-matomo-option="voir-coordonnees-contact" type="button">
-                                      Contacter le service par email
+                                  <button class="btn btn-lg btn-outline-white btn-block justify-content-center" data-bs-target="#service-send-email-modal" data-bs-toggle="modal" data-emplois-mobilization-kind="service_contact_email" data-matomo-action="clic" data-matomo-category="fiche-service" data-matomo-event="true" data-matomo-option="envoyer-email-contact" type="button">
+                                      Envoyer un email
                                   </button>
                               </div>
                               <div class="form-group col-12 col-lg d-lg-flex justify-content-lg-end">
@@ -3489,14 +3565,16 @@
                                   <small>
                                       Thématiques et besoins associés
                                   </small>
-                                  <div>
-                                      <div>
+                                  <ul>
+                                      <li>
                                           <strong>
                                               Mobilité
                                           </strong>
-                                          : Accéder à un véhicule
-                                      </div>
-                                  </div>
+                                          <span class="d-block text-muted fs-sm fw-normal">
+                                              Accéder à un véhicule
+                                          </span>
+                                      </li>
+                                  </ul>
                               </li>
                           </ul>
                       </div>
@@ -3603,8 +3681,8 @@
                                   </a>
                               </div>
                               <div class="form-group col-12 col-lg-auto">
-                                  <button class="btn btn-lg btn-outline-white btn-block justify-content-center" data-bs-target="#service-contact-modal" data-bs-toggle="modal" data-emplois-mobilization-kind="service_contact" data-matomo-action="clic" data-matomo-category="fiche-service" data-matomo-event="true" data-matomo-option="voir-coordonnees-contact" type="button">
-                                      Contacter le service par email
+                                  <button class="btn btn-lg btn-outline-white btn-block justify-content-center" data-bs-target="#service-send-email-modal" data-bs-toggle="modal" data-emplois-mobilization-kind="service_contact_email" data-matomo-action="clic" data-matomo-category="fiche-service" data-matomo-event="true" data-matomo-option="envoyer-email-contact" type="button">
+                                      Envoyer un email
                                   </button>
                               </div>
                               <div class="form-group col-12 col-lg d-lg-flex justify-content-lg-end">
@@ -3653,14 +3731,16 @@
                                   <small>
                                       Thématiques et besoins associés
                                   </small>
-                                  <div>
-                                      <div>
+                                  <ul>
+                                      <li>
                                           <strong>
                                               Mobilité
                                           </strong>
-                                          : Accéder à un véhicule
-                                      </div>
-                                  </div>
+                                          <span class="d-block text-muted fs-sm fw-normal">
+                                              Accéder à un véhicule
+                                          </span>
+                                      </li>
+                                  </ul>
                               </li>
                           </ul>
                       </div>
@@ -3772,8 +3852,8 @@
               </a>
           </div>
           <div class="form-group col-12 col-lg-auto">
-              <button class="btn btn-lg btn-outline-white btn-block justify-content-center" data-bs-target="#service-contact-modal" data-bs-toggle="modal" data-emplois-mobilization-kind="service_contact" data-matomo-action="clic" data-matomo-category="fiche-service" data-matomo-event="true" data-matomo-option="voir-coordonnees-contact" type="button">
-                  Contacter le service par email
+              <button class="btn btn-lg btn-outline-white btn-block justify-content-center" data-bs-target="#service-send-email-modal" data-bs-toggle="modal" data-emplois-mobilization-kind="service_contact_email" data-matomo-action="clic" data-matomo-category="fiche-service" data-matomo-event="true" data-matomo-option="envoyer-email-contact" type="button">
+                  Envoyer un email
               </button>
           </div>
           <div class="form-group col-12 col-lg d-lg-flex justify-content-lg-end">
@@ -3830,8 +3910,13 @@
                           </h2>
                           <div class="form-row align-items-center gx-3">
                               <div class="form-group col-12 col-lg-auto">
-                                  <button class="btn btn-lg btn-outline-white btn-block justify-content-center" data-bs-target="#service-contact-modal" data-bs-toggle="modal" data-emplois-mobilization-kind="service_contact" data-matomo-action="clic" data-matomo-category="fiche-service" data-matomo-event="true" data-matomo-option="voir-coordonnees-contact" type="button">
-                                      Contacter le service par téléphone ou email
+                                  <button class="btn btn-lg btn-outline-white btn-block justify-content-center" data-bs-target="#service-contact-phone-modal" data-bs-toggle="modal" data-emplois-mobilization-kind="service_contact_phone" data-matomo-action="clic" data-matomo-category="fiche-service" data-matomo-event="true" data-matomo-option="appeler-contact" type="button">
+                                      Appeler
+                                  </button>
+                              </div>
+                              <div class="form-group col-12 col-lg-auto">
+                                  <button class="btn btn-lg btn-outline-white btn-block justify-content-center" data-bs-target="#service-send-email-modal" data-bs-toggle="modal" data-emplois-mobilization-kind="service_contact_email" data-matomo-action="clic" data-matomo-category="fiche-service" data-matomo-event="true" data-matomo-option="envoyer-email-contact" type="button">
+                                      Envoyer un email
                                   </button>
                               </div>
                               <div class="form-group col-12 col-lg d-lg-flex justify-content-lg-end">
@@ -3885,14 +3970,16 @@
                                   <small>
                                       Thématiques et besoins associés
                                   </small>
-                                  <div>
-                                      <div>
+                                  <ul>
+                                      <li>
                                           <strong>
                                               Logement et hébergement
                                           </strong>
-                                          : Louer un logement
-                                      </div>
-                                  </div>
+                                          <span class="d-block text-muted fs-sm fw-normal">
+                                              Louer un logement
+                                          </span>
+                                      </li>
+                                  </ul>
                               </li>
                               <li>
                                   <small>
@@ -3917,9 +4004,9 @@
                                       <strong>
                                           Adultes
                                       </strong>
-                                      <small class="d-block">
+                                      <span class="d-block text-muted fs-sm fw-normal">
                                           Toute personne majeure.
-                                      </small>
+                                      </span>
                                   </div>
                               </li>
                               <hr class="my-4"/>
@@ -3931,11 +4018,9 @@
                                       <strong>
                                           Gratuit
                                       </strong>
-                                      <p>
-                                          <small class="mb-0">
-                                              Sous conditions de ressources.
-                                          </small>
-                                      </p>
+                                      <span class="d-block text-muted fs-sm fw-normal">
+                                          Sous conditions de ressources.
+                                      </span>
                                   </div>
                               </li>
                               <hr class="my-4"/>
@@ -3955,9 +4040,9 @@
                                       <strong>
                                           Par téléphone
                                       </strong>
-                                      <small class="d-block">
+                                      <span class="d-block text-muted fs-sm fw-normal">
                                           Contacter le service par téléphone.
-                                      </small>
+                                      </span>
                                   </div>
                               </li>
                               <hr class="my-4"/>
@@ -4023,46 +4108,23 @@
                                       </i>
                                   </small>
                                   <div>
-                                      <div class="d-flex gap-2">
-                                          <strong>
-                                              Lundi :
-                                          </strong>
-                                          <strong>
-                                              9h00 à 17h00
-                                          </strong>
-                                      </div>
-                                      <div class="d-flex gap-2">
-                                          <strong>
-                                              Mardi :
-                                          </strong>
-                                          <strong>
-                                              9h00 à 17h00
-                                          </strong>
-                                      </div>
-                                      <div class="d-flex gap-2">
-                                          <strong>
-                                              Mercredi :
-                                          </strong>
-                                          <strong>
-                                              9h00 à 17h00
-                                          </strong>
-                                      </div>
-                                      <div class="d-flex gap-2">
-                                          <strong>
-                                              Jeudi :
-                                          </strong>
-                                          <strong>
-                                              9h00 à 17h00
-                                          </strong>
-                                      </div>
-                                      <div class="d-flex gap-2">
-                                          <strong>
-                                              Vendredi :
-                                          </strong>
-                                          <strong>
-                                              9h00 à 17h00
-                                          </strong>
-                                      </div>
+                                      <ul>
+                                          <li>
+                                              Lundi : 9h00 à 17h00
+                                          </li>
+                                          <li>
+                                              Mardi : 9h00 à 17h00
+                                          </li>
+                                          <li>
+                                              Mercredi : 9h00 à 17h00
+                                          </li>
+                                          <li>
+                                              Jeudi : 9h00 à 17h00
+                                          </li>
+                                          <li>
+                                              Vendredi : 9h00 à 17h00
+                                          </li>
+                                      </ul>
                                   </div>
                               </li>
                           </ul>
@@ -4125,8 +4187,8 @@
               </a>
           </div>
           <div class="form-group col-12 col-lg-auto">
-              <button class="btn btn-lg btn-outline-white btn-block justify-content-center" data-bs-target="#service-contact-modal" data-bs-toggle="modal" data-emplois-mobilization-kind="service_contact" data-matomo-action="clic" data-matomo-category="fiche-service" data-matomo-event="true" data-matomo-option="voir-coordonnees-contact" type="button">
-                  Contacter le service par email
+              <button class="btn btn-lg btn-outline-white btn-block justify-content-center" data-bs-target="#service-send-email-modal" data-bs-toggle="modal" data-emplois-mobilization-kind="service_contact_email" data-matomo-action="clic" data-matomo-category="fiche-service" data-matomo-event="true" data-matomo-option="envoyer-email-contact" type="button">
+                  Envoyer un email
               </button>
           </div>
           <div class="form-group col-12 col-lg d-lg-flex justify-content-lg-end">
@@ -4166,8 +4228,8 @@
               </a>
           </div>
           <div class="form-group col-12 col-lg-auto">
-              <button class="btn btn-lg btn-outline-white btn-block justify-content-center" data-bs-target="#service-contact-modal" data-bs-toggle="modal" data-emplois-mobilization-kind="service_contact" data-matomo-action="clic" data-matomo-category="fiche-service" data-matomo-event="true" data-matomo-option="voir-coordonnees-contact" type="button">
-                  Contacter le service par email
+              <button class="btn btn-lg btn-outline-white btn-block justify-content-center" data-bs-target="#service-send-email-modal" data-bs-toggle="modal" data-emplois-mobilization-kind="service_contact_email" data-matomo-action="clic" data-matomo-category="fiche-service" data-matomo-event="true" data-matomo-option="envoyer-email-contact" type="button">
+                  Envoyer un email
               </button>
           </div>
           <div class="form-group col-12 col-lg d-lg-flex justify-content-lg-end">
@@ -4194,7 +4256,7 @@
 # ---
 # name: TestServices.test_prefilled_email_sent_to_service_provider[job_seeker_age_only-authorized_prescriber][send-email-content]
   '''
-  <form class="js-prevent-multiple-submit" hx-post="/insertion/services/service-uid-1/" hx-swap="outerHTML" hx-target="#service-send-email-content" id="service-send-email-content">
+  <form class="js-prevent-multiple-submit" hx-post="/insertion/services/service-uid-1/?job_seeker_public_id=[PUBLIC ID of JobSeeker]" hx-swap="outerHTML" hx-target="#service-send-email-content" id="service-send-email-content">
       <div class="modal-content">
           <div class="modal-header">
               <h3 class="modal-title" id="service-send-email-modal-label">
@@ -4229,7 +4291,7 @@
                   Annuler
               </button>
               <button aria-label="Envoyer le mail" class="btn btn-primary" type="submit">
-                  Envoyer
+                  Envoyer et enregistrer dans mon tableau de suivi
               </button>
           </div>
       </div>
@@ -4239,7 +4301,7 @@
 # ---
 # name: TestServices.test_prefilled_email_sent_to_service_provider[job_seeker_age_only-employer][send-email-content]
   '''
-  <form class="js-prevent-multiple-submit" hx-post="/insertion/services/service-uid-1/" hx-swap="outerHTML" hx-target="#service-send-email-content" id="service-send-email-content">
+  <form class="js-prevent-multiple-submit" hx-post="/insertion/services/service-uid-1/?job_seeker_public_id=[PUBLIC ID of JobSeeker]" hx-swap="outerHTML" hx-target="#service-send-email-content" id="service-send-email-content">
       <div class="modal-content">
           <div class="modal-header">
               <h3 class="modal-title" id="service-send-email-modal-label">
@@ -4274,7 +4336,7 @@
                   Annuler
               </button>
               <button aria-label="Envoyer le mail" class="btn btn-primary" type="submit">
-                  Envoyer
+                  Envoyer et enregistrer dans mon tableau de suivi
               </button>
           </div>
       </div>
@@ -4284,7 +4346,7 @@
 # ---
 # name: TestServices.test_prefilled_email_sent_to_service_provider[job_seeker_age_only-employer_no_phone][send-email-content]
   '''
-  <form class="js-prevent-multiple-submit" hx-post="/insertion/services/service-uid-1/" hx-swap="outerHTML" hx-target="#service-send-email-content" id="service-send-email-content">
+  <form class="js-prevent-multiple-submit" hx-post="/insertion/services/service-uid-1/?job_seeker_public_id=[PUBLIC ID of JobSeeker]" hx-swap="outerHTML" hx-target="#service-send-email-content" id="service-send-email-content">
       <div class="modal-content">
           <div class="modal-header">
               <h3 class="modal-title" id="service-send-email-modal-label">
@@ -4316,7 +4378,7 @@
                   Annuler
               </button>
               <button aria-label="Envoyer le mail" class="btn btn-primary" type="submit">
-                  Envoyer
+                  Envoyer et enregistrer dans mon tableau de suivi
               </button>
           </div>
       </div>
@@ -4326,7 +4388,7 @@
 # ---
 # name: TestServices.test_prefilled_email_sent_to_service_provider[job_seeker_age_only-prescriber][send-email-content]
   '''
-  <form class="js-prevent-multiple-submit" hx-post="/insertion/services/service-uid-1/" hx-swap="outerHTML" hx-target="#service-send-email-content" id="service-send-email-content">
+  <form class="js-prevent-multiple-submit" hx-post="/insertion/services/service-uid-1/?job_seeker_public_id=[PUBLIC ID of JobSeeker]" hx-swap="outerHTML" hx-target="#service-send-email-content" id="service-send-email-content">
       <div class="modal-content">
           <div class="modal-header">
               <h3 class="modal-title" id="service-send-email-modal-label">
@@ -4359,7 +4421,7 @@
                   Annuler
               </button>
               <button aria-label="Envoyer le mail" class="btn btn-primary" type="submit">
-                  Envoyer
+                  Envoyer et enregistrer dans mon tableau de suivi
               </button>
           </div>
       </div>
@@ -4369,7 +4431,7 @@
 # ---
 # name: TestServices.test_prefilled_email_sent_to_service_provider[job_seeker_city_and_dept-authorized_prescriber][send-email-content]
   '''
-  <form class="js-prevent-multiple-submit" hx-post="/insertion/services/service-uid-1/" hx-swap="outerHTML" hx-target="#service-send-email-content" id="service-send-email-content">
+  <form class="js-prevent-multiple-submit" hx-post="/insertion/services/service-uid-1/?job_seeker_public_id=[PUBLIC ID of JobSeeker]" hx-swap="outerHTML" hx-target="#service-send-email-content" id="service-send-email-content">
       <div class="modal-content">
           <div class="modal-header">
               <h3 class="modal-title" id="service-send-email-modal-label">
@@ -4404,7 +4466,7 @@
                   Annuler
               </button>
               <button aria-label="Envoyer le mail" class="btn btn-primary" type="submit">
-                  Envoyer
+                  Envoyer et enregistrer dans mon tableau de suivi
               </button>
           </div>
       </div>
@@ -4414,7 +4476,7 @@
 # ---
 # name: TestServices.test_prefilled_email_sent_to_service_provider[job_seeker_city_and_dept-employer][send-email-content]
   '''
-  <form class="js-prevent-multiple-submit" hx-post="/insertion/services/service-uid-1/" hx-swap="outerHTML" hx-target="#service-send-email-content" id="service-send-email-content">
+  <form class="js-prevent-multiple-submit" hx-post="/insertion/services/service-uid-1/?job_seeker_public_id=[PUBLIC ID of JobSeeker]" hx-swap="outerHTML" hx-target="#service-send-email-content" id="service-send-email-content">
       <div class="modal-content">
           <div class="modal-header">
               <h3 class="modal-title" id="service-send-email-modal-label">
@@ -4449,7 +4511,7 @@
                   Annuler
               </button>
               <button aria-label="Envoyer le mail" class="btn btn-primary" type="submit">
-                  Envoyer
+                  Envoyer et enregistrer dans mon tableau de suivi
               </button>
           </div>
       </div>
@@ -4459,7 +4521,7 @@
 # ---
 # name: TestServices.test_prefilled_email_sent_to_service_provider[job_seeker_city_and_dept-employer_no_phone][send-email-content]
   '''
-  <form class="js-prevent-multiple-submit" hx-post="/insertion/services/service-uid-1/" hx-swap="outerHTML" hx-target="#service-send-email-content" id="service-send-email-content">
+  <form class="js-prevent-multiple-submit" hx-post="/insertion/services/service-uid-1/?job_seeker_public_id=[PUBLIC ID of JobSeeker]" hx-swap="outerHTML" hx-target="#service-send-email-content" id="service-send-email-content">
       <div class="modal-content">
           <div class="modal-header">
               <h3 class="modal-title" id="service-send-email-modal-label">
@@ -4491,7 +4553,7 @@
                   Annuler
               </button>
               <button aria-label="Envoyer le mail" class="btn btn-primary" type="submit">
-                  Envoyer
+                  Envoyer et enregistrer dans mon tableau de suivi
               </button>
           </div>
       </div>
@@ -4501,7 +4563,7 @@
 # ---
 # name: TestServices.test_prefilled_email_sent_to_service_provider[job_seeker_city_and_dept-prescriber][send-email-content]
   '''
-  <form class="js-prevent-multiple-submit" hx-post="/insertion/services/service-uid-1/" hx-swap="outerHTML" hx-target="#service-send-email-content" id="service-send-email-content">
+  <form class="js-prevent-multiple-submit" hx-post="/insertion/services/service-uid-1/?job_seeker_public_id=[PUBLIC ID of JobSeeker]" hx-swap="outerHTML" hx-target="#service-send-email-content" id="service-send-email-content">
       <div class="modal-content">
           <div class="modal-header">
               <h3 class="modal-title" id="service-send-email-modal-label">
@@ -4534,7 +4596,7 @@
                   Annuler
               </button>
               <button aria-label="Envoyer le mail" class="btn btn-primary" type="submit">
-                  Envoyer
+                  Envoyer et enregistrer dans mon tableau de suivi
               </button>
           </div>
       </div>
@@ -4544,7 +4606,7 @@
 # ---
 # name: TestServices.test_prefilled_email_sent_to_service_provider[job_seeker_city_only-authorized_prescriber][send-email-content]
   '''
-  <form class="js-prevent-multiple-submit" hx-post="/insertion/services/service-uid-1/" hx-swap="outerHTML" hx-target="#service-send-email-content" id="service-send-email-content">
+  <form class="js-prevent-multiple-submit" hx-post="/insertion/services/service-uid-1/?job_seeker_public_id=[PUBLIC ID of JobSeeker]" hx-swap="outerHTML" hx-target="#service-send-email-content" id="service-send-email-content">
       <div class="modal-content">
           <div class="modal-header">
               <h3 class="modal-title" id="service-send-email-modal-label">
@@ -4579,7 +4641,7 @@
                   Annuler
               </button>
               <button aria-label="Envoyer le mail" class="btn btn-primary" type="submit">
-                  Envoyer
+                  Envoyer et enregistrer dans mon tableau de suivi
               </button>
           </div>
       </div>
@@ -4589,7 +4651,7 @@
 # ---
 # name: TestServices.test_prefilled_email_sent_to_service_provider[job_seeker_city_only-employer][send-email-content]
   '''
-  <form class="js-prevent-multiple-submit" hx-post="/insertion/services/service-uid-1/" hx-swap="outerHTML" hx-target="#service-send-email-content" id="service-send-email-content">
+  <form class="js-prevent-multiple-submit" hx-post="/insertion/services/service-uid-1/?job_seeker_public_id=[PUBLIC ID of JobSeeker]" hx-swap="outerHTML" hx-target="#service-send-email-content" id="service-send-email-content">
       <div class="modal-content">
           <div class="modal-header">
               <h3 class="modal-title" id="service-send-email-modal-label">
@@ -4624,7 +4686,7 @@
                   Annuler
               </button>
               <button aria-label="Envoyer le mail" class="btn btn-primary" type="submit">
-                  Envoyer
+                  Envoyer et enregistrer dans mon tableau de suivi
               </button>
           </div>
       </div>
@@ -4634,7 +4696,7 @@
 # ---
 # name: TestServices.test_prefilled_email_sent_to_service_provider[job_seeker_city_only-employer_no_phone][send-email-content]
   '''
-  <form class="js-prevent-multiple-submit" hx-post="/insertion/services/service-uid-1/" hx-swap="outerHTML" hx-target="#service-send-email-content" id="service-send-email-content">
+  <form class="js-prevent-multiple-submit" hx-post="/insertion/services/service-uid-1/?job_seeker_public_id=[PUBLIC ID of JobSeeker]" hx-swap="outerHTML" hx-target="#service-send-email-content" id="service-send-email-content">
       <div class="modal-content">
           <div class="modal-header">
               <h3 class="modal-title" id="service-send-email-modal-label">
@@ -4666,7 +4728,7 @@
                   Annuler
               </button>
               <button aria-label="Envoyer le mail" class="btn btn-primary" type="submit">
-                  Envoyer
+                  Envoyer et enregistrer dans mon tableau de suivi
               </button>
           </div>
       </div>
@@ -4676,7 +4738,7 @@
 # ---
 # name: TestServices.test_prefilled_email_sent_to_service_provider[job_seeker_city_only-prescriber][send-email-content]
   '''
-  <form class="js-prevent-multiple-submit" hx-post="/insertion/services/service-uid-1/" hx-swap="outerHTML" hx-target="#service-send-email-content" id="service-send-email-content">
+  <form class="js-prevent-multiple-submit" hx-post="/insertion/services/service-uid-1/?job_seeker_public_id=[PUBLIC ID of JobSeeker]" hx-swap="outerHTML" hx-target="#service-send-email-content" id="service-send-email-content">
       <div class="modal-content">
           <div class="modal-header">
               <h3 class="modal-title" id="service-send-email-modal-label">
@@ -4709,7 +4771,7 @@
                   Annuler
               </button>
               <button aria-label="Envoyer le mail" class="btn btn-primary" type="submit">
-                  Envoyer
+                  Envoyer et enregistrer dans mon tableau de suivi
               </button>
           </div>
       </div>
@@ -4719,7 +4781,7 @@
 # ---
 # name: TestServices.test_prefilled_email_sent_to_service_provider[job_seeker_full_info-authorized_prescriber][send-email-content]
   '''
-  <form class="js-prevent-multiple-submit" hx-post="/insertion/services/service-uid-1/" hx-swap="outerHTML" hx-target="#service-send-email-content" id="service-send-email-content">
+  <form class="js-prevent-multiple-submit" hx-post="/insertion/services/service-uid-1/?job_seeker_public_id=[PUBLIC ID of JobSeeker]" hx-swap="outerHTML" hx-target="#service-send-email-content" id="service-send-email-content">
       <div class="modal-content">
           <div class="modal-header">
               <h3 class="modal-title" id="service-send-email-modal-label">
@@ -4754,7 +4816,7 @@
                   Annuler
               </button>
               <button aria-label="Envoyer le mail" class="btn btn-primary" type="submit">
-                  Envoyer
+                  Envoyer et enregistrer dans mon tableau de suivi
               </button>
           </div>
       </div>
@@ -4764,7 +4826,7 @@
 # ---
 # name: TestServices.test_prefilled_email_sent_to_service_provider[job_seeker_full_info-employer][send-email-content]
   '''
-  <form class="js-prevent-multiple-submit" hx-post="/insertion/services/service-uid-1/" hx-swap="outerHTML" hx-target="#service-send-email-content" id="service-send-email-content">
+  <form class="js-prevent-multiple-submit" hx-post="/insertion/services/service-uid-1/?job_seeker_public_id=[PUBLIC ID of JobSeeker]" hx-swap="outerHTML" hx-target="#service-send-email-content" id="service-send-email-content">
       <div class="modal-content">
           <div class="modal-header">
               <h3 class="modal-title" id="service-send-email-modal-label">
@@ -4799,7 +4861,7 @@
                   Annuler
               </button>
               <button aria-label="Envoyer le mail" class="btn btn-primary" type="submit">
-                  Envoyer
+                  Envoyer et enregistrer dans mon tableau de suivi
               </button>
           </div>
       </div>
@@ -4809,7 +4871,7 @@
 # ---
 # name: TestServices.test_prefilled_email_sent_to_service_provider[job_seeker_full_info-employer_no_phone][send-email-content]
   '''
-  <form class="js-prevent-multiple-submit" hx-post="/insertion/services/service-uid-1/" hx-swap="outerHTML" hx-target="#service-send-email-content" id="service-send-email-content">
+  <form class="js-prevent-multiple-submit" hx-post="/insertion/services/service-uid-1/?job_seeker_public_id=[PUBLIC ID of JobSeeker]" hx-swap="outerHTML" hx-target="#service-send-email-content" id="service-send-email-content">
       <div class="modal-content">
           <div class="modal-header">
               <h3 class="modal-title" id="service-send-email-modal-label">
@@ -4841,7 +4903,7 @@
                   Annuler
               </button>
               <button aria-label="Envoyer le mail" class="btn btn-primary" type="submit">
-                  Envoyer
+                  Envoyer et enregistrer dans mon tableau de suivi
               </button>
           </div>
       </div>
@@ -4851,7 +4913,7 @@
 # ---
 # name: TestServices.test_prefilled_email_sent_to_service_provider[job_seeker_full_info-prescriber][send-email-content]
   '''
-  <form class="js-prevent-multiple-submit" hx-post="/insertion/services/service-uid-1/" hx-swap="outerHTML" hx-target="#service-send-email-content" id="service-send-email-content">
+  <form class="js-prevent-multiple-submit" hx-post="/insertion/services/service-uid-1/?job_seeker_public_id=[PUBLIC ID of JobSeeker]" hx-swap="outerHTML" hx-target="#service-send-email-content" id="service-send-email-content">
       <div class="modal-content">
           <div class="modal-header">
               <h3 class="modal-title" id="service-send-email-modal-label">
@@ -4884,7 +4946,7 @@
                   Annuler
               </button>
               <button aria-label="Envoyer le mail" class="btn btn-primary" type="submit">
-                  Envoyer
+                  Envoyer et enregistrer dans mon tableau de suivi
               </button>
           </div>
       </div>
@@ -4927,7 +4989,7 @@
                   Annuler
               </button>
               <button aria-label="Envoyer le mail" class="btn btn-primary" type="submit">
-                  Envoyer
+                  Envoyer et enregistrer dans mon tableau de suivi
               </button>
           </div>
       </div>
@@ -4970,7 +5032,7 @@
                   Annuler
               </button>
               <button aria-label="Envoyer le mail" class="btn btn-primary" type="submit">
-                  Envoyer
+                  Envoyer et enregistrer dans mon tableau de suivi
               </button>
           </div>
       </div>
@@ -5010,7 +5072,7 @@
                   Annuler
               </button>
               <button aria-label="Envoyer le mail" class="btn btn-primary" type="submit">
-                  Envoyer
+                  Envoyer et enregistrer dans mon tableau de suivi
               </button>
           </div>
       </div>
@@ -5053,7 +5115,7 @@
                   Annuler
               </button>
               <button aria-label="Envoyer le mail" class="btn btn-primary" type="submit">
-                  Envoyer
+                  Envoyer et enregistrer dans mon tableau de suivi
               </button>
           </div>
       </div>
@@ -5098,7 +5160,7 @@
                           Annuler
                       </button>
                       <button aria-label="Envoyer le mail" class="btn btn-primary" type="submit">
-                          Envoyer
+                          Envoyer et enregistrer dans mon tableau de suivi
                       </button>
                   </div>
               </div>
@@ -5145,7 +5207,7 @@
                           Annuler
                       </button>
                       <button aria-label="Envoyer le mail" class="btn btn-primary" type="submit">
-                          Envoyer
+                          Envoyer et enregistrer dans mon tableau de suivi
                       </button>
                   </div>
               </div>
