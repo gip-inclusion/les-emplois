@@ -499,6 +499,7 @@ def search_services_results(request, template_name="search/services/results.html
             num_results=results.paginator.count,
             result_uids=[service.uid for service in results],
             query_string=request.META["QUERY_STRING"],
+            no_suggestion="no_suggestion" in request.GET,
         )
 
     context = {

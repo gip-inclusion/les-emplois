@@ -774,6 +774,7 @@ class ServiceSearch(models.Model):
     num_results = models.PositiveIntegerField(verbose_name="nombre de résultats")
     result_uids = ArrayField(models.CharField(), verbose_name="services affichés")
     query_string = models.CharField(verbose_name="paramètres de l'URL", blank=True)
+    no_suggestion = models.BooleanField(verbose_name="menu de suggestions désactivé", default=False)
     created_at = models.DateTimeField(verbose_name="date de création", auto_now_add=True, db_index=True)
 
     class Meta:
