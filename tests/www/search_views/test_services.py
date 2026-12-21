@@ -808,6 +808,8 @@ class TestServiceSearchTracking:
             {
                 "loc": loc,
                 "keyword": KEYWORD,
+                "use_keyword": "on",
+                "thematics": ["mobilite--acceder-a-un-vehicule"],
                 "categories": ["mobilite"],
                 "reception": "tous",
                 "funding_labels": [FUNDING_LABEL_SAVOIE, FUNDING_LABEL_VIENNE],
@@ -826,7 +828,7 @@ class TestServiceSearchTracking:
             "loc_code": loc_code,
             "keyword": KEYWORD,
             "categories": ["mobilite"],
-            "thematics": [],
+            "thematics": ["mobilite--acceder-a-un-vehicule"],
             "reception": "tous",
             "services": [],
             "funding_labels": [FUNDING_LABEL_SAVOIE],
