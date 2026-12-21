@@ -77,6 +77,7 @@ from tests.insertion.factories import (
     MobilizationEventFactory,
     OrientationFactory,
     ServiceFactory,
+    ServiceViewFactory,
 )
 from tests.institutions.factories import InstitutionFactory, InstitutionMembershipFactory
 from tests.job_applications.factories import JobApplicationFactory
@@ -1720,12 +1721,14 @@ def test_populate_mobilization_events(snapshot):
         service_external_link="https://orientation.fake",
     )
     orientation = OrientationFactory()
+    service_view = ServiceViewFactory()
     orientation_mobilization_event = MobilizationEventFactory(
         user=prescriber_membership.user,
         prescriber_organization=prescriber_membership.organization,
         service=orientation.service,
         kind=MobilizationEventKind.SERVICE_ORIENTATION,
         orientation=orientation,
+        service_view=service_view,
     )
 
     with assertSnapshotQueries(snapshot):
@@ -1751,6 +1754,7 @@ def test_populate_mobilization_events(snapshot):
             "external_link": "",
             "orientation_id": None,
             "beneficiary_id": None,
+            "service_view_id": None,
             "date_mise_à_jour_metabase": datetime.date(2023, 2, 2),
         },
         {
@@ -1768,6 +1772,7 @@ def test_populate_mobilization_events(snapshot):
             "external_link": "",
             "orientation_id": None,
             "beneficiary_id": None,
+            "service_view_id": None,
             "date_mise_à_jour_metabase": datetime.date(2023, 2, 2),
         },
         {
@@ -1785,6 +1790,7 @@ def test_populate_mobilization_events(snapshot):
             "external_link": "",
             "orientation_id": None,
             "beneficiary_id": None,
+            "service_view_id": None,
             "date_mise_à_jour_metabase": datetime.date(2023, 2, 2),
         },
         {
@@ -1802,6 +1808,7 @@ def test_populate_mobilization_events(snapshot):
             "external_link": "https://orientation.fake",
             "orientation_id": None,
             "beneficiary_id": None,
+            "service_view_id": None,
             "date_mise_à_jour_metabase": datetime.date(2023, 2, 2),
         },
         {
@@ -1819,6 +1826,7 @@ def test_populate_mobilization_events(snapshot):
             "external_link": "",
             "orientation_id": str(orientation.id),
             "beneficiary_id": orientation.beneficiary_id,
+            "service_view_id": service_view.pk,
             "date_mise_à_jour_metabase": datetime.date(2023, 2, 2),
         },
     ]
@@ -1830,6 +1838,7 @@ def test_populate_orientations(snapshot):
     company_membership = CompanyMembershipFactory()
     prescriber_membership = PrescriberMembershipFactory()
 
+    service_view = ServiceViewFactory()
     accepted_orientation = OrientationFactory(
         id=uuid.UUID("11111111-1111-1111-1111-111111111111"),
         status=OrientationStatus.ACCEPTED,
@@ -1837,6 +1846,7 @@ def test_populate_orientations(snapshot):
         data_protection_commitment=True,
         sender=prescriber_membership.user,
         sender_prescriber_organization=prescriber_membership.organization,
+        service_view=service_view,
     )
     pending_orientation = OrientationFactory(
         id=uuid.UUID("22222222-2222-2222-2222-222222222222"),
@@ -1876,6 +1886,7 @@ def test_populate_orientations(snapshot):
             "sender_company_uid": None,
             "data_protection_commitment": True,
             "last_reminder_email_sent_at": None,
+            "service_view_id": service_view.pk,
             "date_mise_à_jour_metabase": datetime.date(2023, 2, 2),
         },
         {
@@ -1896,6 +1907,7 @@ def test_populate_orientations(snapshot):
             "sender_company_uid": pending_orientation.sender_company.uid,
             "data_protection_commitment": False,
             "last_reminder_email_sent_at": pending_orientation.last_reminder_email_sent_at,
+            "service_view_id": None,
             "date_mise_à_jour_metabase": datetime.date(2023, 2, 2),
         },
     ]

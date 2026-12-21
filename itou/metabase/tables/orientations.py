@@ -82,5 +82,6 @@ TABLE.add_columns(
         get_column_from_field(
             get_model_field(Orientation, "last_reminder_email_sent_at"), name="last_reminder_email_sent_at"
         ),
+        get_column_from_field(get_model_field(Orientation, "service_view"), name="service_view_id"),
     ]
 )
