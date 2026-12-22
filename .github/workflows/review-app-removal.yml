@@ -2,7 +2,7 @@ name: 🔪 Review app removal
 
 # Run this pipeline when a pull request having the label "review-app" is closed.
 on:
-  pull_request:
+  pull_request_target:
     types: [ unlabeled, closed ]
 
 env:
@@ -22,6 +22,9 @@ jobs:
     - name: 📥 Checkout to the PR branch
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
+        # ⚠️ Beware, do **NOT** use ref: ${{ github.event.pull_request.head.sha }} here
+        # ⚠️ as we're using `pull_request_target` is would be a security issue, see:
+        # ⚠️ https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target
         persist-credentials: false
 
     - name: 🏷 Set review app name
