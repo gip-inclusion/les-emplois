@@ -745,9 +745,9 @@ django==6.1.4 \
     #   drf-spectacular
     #   itoutils
     #   slippers
-django-allauth==65.23.1 \
-    --hash=sha256:58388ee5b48b35f55c1cee975ca29056f0566fad91713ed07a2ed9a1016694cd \
-    --hash=sha256:b85dbf022452243caa888fd3cae2e03d651f4270b751fe93f2e1bac9bfaed1e6
+django-allauth==65.23.2 \
+    --hash=sha256:cd5be8fee121e25c67646cbf2ea1bfe4dde44553977829c1881087b65ed05c5f \
+    --hash=sha256:e2e4d20f5a177772bf3f79955c722b7ac64b956946396b792a7b2e09eafe99a4
     # via -r base.in
 django-anymail==15.3 \
     --hash=sha256:37b8731308a5f181d359a896ea8981d787936c37d1b95f473f514b0e648fbf8b \
