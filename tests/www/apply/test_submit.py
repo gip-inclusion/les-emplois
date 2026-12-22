@@ -80,6 +80,35 @@ CONFIRM_BUTTON_MARKUP = (
 )
 
 
+# Address of the BAN API mock, see itou.utils.mocks.address_format.
+CHECK_INFO_ADDRESS_POST_DATA = {
+    "address_line_1": "37 B Rue du Général De Gaulle",
+    "address_line_2": "",
+    "post_code": "67118",
+    "city": "Geispolsheim",
+    "fill_mode": "ban_api",
+    "insee_code": "67152",
+    "ban_api_resolved_address": "37 B Rue du Général De Gaulle, 67118 Geispolsheim",
+    "address_for_autocomplete": "67152_1234_00128",
+}
+
+
+def complete_check_job_seeker_info_step(client, url, extra_post_data=None):
+    """Fill in the job seeker info step, at the beginning of the apply tunnel.
+
+    Requires the mock_get_geocoding_data_resolved fixture and the Geispolsheim city.
+    """
+    post_data = (
+        {
+            "birth_country": Country.objects.exclude(pk=Country.FRANCE_ID).order_by("pk").first().pk,
+            "lack_of_pole_emploi_id_reason": LackOfPoleEmploiId.REASON_NOT_REGISTERED.value,
+        }
+        | CHECK_INFO_ADDRESS_POST_DATA
+        | (extra_post_data or {})
+    )
+    return client.post(url, data=post_data, follow=True)
+
+
 def fake_session_initialization(client, company, job_seeker, data):
     data.setdefault("reset_url", reverse("dashboard:index"))
     data.setdefault("company_pk", company.pk)
@@ -558,10 +587,11 @@ class TestApplyAsJobSeeker:
             ),
         )
 
-    @pytest.mark.usefixtures("temporary_bucket")
+    @pytest.mark.usefixtures("temporary_bucket", "mock_get_geocoding_data_resolved")
     def test_apply_as_jobseeker(self, client, pdf_file):
         """Apply as jobseeker."""
 
+        create_city_geispolsheim()
         company = CompanyFactory(romes=("N1101", "N1105"), with_membership=True, with_jobs=True)
         reset_url_company = reverse("companies_views:card", kwargs={"company_pk": company.pk})
 
@@ -610,13 +640,19 @@ class TestApplyAsJobSeeker:
         response = client.get(next_url)
         assertContains(response, LINK_RESET_MARKUP % reset_url_company, html=True)
 
-        post_data = {"birthdate": "20/12/1978", "phone": "0610203040", "pole_emploi_id": "1234567A"}
+        post_data = {
+            "birthdate": "20/12/1978",
+            "phone": "0610203040",
+            "pole_emploi_id": "1234567A",
+            "birth_country": Country.objects.exclude(pk=Country.FRANCE_ID).order_by("pk").first().pk,
+        } | CHECK_INFO_ADDRESS_POST_DATA
 
         response = client.post(next_url, data=post_data)
 
         user = User.objects.get(pk=user.pk)
         assert user.jobseeker_profile.birthdate.strftime("%d/%m/%Y") == post_data["birthdate"]
         assert user.phone == post_data["phone"]
+        assert user.address_line_1 == post_data["address_line_1"]
 
         assert user.jobseeker_profile.pole_emploi_id == post_data["pole_emploi_id"]
 
@@ -743,7 +779,9 @@ class TestApplyAsJobSeeker:
             html=True,
         )
 
+    @pytest.mark.usefixtures("mock_get_geocoding_data_resolved")
     def test_apply_as_job_seeker_from_job_description(self, client):
+        create_city_geispolsheim()
         company = CompanyFactory(romes=("N1101", "N1105"), with_membership=True, with_jobs=True)
         job_description = company.job_description_through.first()
         reset_url_job_description = reverse(
@@ -775,12 +813,10 @@ class TestApplyAsJobSeeker:
             kwargs={"session_uuid": apply_session_name},
             query={"job_seeker_public_id": job_seeker.public_id},
         )
-        assertRedirects(response, next_url, target_status_code=302, fetch_redirect_response=False)
-        response = client.get(next_url)
+        assertRedirects(response, next_url, fetch_redirect_response=False)
 
-        next_url = reverse("apply:step_check_prev_applications", kwargs={"session_uuid": apply_session_name})
-        assertRedirects(response, next_url, target_status_code=302, fetch_redirect_response=False)
-        response = client.get(next_url)
+        # The job seeker misses their birth country and address.
+        response = complete_check_job_seeker_info_step(client, next_url)
 
         next_url = reverse("apply:application_jobs", kwargs={"session_uuid": apply_session_name})
         assertRedirects(response, next_url)
@@ -2149,7 +2185,9 @@ class TestApplyAsPrescriber:
             ),
         )
 
+    @pytest.mark.usefixtures("mock_get_geocoding_data_resolved")
     def test_check_info_as_unauthorized_prescriber_for_job_seeker_with_birthdate(self, client):
+        create_city_geispolsheim()
         company = CompanyFactory(with_membership=True)
         prescriber = PrescriberFactory()
         client.force_login(prescriber)
@@ -2163,13 +2201,14 @@ class TestApplyAsPrescriber:
         next_url = reverse("job_seekers_views:check_job_seeker_info", kwargs={"session_uuid": apply_session.name})
         response = client.get(next_url)
         assertNotContains(response, job_seeker.jobseeker_profile.birthdate.isoformat())
-        assert "birthdate" not in response.context["form"].fields
+        assert "birthdate" not in response.context["form_birth_data"].fields
 
         post_data = {
             "phone": "",
-            "birthdate": datetime.date(1978, 11, 20),  # inconsistent birthdate with nir
+            "birthdate": datetime.date(1978, 11, 20),  # not asked for: the birthdate is already known
             "pole_emploi_id": "3454471C",
-        }
+            "birth_country": Country.objects.exclude(pk=Country.FRANCE_ID).order_by("pk").first().pk,
+        } | CHECK_INFO_ADDRESS_POST_DATA
         response = client.post(next_url, data=post_data)
         job_seeker.jobseeker_profile.refresh_from_db()
         # birthdate is unchanged
@@ -2182,7 +2221,9 @@ class TestApplyAsPrescriber:
             fetch_redirect_response=False,
         )
 
+    @pytest.mark.usefixtures("mock_get_geocoding_data_resolved")
     def test_check_info_as_unauthorized_prescriber_for_job_seeker_with_pole_emploi_id(self, client):
+        create_city_geispolsheim()
         company = CompanyFactory(with_membership=True)
         prescriber = PrescriberFactory()
         client.force_login(prescriber)
@@ -2197,12 +2238,15 @@ class TestApplyAsPrescriber:
         next_url = reverse("job_seekers_views:check_job_seeker_info", kwargs={"session_uuid": apply_session.name})
         response = client.get(next_url)
         assertNotContains(response, job_seeker.jobseeker_profile.pole_emploi_id)
-        assert "pole_emploi_id" not in response.context["form"].fields
+        assert "pole_emploi_id" not in response.context["form_personal_data"].fields
 
         post_data = {
             "birthdate": datetime.date(1978, 11, 20),
             "pole_emploi_id": "3454471C",
-        }
+            "lack_of_nir": True,
+            "lack_of_nir_reason": LackOfNIRReason.NIR_ASSOCIATED_TO_OTHER,
+            "birth_country": Country.objects.exclude(pk=Country.FRANCE_ID).order_by("pk").first().pk,
+        } | CHECK_INFO_ADDRESS_POST_DATA
         response = client.post(next_url, data=post_data)
         job_seeker.jobseeker_profile.refresh_from_db()
         # pole_emploi_id is unchanged
@@ -2217,7 +2261,9 @@ class TestApplyAsPrescriber:
 
     @pytest.mark.parametrize("is_authorized", [True, False])
     @pytest.mark.parametrize("with_phone", [True, False])
+    @pytest.mark.usefixtures("mock_get_geocoding_data_resolved")
     def test_check_info_as_prescriber_for_job_seeker_with_phone(self, client, is_authorized, with_phone):
+        create_city_geispolsheim()
         company = CompanyFactory(with_membership=True)
         prescriber = PrescriberMembershipFactory(organization__authorized=is_authorized).user
         client.force_login(prescriber)
@@ -2233,9 +2279,9 @@ class TestApplyAsPrescriber:
         if is_authorized:
             if with_phone:
                 assertNotContains(response, job_seeker.phone)
-                assert "phone" not in response.context["form"].fields
+                assert response.context["form_contact"] is None
             else:
-                assert "phone" in response.context["form"].fields
+                assert "phone" in response.context["form_contact"].fields
         else:
             assertRedirects(
                 response,
@@ -2246,7 +2292,8 @@ class TestApplyAsPrescriber:
         post_data = {
             "phone": "0123456789",
             "lack_of_pole_emploi_id_reason": LackOfPoleEmploiId.REASON_NOT_REGISTERED.value,
-        }
+            "birth_country": Country.objects.exclude(pk=Country.FRANCE_ID).order_by("pk").first().pk,
+        } | CHECK_INFO_ADDRESS_POST_DATA
         response = client.post(next_url, data=post_data)
         job_seeker.refresh_from_db()
         if is_authorized:
@@ -2378,7 +2425,6 @@ class TestApplyAsPrescriberNirExceptions:
                 kwargs={"session_uuid": apply_session_name},
                 query={"job_seeker_public_id": job_seeker.public_id},
             ),
-            target_status_code=302,
         )
 
         response = client.post(next_url, data=post_data, follow=True)
@@ -2453,7 +2499,6 @@ class TestApplyAsPrescriberNirExceptions:
                 kwargs={"session_uuid": apply_session_name},
                 query={"job_seeker_public_id": job_seeker.public_id},
             ),
-            target_status_code=302,
         )
 
         response = client.post(next_url, data=post_data, follow=True)
@@ -3256,6 +3301,7 @@ class TestApplicationView:
     )
     @pytest.mark.parametrize("search_from_job_seeker_profile", [True, False])
     @pytest.mark.parametrize("apply_from_card", [True, False])
+    @pytest.mark.usefixtures("mock_get_geocoding_data_resolved")
     def test_application_end_displayed_buttons(
         self, client, user_factory, search_from_job_seeker_profile, apply_from_card
     ):
@@ -3330,6 +3376,13 @@ class TestApplicationView:
             assertRedirects(response, nir_url)
 
             response = client.post(nir_url, data={"nir": job_seeker.jobseeker_profile.nir, "confirm": 1}, follow=True)
+
+        # The job seeker misses their birth country and address.
+        check_infos_url = reverse(
+            "job_seekers_views:check_job_seeker_info", kwargs={"session_uuid": apply_session_name}
+        )
+        if response.wsgi_request.path == check_infos_url:
+            response = complete_check_job_seeker_info_step(client, check_infos_url)
 
         assertRedirects(response, next_url)
 

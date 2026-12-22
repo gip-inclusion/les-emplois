@@ -13,7 +13,7 @@ from django.db.models import Count, DateTimeField, Exists, F, IntegerField, Oute
 from django.db.models.functions import Coalesce, Concat, Lower
 from django.db.models.lookups import IsNull
 from django.db.models.query import Prefetch
-from django.forms import ValidationError
+from django.forms import BaseForm, ValidationError
 from django.http import Http404, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
@@ -57,6 +57,7 @@ from itou.utils.readonly import ReadonlyViewMixin, http_methods, readonly_view
 from itou.utils.session import SessionNamespace, SessionNamespaceException
 from itou.utils.urls import get_safe_url
 from itou.utils.views import with_triggers_context
+from itou.www.apply.views.common import CommonUserInfoFormsMixin
 from itou.www.apply.views.hire_views import HIRE_SESSION_KIND, HireWizardMixin
 from itou.www.apply.views.submit_views import APPLY_SESSION_KIND, ApplicationBaseView
 from itou.www.job_seekers_views.enums import JobSeekerOrder, JobSeekerSessionKinds
@@ -2226,7 +2227,7 @@ class UpdateJobSeekerStepEndView(UpdateJobSeekerBaseView):
 
 
 @method_decorator(with_triggers_context, name="dispatch")
-class CheckJobSeekerInformations(ApplicationBaseView):
+class CheckJobSeekerInformations(CommonUserInfoFormsMixin, ApplicationBaseView):
     """
     Ensure the job seeker has all required info.
     """
@@ -2237,68 +2238,98 @@ class CheckJobSeekerInformations(ApplicationBaseView):
     def __init__(self):
         super().__init__()
 
-        self.form = None
+        self.forms = None
 
-    def setup(self, request, *args, **kwargs):
-        super().setup(request, *args, **kwargs)
-
-        self.form = (
-            CheckJobSeekerInfoForm(
-                instance=self.job_seeker,
-                data=request.POST or None,
-            )
-            if (
-                request.from_employer
-                or request.from_authorized_prescriber
-                or can_edit_personal_information(request, self.job_seeker)
-            )
-            else None
+    def can_edit_job_seeker_infos(self) -> bool:
+        return bool(
+            self.request.from_employer
+            or self.request.from_authorized_prescriber
+            or can_edit_personal_information(self.request, self.job_seeker)
         )
 
-    def get_redirect_url(self):
+    def get_session(self) -> SessionNamespace | None:
+        # The forms are saved right away, there is no data to restore from the session.
+        return None
+
+    def get_forms(self) -> dict:
+        if not self.can_edit_job_seeker_infos():
+            return {}
+        forms = super().get_forms()
+        contact_form = CheckJobSeekerInfoForm(
+            instance=self.job_seeker,
+            data=self.request.POST or None,
+        )
+        if contact_form.fields:
+            forms["contact"] = contact_form
+        return forms
+
+    def get_redirect_url(self) -> str:
         return reverse("apply:step_check_prev_applications", kwargs={"session_uuid": self.apply_session.name})
 
     def get(self, request, *args, **kwargs):
-        # Check required info that will allow us to find a pre-existing approval.
-        has_required_info = self.job_seeker.jobseeker_profile.birthdate and (
-            self.job_seeker.jobseeker_profile.pole_emploi_id
-            or self.job_seeker.jobseeker_profile.lack_of_pole_emploi_id_reason
-        )
-        if has_required_info or self.form is None:
+        self.forms = self.get_forms()
+        if not self.forms:
             return HttpResponseRedirect(self.get_redirect_url())
 
         return super().get(request, *args, **kwargs)
 
+    def get_form_with_field(self, form_name: str, field_name: str) -> BaseForm | None:
+        form = self.forms.get(form_name)
+        return form if form is not None and field_name in form.fields else None
+
+    def check_nir_and_birthdate_consistency(self) -> bool:
+        """NIR and birthdate are split across two forms, check their consistency once both are valid."""
+        nir_form = self.get_form_with_field("personal_data", "nir")
+        birthdate_form = self.get_form_with_field("birth_data", "birthdate")
+        if nir_form is None and birthdate_form is None:
+            # Neither field is editable here: don't block on an inconsistency the user cannot fix.
+            return True
+
+        profile = self.job_seeker.jobseeker_profile
+        cleaned_data = {
+            "nir": nir_form.cleaned_data.get("nir") if nir_form else profile.nir,
+            "birthdate": birthdate_form.cleaned_data.get("birthdate") if birthdate_form else profile.birthdate,
+        }
+        try:
+            JobSeekerProfile.clean_nir_title_birthdate_fields(cleaned_data, remind_nir_in_error=True)
+        except ValidationError as error:
+            (birthdate_form or nir_form).add_error(None, error)
+            return False
+        return True
+
     def post(self, request, *args, **kwargs):
-        if self.form is None:
+        self.forms = self.get_forms()
+        if not self.forms:
             raise PermissionDenied("Votre utilisateur n'est pas autorisé à modifier les informations de cet usager")
-        if self.form.is_valid():
-            self.form.save()
-            return HttpResponseRedirect(self.get_redirect_url())
 
-        return self.render_to_response(self.get_context_data(**kwargs))
+        forms_valid = all([form.is_valid() for form in self.forms.values()])
+        # Always run the cross-form check so its error is displayed alongside the other ones.
+        if not self.check_nir_and_birthdate_consistency() or not forms_valid:
+            return self.render_to_response(self.get_context_data(**kwargs))
 
-    def get_missing_fields_text(self):
-        missing_fields = []
-        plural = False
-        if "birthdate" in self.form.fields:
-            missing_fields.append("la date de naissance")
-        if "pole_emploi_id" in self.form.fields:
-            missing_fields.append("les informations France Travail")
-            plural = True
-        plural |= len(missing_fields) > 1
-        missing_fields_text = " et ".join(missing_fields)
-        missing_fields_text = missing_fields_text[0].upper() + missing_fields_text[1:]
-        if plural:
-            missing_fields_text += " sont obligatoires pour continuer."
-        else:
-            missing_fields_text += " est obligatoire pour continuer."
-        return missing_fields_text
+        with transaction.atomic():
+            # Same order as the acceptance tunnel: the address form updates the user instance
+            # built by the personal data form.
+            for form_name in ["personal_data", "user_address", "birth_data", "contact"]:
+                if form := self.forms.get(form_name):
+                    form.save()
+
+        return HttpResponseRedirect(self.get_redirect_url())
 
     def get_context_data(self, **kwargs):
+        form_personal_data = self.forms.get("personal_data")
+        form_birth_data = self.forms.get("birth_data")
+        form_user_address = self.forms.get("user_address")
         return super().get_context_data(**kwargs) | {
-            "form": self.form,
-            "missing_fields_text": self.get_missing_fields_text(),
+            "form_personal_data": form_personal_data,
+            "form_birth_data": form_birth_data,
+            "form_user_address": form_user_address,
+            "form_contact": self.forms.get("contact"),
+            "has_form_error": any(
+                form.errors
+                for form in [form_personal_data, form_birth_data, form_user_address, self.forms.get("contact")]
+                if form is not None
+            ),
         }
 
 

@@ -4,18 +4,42 @@
 {% load django_bootstrap5 %}
 
 {% block content_extend %}
-    {% component_alert content=content variant="warning" icon=False extra_classes="mb-3" %}
-        {% fragment as content %}
-            <p class="mb-0">{{ missing_fields_text }}</p>
-        {% endfragment %}
-    {% endcomponent_alert %}
+    <div class="c-form">
+        <form method="post" class="js-prevent-multiple-submit js-format-nir">
+            {% component_alert content=content variant="info" icon=False extra_classes="mb-3" %}
+                {% fragment as content %}
+                    <p class="mb-0">
+                        Ces informations n’ont pas été demandées lors de la création du profil de l’usager. Elles sont nécessaires pour postuler.
+                    </p>
+                {% endfragment %}
+            {% endcomponent_alert %}
 
-    <form method="post" class="js-prevent-multiple-submit">
-        {% csrf_token %}
+            {% if has_form_error %}
+                {% component_alert content=content variant="danger" form_error=True icon=False %}
+                    {% fragment as content %}
+                        <p class="mb-0">Merci de corriger les erreurs ci-dessous.</p>
+                    {% endfragment %}
+                {% endcomponent_alert %}
+            {% endif %}
 
-        {% bootstrap_form form alert_error_type="all" %}
+            {% csrf_token %}
 
-        {% itou_buttons_form primary_label="Continuer" reset_url=reset_url %}
-    </form>
+            {% include "apply/includes/job_application_fill_user_infos_form.html" with form_personal_data=form_personal_data form_user_address=form_user_address form_birth_data=form_birth_data request=request only %}
 
+            {% if form_contact %}
+                {% bootstrap_form form_contact alert_error_type="all" %}
+            {% endif %}
+
+            {% itou_buttons_form primary_label="Continuer" reset_url=reset_url %}
+        </form>
+    </div>
+{% endblock %}
+
+{% block script %}
+    {{ block.super }}
+
+    {% if form_user_address %}
+        {# Needed for the AddressAutocompleteWidget #}
+        {{ form_user_address.media.js }}
+    {% endif %}
 {% endblock %}

@@ -37,9 +37,10 @@ from itou.users.models import (
 from itou.utils import constants as global_constants
 from itou.utils.brand import product_name
 from itou.utils.perms.utils import can_view_personal_information
+from itou.utils.phone import normalize_phone_number
 from itou.utils.templatetags.str_filters import mask_unless
 from itou.utils.validators import validate_nir
-from itou.utils.widgets import DuetDatePickerWidget, RadioSelectWithHelpTexts
+from itou.utils.widgets import RadioSelectWithHelpTexts
 
 
 class AssignmentsChoices(TextChoices):
@@ -511,48 +512,34 @@ class CreateOrUpdateJobSeekerStep3Form(forms.ModelForm):
             self.cleaned_data["has_rsa_allocation"] = asp_models.RSAAllocation.NO
 
 
-class CheckJobSeekerInfoForm(JobSeekerProfileFieldsMixin, forms.ModelForm):
-    PROFILE_FIELDS = ["birthdate", "pole_emploi_id", "lack_of_pole_emploi_id_reason"]
+class CheckJobSeekerInfoForm(forms.ModelForm):
+    """Collect the contact info missing from the job seeker profile.
+
+    The identity, birth and address fields are handled by CommonUserInfoFormsMixin.
+    """
 
     class Meta:
         model = User
         fields = [
             "phone",
         ]
-        help_texts = {
-            "birthdate": "Au format JJ/MM/AAAA, par exemple 20/12/1978.",
-        }
         widgets = {"phone": forms.TextInput(attrs={"type": "tel"})}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
         # Don't display fields if already set
-        if self.instance.jobseeker_profile.birthdate:
-            del self.fields["birthdate"]
-        else:
-            self.fields["birthdate"].required = True
-            self.fields["birthdate"].widget = DuetDatePickerWidget(
-                {
-                    "min": DuetDatePickerWidget.min_birthdate(),
-                    "max": DuetDatePickerWidget.max_birthdate(),
-                }
-            )
-        if self.instance.jobseeker_profile.pole_emploi_id:
-            del self.fields["pole_emploi_id"]
-            del self.fields["lack_of_pole_emploi_id_reason"]
-
         if self.instance.phone:
             del self.fields["phone"]
 
-    def clean(self):
-        super().clean()
-        if "pole_emploi_id" in self.cleaned_data:
-            JobSeekerProfile.clean_pole_emploi_fields(self.cleaned_data)
-        if "birthdate" in self.cleaned_data:
-            JobSeekerProfile.clean_nir_title_birthdate_fields(
-                self.cleaned_data | {"nir": self.instance.jobseeker_profile.nir}, remind_nir_in_error=True
-            )
+    def clean_phone(self):
+        phone = self.cleaned_data["phone"]
+        if not phone:
+            return phone
+        normalized_phone = normalize_phone_number(phone)
+        if normalized_phone is None:
+            raise forms.ValidationError("Saisissez un numéro de téléphone valide, par exemple 06 12 34 56 78.")
+        return normalized_phone
 
 
 class SwitchStalledStatusForm(forms.ModelForm):
