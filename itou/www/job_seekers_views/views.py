@@ -2234,6 +2234,7 @@ class CheckJobSeekerInformations(CommonUserInfoFormsMixin, ApplicationBaseView):
 
     template_name = "job_seekers_views/check_job_seeker_info.html"
     SKIP_PREV_APPLICATIONS_CHECK = True
+    FORM_NAMES = ["personal_data", "birth_data", "user_address", "contact"]
 
     def __init__(self):
         super().__init__()
@@ -2317,19 +2318,10 @@ class CheckJobSeekerInformations(CommonUserInfoFormsMixin, ApplicationBaseView):
         return HttpResponseRedirect(self.get_redirect_url())
 
     def get_context_data(self, **kwargs):
-        form_personal_data = self.forms.get("personal_data")
-        form_birth_data = self.forms.get("birth_data")
-        form_user_address = self.forms.get("user_address")
         return super().get_context_data(**kwargs) | {
-            "form_personal_data": form_personal_data,
-            "form_birth_data": form_birth_data,
-            "form_user_address": form_user_address,
-            "form_contact": self.forms.get("contact"),
-            "has_form_error": any(
-                form.errors
-                for form in [form_personal_data, form_birth_data, form_user_address, self.forms.get("contact")]
-                if form is not None
-            ),
+            # The template looks the forms up by name: every key must exist, even the missing ones.
+            "forms": {name: self.forms.get(name) for name in self.FORM_NAMES},
+            "has_form_error": any(form.errors for form in self.forms.values()),
         }
 
 

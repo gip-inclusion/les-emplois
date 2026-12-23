@@ -24,10 +24,10 @@
 
             {% csrf_token %}
 
-            {% include "apply/includes/job_application_fill_user_infos_form.html" with form_personal_data=form_personal_data form_user_address=form_user_address form_birth_data=form_birth_data request=request only %}
+            {% include "apply/includes/job_application_fill_user_infos_form.html" with form_personal_data=forms.personal_data form_user_address=forms.user_address form_birth_data=forms.birth_data request=request only %}
 
-            {% if form_contact %}
-                {% bootstrap_form form_contact alert_error_type="all" %}
+            {% if forms.contact %}
+                {% bootstrap_field forms.contact.phone %}
             {% endif %}
 
             {% itou_buttons_form primary_label="Continuer" reset_url=reset_url %}
@@ -38,8 +38,8 @@
 {% block script %}
     {{ block.super }}
 
-    {% if form_user_address %}
+    {% if forms.user_address %}
         {# Needed for the AddressAutocompleteWidget #}
-        {{ form_user_address.media.js }}
+        {{ forms.user_address.media.js }}
     {% endif %}
 {% endblock %}

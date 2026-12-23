@@ -55,16 +55,16 @@ class TestCheckJobSeekerInformations:
 
         response = client.get(url)
         assertContains(response, EXPLANATION)
-        assert set(response.context["form_personal_data"].fields) == {
+        assert set(response.context["forms"]["personal_data"].fields) == {
             "nir",
             "lack_of_nir",
             "lack_of_nir_reason",
             "pole_emploi_id",
             "lack_of_pole_emploi_id_reason",
         }
-        assert list(response.context["form_birth_data"].fields) == ["birth_place", "birth_country", "birthdate"]
-        assert "address_line_1" in response.context["form_user_address"].fields
-        assert list(response.context["form_contact"].fields) == ["phone"]
+        assert list(response.context["forms"]["birth_data"].fields) == ["birth_place", "birth_country", "birthdate"]
+        assert "address_line_1" in response.context["forms"]["user_address"].fields
+        assert list(response.context["forms"]["contact"].fields) == ["phone"]
 
         country = Country.objects.exclude(pk=Country.FRANCE_ID).order_by("pk").first()
         post_data = {
@@ -167,8 +167,8 @@ class TestCheckJobSeekerInformations:
         url = check_infos_url(apply_session)
 
         response = client.get(url)
-        assert "nir" not in response.context["form_personal_data"].fields
-        assert "birthdate" not in response.context["form_birth_data"].fields
+        assert "nir" not in response.context["forms"]["personal_data"].fields
+        assert "birthdate" not in response.context["forms"]["birth_data"].fields
 
         post_data = {
             "birth_country": Country.objects.exclude(pk=Country.FRANCE_ID).order_by("pk").first().pk,

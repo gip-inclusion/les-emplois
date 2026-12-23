@@ -2216,7 +2216,7 @@ class TestApplyAsPrescriber:
         next_url = reverse("job_seekers_views:check_job_seeker_info", kwargs={"session_uuid": apply_session.name})
         response = client.get(next_url)
         assertNotContains(response, job_seeker.jobseeker_profile.birthdate.isoformat())
-        assert "birthdate" not in response.context["form_birth_data"].fields
+        assert "birthdate" not in response.context["forms"]["birth_data"].fields
 
         post_data = {
             "phone": "",
@@ -2253,7 +2253,7 @@ class TestApplyAsPrescriber:
         next_url = reverse("job_seekers_views:check_job_seeker_info", kwargs={"session_uuid": apply_session.name})
         response = client.get(next_url)
         assertNotContains(response, job_seeker.jobseeker_profile.pole_emploi_id)
-        assert "pole_emploi_id" not in response.context["form_personal_data"].fields
+        assert "pole_emploi_id" not in response.context["forms"]["personal_data"].fields
 
         post_data = {
             "birthdate": datetime.date(1978, 11, 20),
@@ -2294,9 +2294,9 @@ class TestApplyAsPrescriber:
         if is_authorized:
             if with_phone:
                 assertNotContains(response, job_seeker.phone)
-                assert response.context["form_contact"] is None
+                assert response.context["forms"]["contact"] is None
             else:
-                assert "phone" in response.context["form_contact"].fields
+                assert "phone" in response.context["forms"]["contact"].fields
         else:
             assertRedirects(
                 response,
