@@ -1,9 +1,16 @@
 import logging
+from http import HTTPStatus
 
 from django.db import transaction
 
 from itou.companies.models import Company
-from itou.utils.apis.rdv_service_public import RdvServicePublicApiError, RdvServicePublicRequestRefusedError
+from itou.rdv_service_public.models import OAuthToken
+from itou.utils.apis.rdv_service_public import (
+    RdvServicePublicApiClient,
+    RdvServicePublicApiError,
+    RdvServicePublicInvalidTokenError,
+    RdvServicePublicRequestRefusedError,
+)
 
 
 logger = logging.getLogger(__name__)
@@ -36,6 +43,10 @@ DEFAULT_MOTIFS = {
 
 class CannotCreateOrganisationError(Exception):
     """The employer already has a space in RDV Service Public."""
+
+
+class CannotJoinOrganisationError(Exception):
+    """No member of the company can add the employer to its organisation."""
 
 
 def set_up_organisation(company, api_client):
@@ -92,3 +103,32 @@ def _create_default_motifs_and_lieu(company, api_client):
     except RdvServicePublicApiError:
         # Not blocking: as admins of the organisation, employers can create them in RDV Service Public
         logger.exception("Error creating the default motifs and lieu in RDV Service Public")
+
+
+def add_employer_to_organisation(company, employer):
+    """With the token of another active member of the company, if they are an admin of the organisation."""
+    tokens = (
+        OAuthToken.objects.filter(user__in=company.active_members)
+        .exclude(user=employer)
+        .select_related("user")
+        .order_by("-updated_at")
+    )
+    for token in tokens:
+        try:
+            if token.needs_refresh:
+                token = OAuthToken.get_fresh(token.user)
+                if token is None:
+                    continue  # Refresh refused: get_fresh() deleted the token
+            RdvServicePublicApiClient(token.access_token).add_agent_to_organisation(
+                email=employer.email, organisation_id=company.rdv_service_public_organisation_id
+            )
+            return
+        except RdvServicePublicInvalidTokenError:
+            token.delete()
+        except RdvServicePublicRequestRefusedError as exc:
+            # 403: this colleague isn't an admin of the organisation, or not even a member, so try the next one.
+            # Otherwise raise.
+            if exc.response_code != HTTPStatus.FORBIDDEN:
+                raise
+    logger.error("No member of the company %s can add an employer to its organisation", company.pk)
+    raise CannotJoinOrganisationError

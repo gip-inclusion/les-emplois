@@ -5,7 +5,12 @@ from huey.contrib.djhuey import on_commit_task
 
 from itou.rdv_service_public.enums import AppointmentProposalError, AppointmentProposalState
 from itou.rdv_service_public.models import AppointmentProposal, OAuthToken
-from itou.rdv_service_public.utils import CannotCreateOrganisationError, set_up_organisation
+from itou.rdv_service_public.utils import (
+    CannotCreateOrganisationError,
+    CannotJoinOrganisationError,
+    add_employer_to_organisation,
+    set_up_organisation,
+)
 from itou.utils.apis.rdv_service_public import (
     RdvServicePublicApiClient,
     RdvServicePublicApiError,
@@ -40,6 +45,10 @@ def async_create_rdv_plan(proposal_pk, *, job_application_url):
             proposal.set_state(AppointmentProposalState.CREATING_ORGANISATION)
             set_up_organisation(proposal.company, api_client)
 
+        if proposal.company.rdv_service_public_organisation_id not in api_client.get_organisation_ids():
+            proposal.set_state(AppointmentProposalState.JOINING_ORGANISATION)
+            add_employer_to_organisation(proposal.company, proposal.created_by)
+
         proposal.set_state(AppointmentProposalState.CREATING_PLAN)
         rdv_plan = _create_rdv_plan(proposal, api_client, job_application_url=job_application_url)
         proposal.succeed(rdv_plan)
@@ -49,6 +58,8 @@ def async_create_rdv_plan(proposal_pk, *, job_application_url):
         proposal.fail(AppointmentProposalError.TOKEN_REFUSED)
     except CannotCreateOrganisationError:
         proposal.fail(AppointmentProposalError.CANNOT_CREATE_ORGANISATION)
+    except CannotJoinOrganisationError:
+        proposal.fail(AppointmentProposalError.CANNOT_JOIN_ORGANISATION)
     except RdvServicePublicRequestRefusedError as exc:
         # The phone number is free text in Les Emplois, RDV Service Public checks it
         if "phone_number" in exc.invalid_fields:

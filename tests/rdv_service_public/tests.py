@@ -11,16 +11,27 @@ from itou.companies.models import Company
 from itou.rdv_service_public.enums import AppointmentProposalError, AppointmentProposalState
 from itou.rdv_service_public.models import AppointmentProposal, OAuthToken
 from itou.rdv_service_public.tasks import async_create_rdv_plan, schedule_rdv_plan_creation
-from itou.rdv_service_public.utils import DEFAULT_MOTIFS, set_up_organisation
-from itou.utils.apis.rdv_service_public import RdvServicePublicApiClient, RdvServicePublicApiError, TokenData
+from itou.rdv_service_public.utils import (
+    DEFAULT_MOTIFS,
+    CannotJoinOrganisationError,
+    add_employer_to_organisation,
+    set_up_organisation,
+)
+from itou.utils.apis.rdv_service_public import (
+    RdvServicePublicApiClient,
+    RdvServicePublicApiError,
+    RdvServicePublicRequestRefusedError,
+    TokenData,
+)
 from itou.utils.mocks.rdv_service_public import (
+    RDV_SERVICE_PUBLIC_AGENT_BODY,
     RDV_SERVICE_PUBLIC_LIEU_BODY,
     RDV_SERVICE_PUBLIC_MOTIF_BODY,
     RDV_SERVICE_PUBLIC_ORGANISATION_BODY,
     RDV_SERVICE_PUBLIC_RDV_PLAN_BODY,
     RDV_SERVICE_PUBLIC_TOKEN_BODY,
 )
-from tests.companies.factories import CompanyFactory
+from tests.companies.factories import CompanyFactory, CompanyMembershipFactory
 from tests.rdv_service_public.factories import AppointmentProposalFactory, OAuthTokenFactory
 from tests.users.factories import EmployerFactory
 
@@ -30,6 +41,7 @@ TOKEN_URL = f"{BASE_URL}/oauth/token"
 ORGANISATIONS_URL = f"{BASE_URL}/api/v1/organisations"
 MOTIFS_URL = f"{BASE_URL}/api/v1/motifs"
 LIEUX_URL = f"{BASE_URL}/api/v1/lieux"
+AGENTS_URL = f"{BASE_URL}/api/v1/agents"
 RDV_PLANS_URL = f"{BASE_URL}/api/v1/rdv_plans"
 JOB_APPLICATION_URL = "http://localhost:8000/job-application"
 
@@ -244,11 +256,93 @@ class TestSetUpOrganisation:
         assert not respx_mock.calls
 
 
+class TestAddEmployerToOrganisation:
+    @pytest.fixture
+    def company(self):
+        return CompanyFactory(rdv_service_public_organisation_id=812)
+
+    @pytest.fixture
+    def employer(self, company):
+        return EmployerFactory(membership__company=company)
+
+    @staticmethod
+    def colleague_token(company, *, is_active=True, **kwargs):
+        membership = CompanyMembershipFactory(company=company, is_active=is_active)
+        return OAuthTokenFactory(user=membership.user, **kwargs)
+
+    @staticmethod
+    def mock_add_agent(respx_mock, access_token, email):
+        return respx_mock.post(
+            AGENTS_URL,
+            headers={"Authorization": f"Bearer {access_token}"},
+            json={"email": email, "organisation_ids": [812], "access_level": "admin"},
+        )
+
+    def test_add_employer(self, respx_mock, company, employer):
+        self.colleague_token(company, access_token="colleague-token")
+        add_agent_route = self.mock_add_agent(respx_mock, "colleague-token", employer.email).respond(
+            200, json=RDV_SERVICE_PUBLIC_AGENT_BODY
+        )
+
+        add_employer_to_organisation(company, employer)
+        assert add_agent_route.called
+
+    def test_colleague_not_admin(self, respx_mock, company, employer):
+        self.colleague_token(company, access_token="older-token")
+        self.colleague_token(company, access_token="recent-token")
+        self.mock_add_agent(respx_mock, "recent-token", employer.email).respond(
+            403, json={"errors": [{"base": "forbidden"}]}
+        )
+        older_colleague_route = self.mock_add_agent(respx_mock, "older-token", employer.email).respond(
+            200, json=RDV_SERVICE_PUBLIC_AGENT_BODY
+        )
+
+        add_employer_to_organisation(company, employer)
+        assert older_colleague_route.called
+
+    def test_already_added_meanwhile(self, respx_mock, company, employer):
+        self.colleague_token(company, access_token="older-token")
+        self.colleague_token(company, access_token="recent-token")
+        self.mock_add_agent(respx_mock, "recent-token", employer.email).respond(
+            422, json={"error_messages": [f"L’agent {employer.email} fait déjà partie de votre organisation."]}
+        )
+        older_colleague_route = self.mock_add_agent(respx_mock, "older-token", employer.email)
+
+        with pytest.raises(RdvServicePublicRequestRefusedError):
+            add_employer_to_organisation(company, employer)
+        assert not older_colleague_route.called
+
+    def test_refresh_colleague_token(self, respx_mock, company, employer):
+        token = self.colleague_token(company, expires_at=timezone.now())
+        respx_mock.post(TOKEN_URL).respond(200, json=RDV_SERVICE_PUBLIC_TOKEN_BODY)
+        # With the new access token of the colleague
+        add_agent_route = self.mock_add_agent(respx_mock, "access-token", employer.email).respond(
+            200, json=RDV_SERVICE_PUBLIC_AGENT_BODY
+        )
+
+        add_employer_to_organisation(company, employer)
+        assert add_agent_route.called
+        token.refresh_from_db()
+        assert token.access_token == "access-token"
+
+    def test_no_usable_token(self, respx_mock, caplog, company, employer):
+        revoked_token = self.colleague_token(company, access_token="revoked-token")
+        # Never used: this colleague left the company
+        self.colleague_token(company, is_active=False)
+        self.mock_add_agent(respx_mock, "revoked-token", employer.email).respond(401)
+
+        with pytest.raises(CannotJoinOrganisationError):
+            add_employer_to_organisation(company, employer)
+        assert not OAuthToken.objects.filter(pk=revoked_token.pk).exists()
+        assert f"No member of the company {company.pk} can add an employer to its organisation" in caplog.messages
+
+
 class TestScheduleRdvPlanCreation:
     @freeze_time("2026-12-23 10:00")
     def test_schedule(self, respx_mock, django_capture_on_commit_callbacks):
         proposal = AppointmentProposalFactory(company__rdv_service_public_organisation_id=812)
         OAuthTokenFactory(user=proposal.created_by)
+        mock_get_organisation_ids(respx_mock, [812])
         respx_mock.post(RDV_PLANS_URL).respond(201, json=RDV_SERVICE_PUBLIC_RDV_PLAN_BODY)
 
         with django_capture_on_commit_callbacks(execute=True):
@@ -263,7 +357,8 @@ class TestScheduleRdvPlanCreation:
 
 class TestAsyncCreateRdvPlan:
     @pytest.fixture
-    def proposal(self):
+    def proposal(self, respx_mock):
+        mock_get_organisation_ids(respx_mock, [812])
         return AppointmentProposalFactory(
             company__rdv_service_public_organisation_id=812,
             job_seeker__email="jacques.henry@example.com",
@@ -365,7 +460,13 @@ class TestAsyncCreateRdvPlan:
     def test_first_proposal_of_the_company(self, respx_mock):
         proposal = AppointmentProposalFactory(enqueued_at=timezone.now())
         OAuthTokenFactory(user=proposal.created_by)
-        mock_get_organisation_ids(respx_mock, [])
+        # Before, then after the creation of the organisation
+        respx_mock.get(ORGANISATIONS_URL).mock(
+            side_effect=[
+                httpx.Response(200, json={"organisations": []}),
+                httpx.Response(200, json={"organisations": [{"id": 812}]}),
+            ]
+        )
         respx_mock.post(ORGANISATIONS_URL).respond(200, json=RDV_SERVICE_PUBLIC_ORGANISATION_BODY)
         respx_mock.post(MOTIFS_URL).respond(200, json=RDV_SERVICE_PUBLIC_MOTIF_BODY)
         respx_mock.post(LIEUX_URL).respond(200, json=RDV_SERVICE_PUBLIC_LIEU_BODY)
@@ -395,3 +496,22 @@ class TestAsyncCreateRdvPlan:
         assert proposal.state == AppointmentProposalState.FAILED
         assert proposal.error == AppointmentProposalError.CANNOT_CREATE_ORGANISATION
         assert proposal.company.rdv_service_public_organisation_id is None
+
+    def test_employer_added_to_the_organisation(self, respx_mock, proposal):
+        OAuthTokenFactory(user=proposal.created_by)
+        OAuthTokenFactory(user=proposal.company.members.get())
+        mock_get_organisation_ids(respx_mock, [])
+        add_agent_route = respx_mock.post(AGENTS_URL).respond(200, json=RDV_SERVICE_PUBLIC_AGENT_BODY)
+        respx_mock.post(RDV_PLANS_URL).respond(201, json=RDV_SERVICE_PUBLIC_RDV_PLAN_BODY)
+
+        self.run_task(proposal)
+        assert proposal.state == AppointmentProposalState.CREATED
+        assert add_agent_route.called
+
+    def test_nobody_can_add_the_employer(self, respx_mock, proposal):
+        OAuthTokenFactory(user=proposal.created_by)
+        mock_get_organisation_ids(respx_mock, [])
+
+        self.run_task(proposal)
+        assert proposal.state == AppointmentProposalState.FAILED
+        assert proposal.error == AppointmentProposalError.CANNOT_JOIN_ORGANISATION

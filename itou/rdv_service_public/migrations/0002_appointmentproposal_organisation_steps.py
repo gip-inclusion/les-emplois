@@ -17,6 +17,7 @@ class Migration(migrations.Migration):
                 choices=[
                     ("token_refused", "Jeton refusé"),
                     ("cannot_create_organisation", "Création de l'organisation impossible"),
+                    ("cannot_join_organisation", "Ajout à l'organisation impossible"),
                     ("phone_number_refused", "Numéro de téléphone refusé"),
                     ("request_refused", "Demande refusée"),
                     ("unavailable", "RDV Service Public indisponible"),
@@ -33,6 +34,7 @@ class Migration(migrations.Migration):
                     ("pending", "Préparation en cours"),
                     ("checking_token", "Préparation en cours"),
                     ("creating_organisation", "Création de votre espace"),
+                    ("joining_organisation", "Ajout à l'espace de votre structure"),
                     ("creating_plan", "Ouverture de RDV Service Public"),
                     ("created", "Plan créé"),
                     ("failed", "Échec"),
