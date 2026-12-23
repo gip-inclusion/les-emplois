@@ -55,8 +55,8 @@ class OAuthToken(models.Model):
 
         Raises RdvServicePublicApiError if the token can't be refreshed for another reason.
         """
-        # RDV Service Public revokes the previous refresh token as soon as the new access token is used:
-        # durable=True ensures that the new token is committed right away, even if the next steps fail.
+        # RDV Service Public revokes the previous refresh token as soon as the new access token is used.
+        # durable=True forbids a surrounding transaction: the new token must be recorded even if the next steps fail.
         with transaction.atomic(durable=True):
             token = cls.objects.select_for_update().filter(user=user).first()
             # We check again if it needs refresh since it might have been refreshed
