@@ -13,7 +13,7 @@ from django.db.models import Count, DateTimeField, Exists, F, IntegerField, Oute
 from django.db.models.functions import Coalesce, Concat, Lower
 from django.db.models.lookups import IsNull
 from django.db.models.query import Prefetch
-from django.forms import BaseForm, ValidationError
+from django.forms import ValidationError
 from django.http import Http404, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
@@ -2241,19 +2241,16 @@ class CheckJobSeekerInformations(CommonUserInfoFormsMixin, ApplicationBaseView):
 
         self.forms = None
 
-    def can_edit_job_seeker_infos(self) -> bool:
-        return bool(
-            self.request.from_employer
-            or self.request.from_authorized_prescriber
-            or can_edit_personal_information(self.request, self.job_seeker)
-        )
-
     def get_session(self) -> SessionNamespace | None:
         # The forms are saved right away, there is no data to restore from the session.
         return None
 
     def get_forms(self) -> dict:
-        if not self.can_edit_job_seeker_infos():
+        if not (
+            self.request.from_employer
+            or self.request.from_authorized_prescriber
+            or can_edit_personal_information(self.request, self.job_seeker)
+        ):
             return {}
         forms = super().get_forms()
         contact_form = CheckJobSeekerInfoForm(
@@ -2274,38 +2271,38 @@ class CheckJobSeekerInformations(CommonUserInfoFormsMixin, ApplicationBaseView):
 
         return super().get(request, *args, **kwargs)
 
-    def get_form_with_field(self, form_name: str, field_name: str) -> BaseForm | None:
-        form = self.forms.get(form_name)
-        return form if form is not None and field_name in form.fields else None
-
-    def check_nir_and_birthdate_consistency(self) -> bool:
-        """NIR and birthdate are split across two forms, check their consistency once both are valid."""
-        nir_form = self.get_form_with_field("personal_data", "nir")
-        birthdate_form = self.get_form_with_field("birth_data", "birthdate")
-        if nir_form is None and birthdate_form is None:
-            # Neither field is editable here: don't block on an inconsistency the user cannot fix.
-            return True
-
-        profile = self.job_seeker.jobseeker_profile
-        cleaned_data = {
-            "nir": nir_form.cleaned_data.get("nir") if nir_form else profile.nir,
-            "birthdate": birthdate_form.cleaned_data.get("birthdate") if birthdate_form else profile.birthdate,
-        }
-        try:
-            JobSeekerProfile.clean_nir_title_birthdate_fields(cleaned_data, remind_nir_in_error=True)
-        except ValidationError as error:
-            (birthdate_form or nir_form).add_error(None, error)
-            return False
-        return True
-
     def post(self, request, *args, **kwargs):
         self.forms = self.get_forms()
         if not self.forms:
             raise PermissionDenied("Votre utilisateur n'est pas autorisé à modifier les informations de cet usager")
 
         forms_valid = all([form.is_valid() for form in self.forms.values()])
-        # Always run the cross-form check so its error is displayed alongside the other ones.
-        if not self.check_nir_and_birthdate_consistency() or not forms_valid:
+
+        # The NIR and the birthdate are split across two forms, check their consistency here.
+        # Only one of them may be editable, the other one then comes from the profile; when neither
+        # is editable, don't block on an inconsistency the user cannot fix on this screen.
+        personal_data_form = self.forms.get("personal_data")
+        birth_data_form = self.forms.get("birth_data")
+        nir_form = personal_data_form if personal_data_form and "nir" in personal_data_form.fields else None
+        birthdate_form = birth_data_form if birth_data_form and "birthdate" in birth_data_form.fields else None
+        if nir_form or birthdate_form:
+            profile = self.job_seeker.jobseeker_profile
+            try:
+                JobSeekerProfile.clean_nir_title_birthdate_fields(
+                    {
+                        "nir": nir_form.cleaned_data.get("nir") if nir_form else profile.nir,
+                        "birthdate": (
+                            birthdate_form.cleaned_data.get("birthdate") if birthdate_form else profile.birthdate
+                        ),
+                    },
+                    remind_nir_in_error=True,
+                )
+            except ValidationError as error:
+                # Add the error to the form owning an editable field, so it can be fixed.
+                (birthdate_form or nir_form).add_error(None, error)
+                forms_valid = False
+
+        if not forms_valid:
             return self.render_to_response(self.get_context_data(**kwargs))
 
         with transaction.atomic():
