@@ -5,24 +5,37 @@ Arguments:
 - location: "actions_bar" or "appointments_tab"
 {% endcomment %}
 {% if job_application.job_seeker.email %}
-    <form hx-post="{% url "rdv_service_public:propose_appointment" job_application_id=job_application.pk %}"
-          hx-vals='{"location": "{{ location }}"}'
-          hx-swap="outerHTML">
-        {% csrf_token %}
-        <button type="submit"
+    {% if job_application.to_company.has_rdv_service_public_organisation %}
+        <form hx-post="{% url "rdv_service_public:propose_appointment" job_application_id=job_application.pk %}"
+              hx-vals='{"location": "{{ location }}"}'
+              hx-swap="outerHTML">
+            {% csrf_token %}
+            <button type="submit"
+                    class="btn btn-ico {% if location == "appointments_tab" %}btn-secondary w-100 w-md-auto{% else %}btn-lg btn-link-white btn-block{% endif %}"
+                    aria-label="Proposer un rendez-vous à {{ job_application.job_seeker.get_inverted_full_name }}"
+                    {% matomo_event "candidature" "clic" "proposer-rdv-service-public" %}>
+                <div class="stable-text">
+                    <i class="ri-calendar-line fw-medium" aria-hidden="true"></i>
+                    <span>Proposer un RDV</span>
+                </div>
+                <div class="loading-text">
+                    <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                    <span role="status">Préparation en cours</span>
+                </div>
+            </button>
+        </form>
+    {% else %}
+        <button type="button"
+                id="propose_appointment_{{ location }}"
                 class="btn btn-ico {% if location == "appointments_tab" %}btn-secondary w-100 w-md-auto{% else %}btn-lg btn-link-white btn-block{% endif %}"
                 aria-label="Proposer un rendez-vous à {{ job_application.job_seeker.get_inverted_full_name }}"
+                data-bs-toggle="modal"
+                data-bs-target="#rdv_service_public_organisation_modal"
                 {% matomo_event "candidature" "clic" "proposer-rdv-service-public" %}>
-            <div class="stable-text">
-                <i class="ri-calendar-line fw-medium" aria-hidden="true"></i>
-                <span>Proposer un RDV</span>
-            </div>
-            <div class="loading-text">
-                <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
-                <span role="status">Préparation en cours</span>
-            </div>
+            <i class="ri-calendar-line fw-medium" aria-hidden="true"></i>
+            <span>Proposer un RDV</span>
         </button>
-    </form>
+    {% endif %}
 {% else %}
     <button type="button"
             class="btn btn-ico {% if location == "appointments_tab" %}btn-secondary w-100 w-md-auto{% else %}btn-lg btn-link-white btn-block{% endif %}"
