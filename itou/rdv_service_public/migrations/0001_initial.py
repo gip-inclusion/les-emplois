@@ -93,6 +93,17 @@ class Migration(migrations.Migration):
             options={
                 "verbose_name": "proposition de RDV",
                 "verbose_name_plural": "propositions de RDV",
+                "constraints": [
+                    models.CheckConstraint(
+                        condition=models.Q(
+                            models.Q(("error", ""), models.Q(("state", "failed"), _negated=True)),
+                            models.Q(models.Q(("error", ""), _negated=True), ("state", "failed")),
+                            _connector="OR",
+                        ),
+                        name="appointment_proposal_state_error",
+                        violation_error_message="Incohérence entre l'état de la proposition et son erreur",
+                    )
+                ],
             },
         ),
         migrations.CreateModel(

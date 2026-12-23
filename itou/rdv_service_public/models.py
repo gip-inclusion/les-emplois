@@ -120,6 +120,14 @@ class AppointmentProposal(models.Model):
     class Meta:
         verbose_name = "proposition de RDV"
         verbose_name_plural = "propositions de RDV"
+        constraints = [
+            models.CheckConstraint(
+                name="appointment_proposal_state_error",
+                violation_error_message="Incohérence entre l'état de la proposition et son erreur",
+                condition=(models.Q(error="") & ~models.Q(state=AppointmentProposalState.FAILED))
+                | (~models.Q(error="") & models.Q(state=AppointmentProposalState.FAILED)),
+            ),
+        ]
 
     @property
     def has_timed_out(self):

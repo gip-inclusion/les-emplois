@@ -2,6 +2,7 @@ import datetime
 
 import httpx
 import pytest
+from django.db import IntegrityError
 from django.utils import timezone
 from freezegun import freeze_time
 
@@ -108,6 +109,19 @@ class TestAppointmentProposalHasTimedOut:
 
         proposal.enqueued_at -= datetime.timedelta(seconds=1)
         assert proposal.has_timed_out
+
+
+class TestAppointmentProposalStateErrorConstraint:
+    @pytest.mark.parametrize(
+        "state, error",
+        [
+            (AppointmentProposalState.CREATED, AppointmentProposalError.UNAVAILABLE),
+            (AppointmentProposalState.FAILED, ""),
+        ],
+    )
+    def test_incoherent_state_and_error(self, state, error):
+        with pytest.raises(IntegrityError, match=r".*appointment_proposal_state_error.*"):
+            AppointmentProposalFactory(state=state, error=error)
 
 
 class TestScheduleRdvPlanCreation:
