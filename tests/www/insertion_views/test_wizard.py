@@ -711,7 +711,10 @@ def test_orientation_wizard_links_service_view_and_latest_unlinked_mobilization_
     start_url = reverse("insertion_views:start_orientation", kwargs={"service_uid": service.uid})
 
     client.force_login(prescriber)
-    client.get(reverse("insertion_views:service_detail", kwargs={"service_uid": service.uid}))
+    client.get(
+        reverse("insertion_views:service_detail", kwargs={"service_uid": service.uid}),
+        headers={"referer": "http://testserver/dashboard/"},
+    )
     client.get(start_url + f"?job_seeker_public_id={job_seeker.public_id}")
     session_uuid = get_session_name(client.session, OrientationWizardView.expected_session_kind)
     conformity_url = reverse(
