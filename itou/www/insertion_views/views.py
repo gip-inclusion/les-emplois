@@ -204,14 +204,14 @@ class ServiceDetailView(LoginNotRequiredMixin, DetailView):
         response = super().get(request, *args, **kwargs)
         if request.method != "GET" or is_bot(request) or not can_register_mobilization_event(request):
             return response
-        visit_id = get_visit_id(request)
         try:
             referer = urlsplit(request.headers.get("referer", ""))
         except ValueError:
             referer = urlsplit("")
         if not referer.netloc:
-            origin = ServiceViewOrigin.DIRECT
-        elif referer.netloc != request.get_host():
+            return response
+        visit_id = get_visit_id(request)
+        if referer.netloc != request.get_host():
             origin = ServiceViewOrigin.EXTERNAL
         elif referer.path == reverse("search:services_results"):
             origin = ServiceViewOrigin.SEARCH

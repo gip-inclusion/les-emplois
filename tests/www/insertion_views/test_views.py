@@ -2866,8 +2866,6 @@ class TestServiceViewTracking:
     @pytest.mark.parametrize(
         "headers,origin,referer_host",
         [
-            pytest.param({}, "direct", "", id="direct"),
-            pytest.param({"referer": "http://["}, "direct", "", id="malformed"),
             pytest.param(
                 {"referer": "https://dora.inclusion.gouv.fr/services/abc"},
                 "external",
@@ -2907,6 +2905,15 @@ class TestServiceViewTracking:
 
         assert not ServiceView.objects.exists()
 
+    @pytest.mark.parametrize("headers", [{}, {"referer": "http://["}])
+    def test_does_not_record_view_without_referer(self, client, headers):
+        service = ServiceFactory()
+
+        client.get(reverse("insertion_views:service_detail", kwargs={"service_uid": service.uid}), headers=headers)
+
+        assert not ServiceView.objects.exists()
+        assert "visit_id" not in client.session
+
     def test_does_not_record_head_requests(self, client):
         service = ServiceFactory()
 
@@ -2928,7 +2935,10 @@ class TestServiceViewTracking:
         service = ServiceFactory()
         client.force_login(membership.user)
 
-        client.get(reverse("insertion_views:service_detail", kwargs={"service_uid": service.uid}))
+        client.get(
+            reverse("insertion_views:service_detail", kwargs={"service_uid": service.uid}),
+            headers={"referer": "http://testserver/dashboard/"},
+        )
 
         view = ServiceView.objects.get()
         assert view.user == membership.user
@@ -2997,8 +3007,8 @@ class TestRegisterMobilizationEvent:
             ServiceViewFactory(service_uid=service.uid)
         client.get(reverse("search:services_results"), {"keyword": "aide"})
         with freeze_time(timezone.now() - datetime.timedelta(hours=1)):
-            client.get(detail_url)
-        client.get(detail_url)
+            client.get(detail_url, headers={"referer": "http://testserver/dashboard/"})
+        client.get(detail_url, headers={"referer": "http://testserver/dashboard/"})
 
         client.post(
             reverse("insertion_views:register_mobilization_event"),
