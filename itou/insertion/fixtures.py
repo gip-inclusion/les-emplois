@@ -22,6 +22,12 @@ ORIENTATION_AGES_IN_DAYS = {
     "d2a7c93e-15f8-4b60-8e4d-9b3f0a61c5e8": (30, 27, 27),
     "6e19b4d0-a3c7-4f85-b2d1-3c8e7f0a9d46": (12, 8, 8),
     "f3c05d8a-9e21-4a7b-b64f-0d2e8c17a593": (50, 20, None),
+    "a5e7c1d4-3b92-4e68-9f05-2c8d1a63b7f0": (7, 4, 4),
+    "c84f0b96-5d27-4a13-8e6b-7f91c0d2a548": (35, 18, 18),
+    "17de62b8-0c45-4f91-a3d7-6b920e4c85f1": (22, 11, 11),
+    "2f91b7a4-6c08-4d53-8e1f-b047a9c35d62": (16, 9, None),
+    "8c3d05e9-71b6-4a2f-9034-e5f18b6c7a90": (62, 31, None),
+    "b70a14c6-9d2f-4e85-a1b3-0c68d5932f47": (41, 26, 26),
 }
 
 
@@ -72,6 +78,12 @@ def build_service_search_index():
 INTERNAL_MOBILIZATION_LINK_SERVICE_UIDS = [
     "dora--0c7c0b07-a5f4-4151-9483-69a360c12164",
     "dora--869e04c8-4be3-43cf-923b-f59e0300fafe",
+    "dora--c3fb94ed-45c7-4fe9-a66c-0f1ba05d9389",
+    "dora--99cc800c-4e50-484e-bdd5-04cb56b459b1",
+    "dora--76fb82e6-9f1c-4d9d-a574-a09e95b1317c",
+    "dora--4dd05907-0e4e-4bd6-ad1b-306afa4eb5bb",
+    "dora--b1d3a6d2-a1cc-40b4-8d73-ab3e40324df4",
+    "dora--786224f5-f14a-44ef-b92b-3ee79267bfaf",
 ]
 
 
