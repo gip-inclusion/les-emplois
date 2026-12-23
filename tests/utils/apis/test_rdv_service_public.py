@@ -125,7 +125,7 @@ def test_create_rdv_plan(respx_mock):
         user=user, return_url="https://emplois.fake/return", dossier_url="https://emplois.fake/dossier"
     )
     assert rdv_plan == rdv_service_public.RdvPlan(
-        id=1234, user_id=5678, url="https://rdv-service-public.fake/agents/rdv_plans/1234"
+        user_id=5678, url="https://rdv-service-public.fake/agents/rdv_plans/1234"
     )
 
 

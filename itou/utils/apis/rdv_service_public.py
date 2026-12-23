@@ -55,7 +55,6 @@ class Agent:
 
 @dataclasses.dataclass(frozen=True, kw_only=True, slots=True)
 class RdvPlan:
-    id: int
     user_id: int
     url: str
 
@@ -136,7 +135,7 @@ class RdvServicePublicApiClient:
             "api/v1/rdv_plans",
             json={"user": user, "return_url": return_url, "dossier_url": dossier_url},
         )["rdv_plan"]
-        return RdvPlan(id=rdv_plan["id"], user_id=rdv_plan["user_id"], url=rdv_plan["url"])
+        return RdvPlan(user_id=rdv_plan["user_id"], url=rdv_plan["url"])
 
     def _request(self, method: str, path: str, **kwargs) -> dict:
         try:
