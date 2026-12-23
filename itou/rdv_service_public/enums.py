@@ -2,7 +2,6 @@ from django.db import models
 
 
 class AppointmentProposalState(models.TextChoices):
-    # The labels of the first states are displayed in the button while the employer waits
     PENDING = "pending", "Préparation en cours"
     CHECKING_TOKEN = "checking_token", "Préparation en cours"
     CREATING_PLAN = "creating_plan", "Ouverture de RDV Service Public"
