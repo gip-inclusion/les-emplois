@@ -27,6 +27,7 @@ from tests.institutions.factories import InstitutionMembershipFactory
 from tests.job_applications.factories import JobApplicationFactory
 from tests.otp.factories import ItouTOTPDeviceFactory
 from tests.prescribers.factories import PrescriberMembershipFactory, PrescriberOrganizationFactory
+from tests.rdv_service_public.factories import AppointmentProposalFactory
 from tests.users.factories import (
     ItouStaffFactory,
     JobSeekerAssignmentFactory,
@@ -195,6 +196,7 @@ class TestTransferUserData:
         contract = ContractFactory(job_seeker=from_user)
 
         orientation = OrientationFactory(beneficiary=from_user)
+        proposal = AppointmentProposalFactory(job_seeker=from_user)
 
         transfer_url_1 = reverse("admin:transfer_user_data", kwargs={"from_user_pk": from_user.pk})
         transfer_url_2 = reverse(
@@ -219,7 +221,16 @@ class TestTransferUserData:
         assertContains(response, str(contract))
 
         response = admin_client.post(
-            transfer_url_2, data={"fields_to_transfer": ["job_applications", "approvals", "orientations", "contracts"]}
+            transfer_url_2,
+            data={
+                "fields_to_transfer": [
+                    "job_applications",
+                    "approvals",
+                    "orientations",
+                    "contracts",
+                    "rdv_service_public_proposals",
+                ]
+            },
         )
         assertRedirects(response, reverse("admin:users_user_change", kwargs={"object_id": from_user.pk}))
 
@@ -227,10 +238,12 @@ class TestTransferUserData:
         approval.refresh_from_db()
         orientation.refresh_from_db()
         contract.refresh_from_db()
+        proposal.refresh_from_db()
         assert job_application_1.job_seeker == to_user
         assert approval.user == to_user
         assert orientation.beneficiary == to_user
         assert contract.job_seeker == to_user
+        assert proposal.job_seeker == to_user
         assertMessages(
             response,
             [

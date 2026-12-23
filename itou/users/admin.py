@@ -329,6 +329,7 @@ JOB_SEEKER_FIELDS_TO_TRANSFER = {
     "orientations",  # Orientation.beneficiary
     "pro_support_reports",  # ProSupportReport.job_seeker
     "contracts",  # Contract.job_seeker
+    "rdv_service_public_proposals",  # AppointmentProposal.job_seeker
 }
 
 
