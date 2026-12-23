@@ -62,8 +62,8 @@ from itou.www.apply.views.hire_views import HIRE_SESSION_KIND, HireWizardMixin
 from itou.www.apply.views.submit_views import APPLY_SESSION_KIND, ApplicationBaseView
 from itou.www.job_seekers_views.enums import JobSeekerOrder, JobSeekerSessionKinds
 from itou.www.job_seekers_views.forms import (
-    CheckJobSeekerInfoForm,
     CheckJobSeekerNirForm,
+    ContactInfoForm,
     CreateJobSeekerForOrientationStep1Form,
     CreateJobSeekerForOrientationStep2Form,
     CreateOrUpdateJobSeekerStep1Form,
@@ -2253,7 +2253,7 @@ class CheckJobSeekerInformations(CommonUserInfoFormsMixin, ApplicationBaseView):
         ):
             return {}
         forms = super().get_forms()
-        contact_form = CheckJobSeekerInfoForm(
+        contact_form = ContactInfoForm(
             instance=self.job_seeker,
             data=self.request.POST or None,
         )

@@ -512,7 +512,7 @@ class CreateOrUpdateJobSeekerStep3Form(forms.ModelForm):
             self.cleaned_data["has_rsa_allocation"] = asp_models.RSAAllocation.NO
 
 
-class CheckJobSeekerInfoForm(forms.ModelForm):
+class ContactInfoForm(forms.ModelForm):
     """Collect the contact info missing from the job seeker profile.
 
     The identity, birth and address fields are handled by CommonUserInfoFormsMixin.
