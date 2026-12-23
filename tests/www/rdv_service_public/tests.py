@@ -44,6 +44,7 @@ def rdvsp_settings(settings):
 def job_application():
     return JobApplicationFactory(
         to_company__allow_rdv_service_public=True,
+        to_company__rdv_service_public_organisation_id=812,
         sent_by_authorized_prescriber=True,
         job_seeker__email="jacques.henry@example.com",
         job_seeker__phone="0601020304",
