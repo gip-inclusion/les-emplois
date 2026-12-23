@@ -6,6 +6,7 @@ from django.db import models, transaction
 from django.utils import timezone
 from encrypted_fields import EncryptedCharField
 
+from itou.rdv_service_public.enums import AppointmentProposalError, AppointmentProposalState
 from itou.users.enums import UserKind
 from itou.utils.apis.rdv_service_public import RdvServicePublicInvalidTokenError, RdvServicePublicOAuthClient
 
@@ -84,6 +85,9 @@ class OAuthToken(models.Model):
 class AppointmentProposal(models.Model):
     """A click on "Proposer un RDV": the rdv_plan created in RDV Service Public for the job seeker."""
 
+    MAX_TIME_TO_START = datetime.timedelta(seconds=30)
+    MAX_TIME_TO_FINISH = datetime.timedelta(minutes=1)
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     company = models.ForeignKey(
         "companies.Company",
@@ -104,11 +108,38 @@ class AppointmentProposal(models.Model):
         related_name="+",
     )
     created_at = models.DateTimeField(verbose_name="créée le", default=timezone.now)
-    rdv_service_public_plan_id = models.IntegerField(verbose_name="identifiant du plan RDV-SP", unique=True)
+    state = models.CharField(
+        verbose_name="état", choices=AppointmentProposalState.choices, default=AppointmentProposalState.PENDING
+    )
+    error = models.CharField(verbose_name="erreur", choices=AppointmentProposalError.choices, blank=True)
+    enqueued_at = models.DateTimeField(verbose_name="mise en file le", null=True, blank=True)
+    rdv_service_public_plan_url = models.URLField(verbose_name="adresse du plan RDV-SP", blank=True)
     rdv_service_public_user_id = models.IntegerField(
-        verbose_name="identifiant de la fiche usager RDV-SP", db_index=True
+        verbose_name="identifiant de la fiche usager RDV-SP", db_index=True, null=True, blank=True
     )
 
     class Meta:
         verbose_name = "proposition de RDV"
         verbose_name_plural = "propositions de RDV"
+
+    @property
+    def has_timed_out(self):
+        max_time = (
+            self.MAX_TIME_TO_START if self.state == AppointmentProposalState.PENDING else self.MAX_TIME_TO_FINISH
+        )
+        return timezone.now() > self.enqueued_at + max_time
+
+    def set_state(self, state):
+        self.state = state
+        self.save(update_fields=["state"])
+
+    def succeed(self, rdv_plan):
+        self.state = AppointmentProposalState.CREATED
+        self.rdv_service_public_plan_url = rdv_plan.url
+        self.rdv_service_public_user_id = rdv_plan.user_id
+        self.save(update_fields=["state", "rdv_service_public_plan_url", "rdv_service_public_user_id"])
+
+    def fail(self, error):
+        self.state = AppointmentProposalState.FAILED
+        self.error = error
+        self.save(update_fields=["state", "error"])

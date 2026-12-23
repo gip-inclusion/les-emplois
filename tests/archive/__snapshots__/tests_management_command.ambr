@@ -3334,7 +3334,10 @@
                  "rdv_service_public_appointmentproposal"."job_seeker_id",
                  "rdv_service_public_appointmentproposal"."created_by_id",
                  "rdv_service_public_appointmentproposal"."created_at",
-                 "rdv_service_public_appointmentproposal"."rdv_service_public_plan_id",
+                 "rdv_service_public_appointmentproposal"."state",
+                 "rdv_service_public_appointmentproposal"."error",
+                 "rdv_service_public_appointmentproposal"."enqueued_at",
+                 "rdv_service_public_appointmentproposal"."rdv_service_public_plan_url",
                  "rdv_service_public_appointmentproposal"."rdv_service_public_user_id"
           FROM "rdv_service_public_appointmentproposal"
           WHERE "rdv_service_public_appointmentproposal"."created_by_id" IN (%s,

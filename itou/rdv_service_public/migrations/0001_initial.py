@@ -24,12 +24,43 @@ class Migration(migrations.Migration):
                 ("id", models.UUIDField(default=uuid.uuid4, editable=False, primary_key=True, serialize=False)),
                 ("created_at", models.DateTimeField(default=django.utils.timezone.now, verbose_name="créée le")),
                 (
-                    "rdv_service_public_plan_id",
-                    models.IntegerField(unique=True, verbose_name="identifiant du plan RDV-SP"),
+                    "state",
+                    models.CharField(
+                        choices=[
+                            ("pending", "Préparation en cours"),
+                            ("checking_token", "Préparation en cours"),
+                            ("creating_plan", "Ouverture de RDV Service Public"),
+                            ("created", "Plan créé"),
+                            ("failed", "Échec"),
+                        ],
+                        default="pending",
+                        verbose_name="état",
+                    ),
+                ),
+                (
+                    "error",
+                    models.CharField(
+                        blank=True,
+                        choices=[
+                            ("token_refused", "Jeton refusé"),
+                            ("phone_number_refused", "Numéro de téléphone refusé"),
+                            ("request_refused", "Demande refusée"),
+                            ("unavailable", "RDV Service Public indisponible"),
+                            ("unexpected", "Erreur inattendue"),
+                        ],
+                        verbose_name="erreur",
+                    ),
+                ),
+                ("enqueued_at", models.DateTimeField(blank=True, null=True, verbose_name="mise en file le")),
+                (
+                    "rdv_service_public_plan_url",
+                    models.URLField(blank=True, verbose_name="adresse du plan RDV-SP"),
                 ),
                 (
                     "rdv_service_public_user_id",
-                    models.IntegerField(db_index=True, verbose_name="identifiant de la fiche usager RDV-SP"),
+                    models.IntegerField(
+                        blank=True, db_index=True, null=True, verbose_name="identifiant de la fiche usager RDV-SP"
+                    ),
                 ),
                 (
                     "company",

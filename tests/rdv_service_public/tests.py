@@ -4,7 +4,8 @@ import pytest
 from django.utils import timezone
 from freezegun import freeze_time
 
-from itou.rdv_service_public.models import OAuthToken
+from itou.rdv_service_public.enums import AppointmentProposalState
+from itou.rdv_service_public.models import AppointmentProposal, OAuthToken
 from itou.utils.apis.rdv_service_public import RdvServicePublicApiError, TokenData
 from itou.utils.mocks.rdv_service_public import RDV_SERVICE_PUBLIC_TOKEN_BODY
 from tests.rdv_service_public.factories import OAuthTokenFactory
@@ -85,3 +86,21 @@ class TestSaveForUser:
         assert token.access_token == "new-access-token"
         assert token.refresh_token == "new-refresh-token"
         assert token.rdv_service_public_agent_id == 42
+
+
+class TestAppointmentProposalHasTimedOut:
+    @pytest.mark.parametrize(
+        "state, max_time",
+        [
+            (AppointmentProposalState.PENDING, datetime.timedelta(seconds=30)),
+            (AppointmentProposalState.CHECKING_TOKEN, datetime.timedelta(minutes=1)),
+            (AppointmentProposalState.CREATING_PLAN, datetime.timedelta(minutes=1)),
+        ],
+    )
+    @freeze_time("2026-12-23 10:00")
+    def test_has_timed_out(self, state, max_time):
+        proposal = AppointmentProposal(state=state, enqueued_at=timezone.now() - max_time)
+        assert not proposal.has_timed_out
+
+        proposal.enqueued_at -= datetime.timedelta(seconds=1)
+        assert proposal.has_timed_out

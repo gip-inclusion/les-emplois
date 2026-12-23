@@ -26,5 +26,3 @@ class AppointmentProposalFactory(factory.django.DjangoModelFactory):
     company = factory.SubFactory(CompanyFactory, with_membership=True)
     job_seeker = factory.SubFactory(JobSeekerFactory)
     created_by = factory.SubFactory(EmployerFactory)
-    rdv_service_public_plan_id = factory.Sequence(int)
-    rdv_service_public_user_id = factory.Sequence(int)
