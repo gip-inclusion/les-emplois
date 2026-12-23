@@ -1,4 +1,5 @@
-<span class="btn btn-ico disabled {% if location == "appointments_tab" %}btn-secondary w-100 w-md-auto{% else %}btn-lg btn-link-white btn-block{% endif %}"
+<span id="propose_appointment_{{ location }}"
+      class="btn btn-ico disabled {% if location == "appointments_tab" %}btn-secondary w-100 w-md-auto{% else %}btn-lg btn-link-white btn-block{% endif %}"
       hx-get="{% url "rdv_service_public:appointment_proposal" proposal_id=proposal.pk %}"
       hx-vals='{"location": "{{ location }}"}'
       hx-trigger="load delay:1s"
