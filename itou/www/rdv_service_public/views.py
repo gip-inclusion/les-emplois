@@ -57,17 +57,17 @@ def _get_redirect_uri(request):
     return get_absolute_url(reverse("rdv_service_public:oauth_callback"), host=request.get_host())
 
 
-def _redirect_with_error(request, redirect_path, message):
+def _redirect_with_error(request, job_application_path, message):
     messages.error(request, message)
-    return HttpResponseRedirect(redirect_path)
+    return HttpResponseRedirect(job_application_path)
 
 
-def _redirect_to_rdv_service_public_login(request, proposal, redirect_path):
+def _redirect_to_rdv_service_public_login(request, proposal, job_application_path):
     state = get_random_string(32)
     request.session[OAUTH_SESSION_KEY] = {
         "state": state,
         "proposal_id": str(proposal.pk),
-        "redirect_path": redirect_path,
+        "job_application_path": job_application_path,
     }
     authorize_url = RdvServicePublicOAuthClient().get_authorize_url(
         redirect_uri=_get_redirect_uri(request), state=state
@@ -88,11 +88,11 @@ def propose_appointment(request, job_application_id):
     proposal = AppointmentProposal.objects.create(
         company=job_application.to_company, job_seeker=job_application.job_seeker, created_by=request.user
     )
-    redirect_path = reverse("apply:details_for_company", kwargs={"job_application_id": job_application.pk})
+    job_application_path = reverse("apply:details_for_company", kwargs={"job_application_id": job_application.pk})
     if not OAuthToken.objects.filter(user=request.user).exists():
-        return _redirect_to_rdv_service_public_login(request, proposal, redirect_path)
+        return _redirect_to_rdv_service_public_login(request, proposal, job_application_path)
 
-    schedule_rdv_plan_creation(proposal, job_application_url=get_absolute_url(redirect_path))
+    schedule_rdv_plan_creation(proposal, job_application_url=get_absolute_url(job_application_path))
     return render(
         request,
         "rdv_service_public/includes/appointment_proposal.html",
@@ -130,44 +130,44 @@ def oauth_callback(request):
         messages.error(request, TECHNICAL_ERROR_MESSAGE)
         return HttpResponseRedirect(reverse("dashboard:index"))
     proposal = get_object_or_404(AppointmentProposal, pk=oauth_session["proposal_id"], created_by=request.user)
-    redirect_path = oauth_session["redirect_path"]
+    job_application_path = oauth_session["job_application_path"]
 
     if error := request.GET.get("error"):
         if error == "access_denied":
             return _redirect_with_error(
                 request,
-                redirect_path,
+                job_application_path,
                 f"Vous devez autoriser {product_name()} à accéder à RDV Service Public pour proposer un rendez-vous.",
             )
         logger.error("RDV Service Public authorization failed: %s", error)
-        return _redirect_with_error(request, redirect_path, UNAVAILABLE_MESSAGE)
+        return _redirect_with_error(request, job_application_path, UNAVAILABLE_MESSAGE)
 
     try:
         code = request.GET["code"]
     except KeyError:
         logger.error("RDV Service Public authorization returned no code")
-        return _redirect_with_error(request, redirect_path, TECHNICAL_ERROR_MESSAGE)
+        return _redirect_with_error(request, job_application_path, TECHNICAL_ERROR_MESSAGE)
 
     try:
         token_data = RdvServicePublicOAuthClient().get_token(code=code, redirect_uri=_get_redirect_uri(request))
         agent = RdvServicePublicApiClient(token_data.access_token).get_me()
     except RdvServicePublicRequestRefusedError:
         logger.exception("RDV Service Public refused to link an account")
-        return _redirect_with_error(request, redirect_path, REQUEST_FAILED_MESSAGE)
+        return _redirect_with_error(request, job_application_path, REQUEST_FAILED_MESSAGE)
     except RdvServicePublicApiError:
         logger.exception("Error linking a RDV Service Public account")
-        return _redirect_with_error(request, redirect_path, UNAVAILABLE_MESSAGE)
+        return _redirect_with_error(request, job_application_path, UNAVAILABLE_MESSAGE)
 
     # The token is for the account logged in to RDV Service Public in this browser, which may not be the user's
     if agent.email.lower() != request.user.email.lower():
         return _redirect_with_error(
             request,
-            redirect_path,
+            job_application_path,
             f"Vous êtes connecté à RDV Service Public avec le compte {agent.email}. "
             "Déconnectez-vous de RDV Service Public, puis recommencez.",
         )
 
     OAuthToken.save_for_user(request.user, token_data, agent_id=agent.id)
-    schedule_rdv_plan_creation(proposal, job_application_url=get_absolute_url(redirect_path))
+    schedule_rdv_plan_creation(proposal, job_application_url=get_absolute_url(job_application_path))
     request.session[APPOINTMENT_PROPOSAL_SESSION_KEY] = str(proposal.pk)
-    return HttpResponseRedirect(redirect_path)
+    return HttpResponseRedirect(job_application_path)

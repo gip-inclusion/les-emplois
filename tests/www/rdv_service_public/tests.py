@@ -126,7 +126,7 @@ class TestProposeAppointment:
         assert proposal.enqueued_at is None
         oauth_session = client.session[OAUTH_SESSION_KEY]
         assert oauth_session["proposal_id"] == str(proposal.pk)
-        assert oauth_session["redirect_path"] == job_application_path(job_application)
+        assert oauth_session["job_application_path"] == job_application_path(job_application)
         assert response.headers["HX-Redirect"] == rdv_service_public.RdvServicePublicOAuthClient().get_authorize_url(
             redirect_uri=CALLBACK_URL, state=oauth_session["state"]
         )
@@ -247,7 +247,7 @@ class TestOAuthCallback:
         session[OAUTH_SESSION_KEY] = {
             "state": "the-state",
             "proposal_id": str(proposal.pk),
-            "redirect_path": job_application_path(job_application),
+            "job_application_path": job_application_path(job_application),
         }
         session.save()
 
