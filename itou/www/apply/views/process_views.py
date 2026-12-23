@@ -26,6 +26,7 @@ from itou.job_applications.utils import xp_ref_iae_job_applications
 from itou.prescribers.models import PrescriberMembership
 from itou.rdv_insertion.api import get_api_credentials, get_invitation_status
 from itou.rdv_insertion.models import Invitation, InvitationRequest
+from itou.rdv_service_public.models import AppointmentProposal
 from itou.users.enums import Title
 from itou.utils.auth import check_request
 from itou.utils.perms.utils import can_edit_personal_information, can_view_personal_information
@@ -41,6 +42,7 @@ from itou.www.apply.forms import (
 from itou.www.apply.views import common as common_views
 from itou.www.apply.views.constants import APPLICATIONS_VISIBILITY_FOR_EMPLOYERS
 from itou.www.job_seekers_views.views import get_last_assignment
+from itou.www.rdv_service_public.views import APPOINTMENT_PROPOSAL_SESSION_KEY
 
 
 logger = logging.getLogger(__name__)
@@ -118,6 +120,18 @@ def details_for_jobseeker(request, job_application_id, template_name="apply/proc
     return render(request, template_name, context)
 
 
+def _get_appointment_proposal_from_session(request, job_application):
+    proposal_id = request.session.pop(APPOINTMENT_PROPOSAL_SESSION_KEY, None)
+    if proposal_id is None:
+        return None
+    return AppointmentProposal.objects.filter(
+        pk=proposal_id,
+        company=job_application.to_company,
+        job_seeker=job_application.job_seeker,
+        created_by=request.user,
+    ).first()
+
+
 def get_siae_actions_context(request, job_application):
     can_accept = job_application.accept.is_available()
     can_add_to_pool = job_application.add_to_pool.is_available()
@@ -129,6 +143,7 @@ def get_siae_actions_context(request, job_application):
     can_transfer_external = job_application.state.is_refused
     can_unarchive = job_application.archived_at is not None
     return {
+        "appointment_proposal": _get_appointment_proposal_from_session(request, job_application),
         "can_accept": can_accept,
         "can_add_to_pool": can_add_to_pool,
         "can_archive": can_archive,

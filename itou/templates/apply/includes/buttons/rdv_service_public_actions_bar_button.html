@@ -1,0 +1,5 @@
+{% if proposal %}
+    {% include "rdv_service_public/includes/appointment_proposal.html" with proposal=proposal location="actions_bar" only %}
+{% else %}
+    {% include "apply/includes/buttons/rdv_service_public_propose_appointment.html" with job_application=job_application location="actions_bar" csrf_token=csrf_token only %}
+{% endif %}
