@@ -458,7 +458,7 @@ class Approval(PENotificationMixin, CommonApprovalMixin):
     updated_at = models.DateTimeField(verbose_name="date de modification", auto_now=True)
 
     # 2023-08-17: An experiment to add a denormalized field “last_suspension_ended_at” did not exhibit large
-    # performance improvements, nor huge readability boons. https://github.com/betagouv/itou/pull/2746
+    # performance improvements, nor huge readability boons. https://github.com/gip-inclusion/les-emplois/pull/2746
 
     # Origin fields stored to enable
     origin_siae_siret = models.CharField(verbose_name="siret siae à l'origine du PASS IAE", max_length=14)
@@ -1056,7 +1056,7 @@ class Suspension(models.Model):
     # 36-months suspensions can be consecutive and there can be any number of them.
     MAX_DURATION_MONTHS = 36
     # Temporary update for support team needs. operated on march. Target value should be 30.
-    # More information on https://github.com/betagouv/itou/pull/1163
+    # More information on https://github.com/gip-inclusion/les-emplois/pull/1163
     MAX_RETROACTIVITY_DURATION_DAYS = 365
 
     class Reason(models.TextChoices):
