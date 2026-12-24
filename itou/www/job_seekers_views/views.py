@@ -2279,8 +2279,9 @@ class CheckJobSeekerInformations(CommonUserInfoFormsMixin, ApplicationBaseView):
             instance=self.job_seeker,
             data=self.request.POST or None,
         )
-        # For job seekers, a missing phone number alone does not justify showing the screen.
-        if contact_form.fields and (forms or not self.request.user.is_job_seeker):
+        # The phone number is optional, like on the job seeker edition form: collect it when the screen
+        # is shown, but never show the screen for it alone.
+        if contact_form.fields and forms:
             forms["contact"] = contact_form
         return forms
 

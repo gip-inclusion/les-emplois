@@ -32,8 +32,7 @@ def complete_job_seeker(**kwargs):
         jobseeker_profile__with_pole_emploi_id=True,
         jobseeker_profile__birth_country=Country.objects.exclude(pk=Country.FRANCE_ID).order_by("pk").first(),
         with_ban_geoloc_address=True,
-        phone="0123456789",
-        **kwargs,
+        **{"phone": "0123456789", **kwargs},
     )
 
 
@@ -174,11 +173,15 @@ class TestCheckJobSeekerInformations:
         assert job_seeker.jobseeker_profile.pole_emploi_id == "1234567A"
         assert job_seeker.phone == "0610203040"
 
-    def test_step_is_skipped_for_a_job_seeker_only_missing_their_phone(self, client):
-        """The phone alone does not justify showing the screen to a job seeker."""
+    @pytest.mark.parametrize("actor", ["authorized_prescriber", "job_seeker"])
+    def test_step_is_skipped_when_only_the_phone_is_missing(self, client, actor):
+        """The phone is optional, like on the job seeker edition form: it alone does not show the screen."""
         company = CompanyFactory(with_membership=True, kind=CompanyKind.AI)
-        job_seeker = JobSeekerFactory(jobseeker_profile__with_pole_emploi_id=True, phone="")
-        client.force_login(job_seeker)
+        job_seeker = complete_job_seeker(phone="")
+        if actor == "authorized_prescriber":
+            client.force_login(PrescriberFactory(membership__organization__authorized=True))
+        else:
+            client.force_login(job_seeker)
         apply_session = fake_session_initialization(client, company, job_seeker, {})
 
         response = client.get(check_infos_url(apply_session))
@@ -187,6 +190,33 @@ class TestCheckJobSeekerInformations:
             reverse("apply:step_check_prev_applications", kwargs={"session_uuid": apply_session.name}),
             fetch_redirect_response=False,
         )
+
+    def test_phone_can_be_left_empty(self, client):
+        """The phone never blocks: the screen is shown for the other fields and submits without it."""
+        create_city_geispolsheim()
+        company = CompanyFactory(with_membership=True, kind=CompanyKind.AI)
+        prescriber = PrescriberFactory(membership__organization__authorized=True)
+        client.force_login(prescriber)
+        job_seeker = JobSeekerFactory(jobseeker_profile__pole_emploi_id="", phone="")
+        apply_session = fake_session_initialization(client, company, job_seeker, {})
+        url = check_infos_url(apply_session)
+
+        response = client.get(url)
+        assert response.context["forms"]["contact"].fields["phone"].required is False
+
+        post_data = {
+            "phone": "",
+            "birth_country": Country.objects.exclude(pk=Country.FRANCE_ID).order_by("pk").first().pk,
+            "lack_of_pole_emploi_id_reason": LackOfPoleEmploiId.REASON_NOT_REGISTERED.value,
+        } | CHECK_INFO_ADDRESS_POST_DATA
+        response = client.post(url, data=post_data)
+        assertRedirects(
+            response,
+            reverse("apply:step_check_prev_applications", kwargs={"session_uuid": apply_session.name}),
+            fetch_redirect_response=False,
+        )
+        job_seeker.refresh_from_db()
+        assert job_seeker.phone == ""
 
     def test_apply_start_with_a_known_job_seeker_goes_through_the_step(self, client):
         company = CompanyFactory(with_membership=True, kind=CompanyKind.AI)
