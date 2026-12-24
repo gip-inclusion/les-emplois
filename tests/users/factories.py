@@ -3,6 +3,7 @@ import random
 import string
 
 import factory.fuzzy
+import phonenumbers
 from allauth.account import models as allauth_models
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import Group
@@ -28,6 +29,7 @@ from itou.utils.mocks.address_format import (
     BAN_GEOCODING_API_RESULTS_MOCK,
     get_random_geocoding_api_result,
 )
+from itou.utils.phone import PHONE_PREFIX_CHOICES
 from itou.utils.validators import validate_nir
 from tests.cities.factories import create_city_in_zrr, create_city_partially_in_zrr
 from tests.geo.factories import ZRRFactory, create_qpv
@@ -59,6 +61,22 @@ def _verify_emails_for_user(self, create, extracted, **kwargs):
         self.emailaddress_set.add(email_address)
 
 
+def random_phonenumber():
+    region = random.choice([k for k, _v in PHONE_PREFIX_CHOICES] + [None])
+    if region is None:
+        return factory.Faker._get_faker().numerify(text="061#######")
+
+    example_number = str(
+        phonenumbers.format_number(
+            phonenumbers.example_number_for_type(
+                region, random.choice([phonenumbers.PhoneNumberType.FIXED_LINE, phonenumbers.PhoneNumberType.MOBILE])
+            ),
+            phonenumbers.PhoneNumberFormat.INTERNATIONAL,
+        )
+    )
+    return f"{example_number[:-2]}{random.randint(0, 99):02}"
+
+
 class UserFactory(factory.django.DjangoModelFactory):
     """Generates User() objects for unit tests."""
 
@@ -88,7 +106,7 @@ class UserFactory(factory.django.DjangoModelFactory):
     email = factory.Sequence("email{}@domain.com".format)
     identity_provider = IdentityProvider.DJANGO
     password = factory.LazyAttribute(default_password)
-    phone = factory.Faker("phone_number", locale="fr_FR")
+    phone = factory.LazyFunction(random_phonenumber)
 
     @factory.post_generation
     def with_disabled_notifications(obj, create, extracted, **kwargs):
