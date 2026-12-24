@@ -37,6 +37,13 @@ Elle retourne une liste d’orientations reçues par une structure porteuse de s
 Il est nécessaire de passer dans le corps de la requête (formulaire POST ou json) une valeur pour `structure_uid`
 qui est l’identifiant data·inclusion de la structure.
 
+## Anonymisation
+
+Les orientations créées il y a plus de {Orientation.BENEFICIARY_DATA_MASKING_DELAY_DAYS} jours
+({Orientation.BENEFICIARY_DATA_MASKING_DELAY_LABEL}) sont anonymisées : les champs
+`beneficiary_name` et `france_travail_id` valent alors `null`.
+Les autres champs sont inchangés.
+
 ## Permissions
 
 L’utilisation de cette API nécessite un token d’autorisation.

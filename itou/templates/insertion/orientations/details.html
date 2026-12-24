@@ -14,7 +14,11 @@
 {% endblock %}
 
 {% block title %}
-    Demande d’orientation : {{ orientation.beneficiary.get_inverted_full_name|mask_unless:can_view_personal_information }} {{ block.super }}
+    {% if beneficiary_data_masked %}
+        Demande d’orientation {{ block.super }}
+    {% else %}
+        Demande d’orientation : {{ orientation.beneficiary.get_inverted_full_name|mask_unless:can_view_personal_information }} {{ block.super }}
+    {% endif %}
 {% endblock %}
 
 {% block title_navinfo %}
@@ -23,6 +27,19 @@
             Mise à jour le {{ orientation.updated_at|date:"d/m/Y" }}
         {% endfragment %}
     {% endcomponent_navinfo %}
+{% endblock %}
+
+{% block title_messages %}
+    {{ block.super }}
+    {% if beneficiary_data_masked %}
+        {% component_alert content=content variant="info" %}
+            {% fragment as content %}
+                <p class="mb-0">
+                    Cette demande du {{ orientation.created_at|date:"d/m/Y" }} a été anonymisée car sa date de création est antérieure à {{ beneficiary_data_masking_delay_label }}. Les données liées à l’usager ne sont à ce titre plus disponibles.
+                </p>
+            {% endfragment %}
+        {% endcomponent_alert %}
+    {% endif %}
 {% endblock %}
 
 {% block title_content %}
@@ -55,82 +72,84 @@
         <div class="s-section__container container">
             <div class="s-section__row row">
                 <div class="s-section__col col-12 col-xxl-8 col-xxxl-9 order-2 order-xxl-1">
-                    {# Beneficiary info #}
-                    <div class="c-box mb-3 mb-md-4">
-                        <div class="row mb-3">
-                            <div class="col-12 col-sm">
-                                <h2 class="h3{% if can_view_personal_information %} mb-0{% endif %}">Usager</h2>
-                            </div>
-                            {% if can_view_personal_information and not can_process %}
-                                <div class="col-12 col-sm-auto mt-2 mt-sm-0 d-flex align-items-center">
-                                    <a href="{% url "job_seekers_views:details" public_id=orientation.beneficiary.public_id %}?back_url={{ request.get_full_path|urlencode }}"
-                                       class="btn btn-ico btn-outline-primary"
-                                       aria-label="Accéder à la fiche usager de {{ orientation.beneficiary.get_inverted_full_name|mask_unless:can_view_personal_information }}">
-                                        <span>Accéder à la fiche usager</span>
-                                    </a>
+                    {% if not beneficiary_data_masked %}
+                        {# Beneficiary info #}
+                        <div class="c-box mb-3 mb-md-4">
+                            <div class="row mb-3">
+                                <div class="col-12 col-sm">
+                                    <h2 class="h3{% if can_view_personal_information %} mb-0{% endif %}">Usager</h2>
                                 </div>
-                            {% endif %}
-                        </div>
-                        <ul class="list-data">
-                            {% if can_view_personal_information %}
-                                <li>
-                                    <small>Civilité</small>
-                                    {{ orientation.beneficiary.get_title_display|title|strong_or_disabled_non_filled }}
-                                </li>
-                            {% endif %}
-                            <li>
-                                <small>Prénom</small>
-                                <strong>{{ orientation.beneficiary.first_name|title|mask_unless:can_view_personal_information }}</strong>
-                            </li>
-                            <li>
-                                <small>Nom</small>
-                                <strong>{{ orientation.beneficiary.last_name|upper|mask_unless:can_view_personal_information }}</strong>
-                            </li>
-                            {% if can_view_personal_information %}
-                                <li>
-                                    <small>Date de naissance</small>
-                                    {{ orientation.beneficiary.jobseeker_profile.birthdate|date:"d/m/Y"|strong_or_disabled_non_filled }}
-                                </li>
-                                <li>
-                                    <small>Pays de naissance</small>
-                                    {{ orientation.beneficiary.jobseeker_profile.birth_country|default:""|title|strong_or_disabled_non_filled }}
-                                </li>
-                                <li>
-                                    <small>Adresse</small>
-                                    {{ orientation.beneficiary.address_on_one_line|default:""|strong_or_disabled_non_filled:"Non renseignée" }}
-                                    {% if orientation.beneficiary.address_in_qpv %}
-                                        <span class="badge badge-sm rounded-pill bg-success text-white">QPV</span>
-                                    {% endif %}
-                                </li>
-                                <li>
-                                    <small>Adresse e-mail</small>
-                                    {{ orientation.beneficiary.email|default:""|strong_or_disabled_non_filled }}
-                                </li>
-                                <li>
-                                    <small>Téléphone</small>
-                                    {{ orientation.beneficiary.phone|default:""|strong_or_disabled_non_filled }}
-                                </li>
-                                {% if orientation.status == OrientationStatus.ACCEPTED %}
+                                {% if can_view_personal_information and not can_process %}
+                                    <div class="col-12 col-sm-auto mt-2 mt-sm-0 d-flex align-items-center">
+                                        <a href="{% url "job_seekers_views:details" public_id=orientation.beneficiary.public_id %}?back_url={{ request.get_full_path|urlencode }}"
+                                           class="btn btn-ico btn-outline-primary"
+                                           aria-label="Accéder à la fiche usager de {{ orientation.beneficiary.get_inverted_full_name|mask_unless:can_view_personal_information }}">
+                                            <span>Accéder à la fiche usager</span>
+                                        </a>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <ul class="list-data">
+                                {% if can_view_personal_information %}
                                     <li>
-                                        <small>Identifiant France Travail</small>
-                                        {{ orientation.beneficiary.jobseeker_profile.pole_emploi_id|strong_or_disabled_non_filled }}
+                                        <small>Civilité</small>
+                                        {{ orientation.beneficiary.get_title_display|title|strong_or_disabled_non_filled }}
                                     </li>
                                 {% endif %}
-                            {% endif %}
-                            {% if orientation.beneficiary_contact_preferences_display %}
                                 <li>
-                                    <small>Contact privilégié</small>
-                                    {{ orientation.beneficiary_contact_preferences_display|capfirst }}
+                                    <small>Prénom</small>
+                                    <strong>{{ orientation.beneficiary.first_name|title|mask_unless:can_view_personal_information }}</strong>
                                 </li>
-                            {% endif %}
-                            {% if orientation.beneficiary_availability %}
                                 <li>
-                                    <small>Disponibilité</small>
-                                    Disponible à partir du {{ orientation.beneficiary_availability|date:"d F Y" }}
+                                    <small>Nom</small>
+                                    <strong>{{ orientation.beneficiary.last_name|upper|mask_unless:can_view_personal_information }}</strong>
                                 </li>
-                            {% endif %}
-                        </ul>
-                    </div>
+                                {% if can_view_personal_information %}
+                                    <li>
+                                        <small>Date de naissance</small>
+                                        {{ orientation.beneficiary.jobseeker_profile.birthdate|date:"d/m/Y"|strong_or_disabled_non_filled }}
+                                    </li>
+                                    <li>
+                                        <small>Pays de naissance</small>
+                                        {{ orientation.beneficiary.jobseeker_profile.birth_country|default:""|title|strong_or_disabled_non_filled }}
+                                    </li>
+                                    <li>
+                                        <small>Adresse</small>
+                                        {{ orientation.beneficiary.address_on_one_line|default:""|strong_or_disabled_non_filled:"Non renseignée" }}
+                                        {% if orientation.beneficiary.address_in_qpv %}
+                                            <span class="badge badge-sm rounded-pill bg-success text-white">QPV</span>
+                                        {% endif %}
+                                    </li>
+                                    <li>
+                                        <small>Adresse e-mail</small>
+                                        {{ orientation.beneficiary.email|default:""|strong_or_disabled_non_filled }}
+                                    </li>
+                                    <li>
+                                        <small>Téléphone</small>
+                                        {{ orientation.beneficiary.phone|default:""|strong_or_disabled_non_filled }}
+                                    </li>
+                                    {% if orientation.status == OrientationStatus.ACCEPTED %}
+                                        <li>
+                                            <small>Identifiant France Travail</small>
+                                            {{ orientation.beneficiary.jobseeker_profile.pole_emploi_id|strong_or_disabled_non_filled }}
+                                        </li>
+                                    {% endif %}
+                                {% endif %}
+                                {% if orientation.beneficiary_contact_preferences_display %}
+                                    <li>
+                                        <small>Contact privilégié</small>
+                                        {{ orientation.beneficiary_contact_preferences_display|capfirst }}
+                                    </li>
+                                {% endif %}
+                                {% if orientation.beneficiary_availability %}
+                                    <li>
+                                        <small>Disponibilité</small>
+                                        Disponible à partir du {{ orientation.beneficiary_availability|date:"d F Y" }}
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                    {% endif %}
 
                     {% if can_view_personal_information %}
                         <div class="c-box mb-3 mb-md-4">
@@ -157,7 +176,7 @@
                     {% endif %}
 
                     {# Orientation reasons #}
-                    {% if orientation.orientation_reasons %}
+                    {% if orientation.orientation_reasons and not beneficiary_data_masked %}
                         <div class="c-box mb-3 mb-md-4">
                             <h2 class="h3">Motifs de l’orientation</h2>
                             <blockquote class="blockquote mb-0">
@@ -167,7 +186,7 @@
                     {% endif %}
 
                     {# Documents #}
-                    {% if orientation.documents_details|length %}
+                    {% if orientation.documents_details|length and not beneficiary_data_masked %}
                         <div class="c-box mb-3 mb-md-4">
                             <h2 class="h3">Pièces jointes</h2>
                             <ul class="mb-0 list-unstyled">

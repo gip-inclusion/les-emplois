@@ -2119,6 +2119,78 @@ class TestOrientationDetailsForServiceProvider:
             == snapshot
         )
 
+    @freeze_time("2026-07-24")
+    def test_beneficiary_data_masked_after_delay(self, client, snapshot):
+        process_link = OrientationProcessLinkFactory(
+            id="1111111111zzzzzzzzzz3333333333_4",
+            orientation__id=uuid.UUID("00000000-1111-2222-3333-444444444444"),
+            orientation__for_snapshot=True,
+            orientation__status=OrientationStatus.ACCEPTED,
+            orientation__created_at=timezone.now()
+            - datetime.timedelta(days=Orientation.BENEFICIARY_DATA_MASKING_DELAY_DAYS),
+            orientation__orientation_reasons="Besoin d’un accompagnement renforcé.",
+            orientation__duration_weekly_hours=4,
+            orientation__duration_weeks=2,
+        )
+        process_link.orientation.documents.set([FileFactory(key="orientation/attestation.pdf")])
+        beneficiary = process_link.orientation.beneficiary
+        beneficiary.jobseeker_profile.pole_emploi_id = "5555555A"
+        with triggers.fake_context():
+            beneficiary.jobseeker_profile.save()
+
+        response = client.get(self.get_process_link_url(process_link))
+
+        assert pretty_indented(parse_response_to_soup(response, selector="#main")) == snapshot(name="page")
+        assertContains(
+            response,
+            "Cette demande du 22/01/2026 a été anonymisée car sa date de création est antérieure à 6 mois. "
+            "Les données liées à l’usager ne sont à ce titre plus disponibles.",
+        )
+        # Beneficiary data must not be in the HTML at all, even hidden.
+        for personal_information in [
+            beneficiary.first_name,
+            beneficiary.last_name,
+            beneficiary.email,
+            "5555555A",
+            "Besoin d’un accompagnement renforcé.",
+            "attestation.pdf",
+        ]:
+            assertNotContains(response, personal_information)
+        for masked_block in ["Usager", "Situation de l’usager", "Motifs de l’orientation", "Pièces jointes"]:
+            assertNotContains(response, masked_block)
+        # Orientation data stays visible.
+        assertContains(response, process_link.orientation.service.name)
+        assertContains(response, "Durée de la prestation")
+        assertContains(response, process_link.orientation.sender_organization.display_name)
+        assertContains(response, process_link.orientation.referent_email)
+
+    @pytest.mark.parametrize(
+        "age_in_days,assertion",
+        [
+            (Orientation.BENEFICIARY_DATA_MASKING_DELAY_DAYS - 1, assertContains),
+            (Orientation.BENEFICIARY_DATA_MASKING_DELAY_DAYS, assertNotContains),
+        ],
+    )
+    def test_beneficiary_data_masking_delay(self, client, age_in_days, assertion):
+        process_link = OrientationProcessLinkFactory(
+            orientation__created_at=timezone.now() - datetime.timedelta(days=age_in_days),
+        )
+        response = client.get(self.get_process_link_url(process_link))
+        assertion(response, process_link.orientation.beneficiary.last_name.upper())
+
+    def test_beneficiary_data_masked_with_renewed_link(self, client):
+        process_link = OrientationProcessLinkFactory(
+            created_at=timezone.now() - datetime.timedelta(days=8),  # expired magic link
+            orientation__created_at=timezone.now()
+            - datetime.timedelta(days=Orientation.BENEFICIARY_DATA_MASKING_DELAY_DAYS),
+        )
+        client.post(self.get_process_link_url(process_link))
+        new_link = OrientationProcessLink.objects.exclude(pk=process_link.pk).get()
+
+        response = client.get(self.get_process_link_url(new_link))
+        assertNotContains(response, process_link.orientation.beneficiary.last_name.upper())
+        assertContains(response, "a été anonymisée car sa date de création est antérieure à 6 mois")
+
     def test_accept(self, client, mailoutbox):
         link = OrientationProcessLinkFactory(
             orientation__status=OrientationStatus.PENDING,
