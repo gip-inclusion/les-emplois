@@ -697,6 +697,8 @@ def orientation_details_for_sender(request, orientation_id):
         "orientation": orientation,
         "can_view_personal_information": can_view_personal_information(request, orientation.beneficiary),
         "can_process": False,
+        "beneficiary_data_masked": False,
+        "beneficiary_data_masking_delay_label": insertion_models.Orientation.BENEFICIARY_DATA_MASKING_DELAY_LABEL,
         "back_url": get_safe_url(request, "back_url"),
         "matomo_custom_title": "Détail d’une orientation",
     }
@@ -766,14 +768,17 @@ def orientation_details_for_service_provider(request):
                 reverse("insertion_views:orientation_details_for_service_provider", query={"token": link.id})
             )
 
-    has_actions = orientation.status == OrientationStatus.PENDING
+    beneficiary_data_masked = orientation.beneficiary_data_masked_for_service_provider
+    has_actions = orientation.status == OrientationStatus.PENDING and not beneficiary_data_masked
 
     context = {
         "link": link,
         "orientation": orientation,
-        "can_view_personal_information": True,
+        "can_view_personal_information": not beneficiary_data_masked,
         "can_process": True,
         "has_actions": has_actions,
+        "beneficiary_data_masked": beneficiary_data_masked,
+        "beneficiary_data_masking_delay_label": insertion_models.Orientation.BENEFICIARY_DATA_MASKING_DELAY_LABEL,
         "back_url": None,
         "matomo_custom_title": "Détail d’une orientation pour offreur de service",
     }
