@@ -634,26 +634,19 @@ class TestApplyAsJobSeeker:
         )
         assertRedirects(response, next_url)
 
-        # Step check job seeker info.
+        # Step check job seeker info: only the fields needed to look for an existing approval.
         # ----------------------------------------------------------------------
 
         response = client.get(next_url)
         assertContains(response, LINK_RESET_MARKUP % reset_url_company, html=True)
 
-        post_data = {
-            "birthdate": "20/12/1978",
-            "phone": "0610203040",
-            "pole_emploi_id": "1234567A",
-            "birth_country": Country.objects.exclude(pk=Country.FRANCE_ID).order_by("pk").first().pk,
-        } | CHECK_INFO_ADDRESS_POST_DATA
+        post_data = {"birthdate": "20/12/1978", "phone": "0610203040", "pole_emploi_id": "1234567A"}
 
         response = client.post(next_url, data=post_data)
 
         user = User.objects.get(pk=user.pk)
         assert user.jobseeker_profile.birthdate.strftime("%d/%m/%Y") == post_data["birthdate"]
         assert user.phone == post_data["phone"]
-        assert user.address_line_1 == post_data["address_line_1"]
-
         assert user.jobseeker_profile.pole_emploi_id == post_data["pole_emploi_id"]
 
         next_url = reverse("apply:step_check_prev_applications", kwargs={"session_uuid": apply_session_name})
@@ -813,10 +806,12 @@ class TestApplyAsJobSeeker:
             kwargs={"session_uuid": apply_session_name},
             query={"job_seeker_public_id": job_seeker.public_id},
         )
-        assertRedirects(response, next_url, fetch_redirect_response=False)
+        assertRedirects(response, next_url, target_status_code=302, fetch_redirect_response=False)
+        response = client.get(next_url)
 
-        # The job seeker misses their birth country and address.
-        response = complete_check_job_seeker_info_step(client, next_url)
+        next_url = reverse("apply:step_check_prev_applications", kwargs={"session_uuid": apply_session_name})
+        assertRedirects(response, next_url, target_status_code=302, fetch_redirect_response=False)
+        response = client.get(next_url)
 
         next_url = reverse("apply:application_jobs", kwargs={"session_uuid": apply_session_name})
         assertRedirects(response, next_url)

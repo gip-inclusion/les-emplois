@@ -57,6 +57,7 @@ from itou.utils.readonly import ReadonlyViewMixin, http_methods, readonly_view
 from itou.utils.session import SessionNamespace, SessionNamespaceException
 from itou.utils.urls import get_safe_url
 from itou.utils.views import with_triggers_context
+from itou.www.apply.forms import BirthDateForm, JobSeekerPersonalDataForm
 from itou.www.apply.views.common import CommonUserInfoFormsMixin
 from itou.www.apply.views.hire_views import HIRE_SESSION_KIND, HireWizardMixin
 from itou.www.apply.views.submit_views import APPLY_SESSION_KIND, ApplicationBaseView
@@ -2246,18 +2247,40 @@ class CheckJobSeekerInformations(CommonUserInfoFormsMixin, ApplicationBaseView):
         return None
 
     def get_forms(self) -> dict:
-        if not (
+        if self.request.user.is_job_seeker:
+            # Job seekers are only asked for what allows us to find a pre-existing approval: their NIR
+            # was asked on the previous step, and a professional fills in the rest for them.
+            forms = {}
+            personal_data_form = JobSeekerPersonalDataForm(
+                instance=self.job_seeker,
+                data=self.request.POST or None,
+                back_url=self.request.get_full_path(),
+            )
+            for field_name in ["nir", "lack_of_nir", "lack_of_nir_reason"]:
+                personal_data_form.fields.pop(field_name, None)
+            if personal_data_form.fields:
+                forms["personal_data"] = personal_data_form
+            if not self.job_seeker.jobseeker_profile.birthdate:
+                forms["birth_data"] = BirthDateForm(
+                    instance=self.job_seeker.jobseeker_profile,
+                    data=self.request.POST or None,
+                )
+        elif (
             self.request.from_employer
             or self.request.from_authorized_prescriber
             or can_edit_personal_information(self.request, self.job_seeker)
         ):
+            forms = super().get_forms()
+        else:
+            # An "orienteur" who did not create the account cannot edit the personal information.
             return {}
-        forms = super().get_forms()
+
         contact_form = ContactInfoForm(
             instance=self.job_seeker,
             data=self.request.POST or None,
         )
-        if contact_form.fields:
+        # For job seekers, a missing phone number alone does not justify showing the screen.
+        if contact_form.fields and (forms or not self.request.user.is_job_seeker):
             forms["contact"] = contact_form
         return forms
 

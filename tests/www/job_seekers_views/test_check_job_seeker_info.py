@@ -119,21 +119,74 @@ class TestCheckJobSeekerInformations:
             fetch_redirect_response=False,
         )
 
-    @pytest.mark.parametrize("actor", ["prescriber", "employer", "job_seeker"])
-    def test_screen_is_displayed_to_every_actor(self, client, actor):
+    @pytest.mark.parametrize("actor", ["authorized_prescriber", "employer", "creator_orienteur"])
+    def test_screen_is_displayed_to_the_professional_applying(self, client, actor):
         company = CompanyFactory(with_membership=True, kind=CompanyKind.AI)
         job_seeker = JobSeekerFactory(jobseeker_profile__birthdate=None)
-        if actor == "prescriber":
+        if actor == "authorized_prescriber":
             user = PrescriberFactory(membership__organization__authorized=True)
         elif actor == "employer":
             user = company.members.get()
         else:
-            user = job_seeker
+            user = PrescriberMembershipFactory(organization__authorized=False).user
+            job_seeker.created_by = user
+            job_seeker.save(update_fields=["created_by"])
         client.force_login(user)
         apply_session = fake_session_initialization(client, company, job_seeker, {})
 
         response = client.get(check_infos_url(apply_session))
         assertContains(response, EXPLANATION)
+
+    def test_job_seekers_are_only_asked_the_approval_lookup_fields(self, client):
+        """Job seekers fill in what allows us to find a pre-existing approval, nothing more."""
+        company = CompanyFactory(with_membership=True, kind=CompanyKind.AI)
+        job_seeker = JobSeekerFactory(
+            jobseeker_profile__nir="",
+            jobseeker_profile__birthdate=None,
+            jobseeker_profile__pole_emploi_id="",
+            phone="",
+        )
+        client.force_login(job_seeker)
+        apply_session = fake_session_initialization(client, company, job_seeker, {})
+        url = check_infos_url(apply_session)
+
+        response = client.get(url)
+        # The NIR was asked on the previous step, the birth place and the address are for professionals.
+        assert list(response.context["forms"]["personal_data"].fields) == [
+            "pole_emploi_id",
+            "lack_of_pole_emploi_id_reason",
+        ]
+        assert list(response.context["forms"]["birth_data"].fields) == ["birthdate"]
+        assert response.context["forms"]["user_address"] is None
+        assert list(response.context["forms"]["contact"].fields) == ["phone"]
+
+        response = client.post(
+            url,
+            data={"birthdate": "20/12/1978", "pole_emploi_id": "1234567A", "phone": "0610203040"},
+        )
+        assertRedirects(
+            response,
+            reverse("apply:step_check_prev_applications", kwargs={"session_uuid": apply_session.name}),
+            fetch_redirect_response=False,
+        )
+        job_seeker.refresh_from_db()
+        assert job_seeker.jobseeker_profile.birthdate == datetime.date(1978, 12, 20)
+        assert job_seeker.jobseeker_profile.pole_emploi_id == "1234567A"
+        assert job_seeker.phone == "0610203040"
+
+    def test_step_is_skipped_for_a_job_seeker_only_missing_their_phone(self, client):
+        """The phone alone does not justify showing the screen to a job seeker."""
+        company = CompanyFactory(with_membership=True, kind=CompanyKind.AI)
+        job_seeker = JobSeekerFactory(jobseeker_profile__with_pole_emploi_id=True, phone="")
+        client.force_login(job_seeker)
+        apply_session = fake_session_initialization(client, company, job_seeker, {})
+
+        response = client.get(check_infos_url(apply_session))
+        assertRedirects(
+            response,
+            reverse("apply:step_check_prev_applications", kwargs={"session_uuid": apply_session.name}),
+            fetch_redirect_response=False,
+        )
 
     def test_apply_start_with_a_known_job_seeker_goes_through_the_step(self, client):
         company = CompanyFactory(with_membership=True, kind=CompanyKind.AI)
