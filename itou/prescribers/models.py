@@ -15,7 +15,8 @@ from itou.common_apps.organizations.models import (
     OrganizationQuerySet,
 )
 from itou.emails.utils import get_email_message
-from itou.institutions.models import Institution
+from itou.institutions.enums import InstitutionKind
+from itou.institutions.models import Institution, InstitutionMembership
 from itou.prescribers.enums import (
     DGFT_SAFIR_CODE,
     DRFT_SAFIR_CODES,
@@ -57,11 +58,18 @@ class PrescriberOrganizationQuerySet(AddressQuerySet, OrganizationQuerySet):
 
 class PrescriberOrganizationManager(models.Manager):
     def create_organization(self, attributes):
+        # Avoid circular import: itou.communications.dispatch imports this module.
+        from itou.prescribers.notifications import AuthorizationRequestNotification
+
         organization = self.model(**attributes)
         organization.save()
-        # Notify support.
         if organization.authorization_status == PrescriberAuthorizationStatus.NOT_SET:
-            organization.must_validate_prescriber_organization_email().send()
+            if validators := organization.get_authorization_validators():
+                # The users who can validate the authorization from their dashboard handle it, not the support.
+                for user, structure in validators:
+                    AuthorizationRequestNotification(user, structure, organization=organization).send()
+            else:
+                organization.must_validate_prescriber_organization_email().send()
         return organization
 
 
@@ -291,6 +299,39 @@ class PrescriberOrganization(AddressMixin, OrganizationAbstract):
 
     def has_refused_authorization(self):
         return self.authorization_status == PrescriberAuthorizationStatus.REFUSED
+
+    def get_authorization_validators(self):
+        """
+        Return `(user, structure)` pairs for the users who can validate this organization authorization
+        in `professionals_views:authorizations_list`, `structure` being the organization granting them access.
+
+        Keep in sync with `itou.www.professionals_views.utils.get_authorization_kind()`.
+        """
+        if not self.department:
+            return []
+        if self.kind == PrescriberOrganizationKind.ODC:
+            memberships = (
+                PrescriberMembership.objects.admin()
+                .filter(
+                    organization__kind=PrescriberOrganizationKind.DEPT,
+                    organization__department=self.department,
+                    organization__authorization_status=PrescriberAuthorizationStatus.VALIDATED,
+                )
+                .select_related("user", "organization")
+                .order_by("pk")
+            )
+            return [(membership.user, membership.organization) for membership in memberships]
+        if self.kind == PrescriberOrganizationKind.OHPD:
+            memberships = (
+                InstitutionMembership.objects.filter(
+                    institution__kind=InstitutionKind.DDETS_IAE,
+                    institution__department=self.department,
+                )
+                .select_related("user", "institution")
+                .order_by("pk")
+            )
+            return [(membership.user, membership.institution) for membership in memberships]
+        return []
 
     def has_pending_authorization(self):
         """

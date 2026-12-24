@@ -1,0 +1,2 @@
+{% extends "layout/base_email_text_subject.txt" %}
+{% block subject %}Une nouvelle structure demande à rejoindre votre liste d’habilitations : {{ organization.display_name }}{% endblock %}
