@@ -624,7 +624,10 @@ class ProlongationRequestGrantView(ProlongationRequestProcessViewMixin):
 
     def post(self, request, *args, **kwargs):
         try:
-            with maybe_exclusion_violation(Prolongation, "exclude_prolongation_overlapping_dates"):
+            with (
+                maybe_exclusion_violation(Prolongation, "exclude_prolongation_overlapping_dates"),
+                maybe_exclusion_violation(Approval, "exclude_approval_overlapping_dates"),
+            ):
                 self.prolongation_request.grant(request.user)
         except ExclusionViolationError as e:
             messages.error(request, str(e), extra_tags="toast")

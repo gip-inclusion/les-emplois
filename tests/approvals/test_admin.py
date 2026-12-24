@@ -51,6 +51,51 @@ from tests.utils.testing import parse_response_to_soup, pretty_indented
 
 TERMINATE_BUTTON = '<input type="submit" value="Clôturer le PASS" />'
 
+APPROVAL_CHANGE_DATA = {
+    "suspension_set-TOTAL_FORMS": "0",
+    "suspension_set-INITIAL_FORMS": "0",
+    "suspension_set-MIN_NUM_FORMS": "0",
+    "suspension_set-MAX_NUM_FORMS": "0",
+    "prolongation_set-TOTAL_FORMS": "0",
+    "prolongation_set-INITIAL_FORMS": "0",
+    "prolongation_set-MIN_NUM_FORMS": "0",
+    "prolongation_set-MAX_NUM_FORMS": "0",
+    "prolongationrequest_set-TOTAL_FORMS": "0",
+    "prolongationrequest_set-INITIAL_FORMS": "0",
+    "prolongationrequest_set-MIN_NUM_FORMS": "0",
+    "prolongationrequest_set-MAX_NUM_FORMS": "0",
+    "jobapplication_set-TOTAL_FORMS": "0",
+    "jobapplication_set-INITIAL_FORMS": "0",
+    "jobapplication_set-MIN_NUM_FORMS": "0",
+    "jobapplication_set-MAX_NUM_FORMS": "0",
+    "utils-pksupportremark-content_type-object_id-TOTAL_FORMS": "1",
+    "utils-pksupportremark-content_type-object_id-INITIAL_FORMS": "0",
+    "utils-pksupportremark-content_type-object_id-MIN_NUM_FORMS": "0",
+    "utils-pksupportremark-content_type-object_id-MAX_NUM_FORMS": "1",
+    "utils-pksupportremark-content_type-object_id-0-remark": "",
+    "utils-pksupportremark-content_type-object_id-0-id": "",
+    "utils-pksupportremark-content_type-object_id-__prefix__-remark": "",
+    "utils-pksupportremark-content_type-object_id-__prefix__-id": "",
+}
+
+APPROVAL_PROLONGATION_DATA = {
+    "reason": "COMPLETE_TRAINING",
+    "reason_explanation": "",
+    "validated_by": "",
+    "prescriber_organization": "",
+    "contact_email": "",
+    "contact_phone": "",
+    "request": "",
+    "utils-pksupportremark-content_type-object_id-TOTAL_FORMS": "1",
+    "utils-pksupportremark-content_type-object_id-INITIAL_FORMS": "0",
+    "utils-pksupportremark-content_type-object_id-MIN_NUM_FORMS": "0",
+    "utils-pksupportremark-content_type-object_id-MAX_NUM_FORMS": "1",
+    "utils-pksupportremark-content_type-object_id-0-remark": "",
+    "utils-pksupportremark-content_type-object_id-0-id": "",
+    "utils-pksupportremark-content_type-object_id-__prefix__-remark": "",
+    "utils-pksupportremark-content_type-object_id-__prefix__-id": "",
+}
+
 
 class TestApprovalAdmin:
     def test_change_approval_with_jobapp_no_hiring_dates(self, client):
@@ -274,35 +319,11 @@ class TestApprovalAdmin:
         if not diag_required:
             kwargs["eligibility_diagnosis"] = None
         approval = ApprovalFactory(**kwargs)
-        post_data = {
+        post_data = APPROVAL_CHANGE_DATA | {
             "start_at": str(approval.start_at),
             "initial-start_at": str(approval.start_at),
             "user": str(approval.user.pk),
             "eligibility_diagnosis": "",
-            "suspension_set-TOTAL_FORMS": "0",
-            "suspension_set-INITIAL_FORMS": "0",
-            "suspension_set-MIN_NUM_FORMS": "0",
-            "suspension_set-MAX_NUM_FORMS": "0",
-            "prolongation_set-TOTAL_FORMS": "0",
-            "prolongation_set-INITIAL_FORMS": "0",
-            "prolongation_set-MIN_NUM_FORMS": "0",
-            "prolongation_set-MAX_NUM_FORMS": "0",
-            "prolongationrequest_set-TOTAL_FORMS": "0",
-            "prolongationrequest_set-INITIAL_FORMS": "0",
-            "prolongationrequest_set-MIN_NUM_FORMS": "0",
-            "prolongationrequest_set-MAX_NUM_FORMS": "0",
-            "jobapplication_set-TOTAL_FORMS": "0",
-            "jobapplication_set-INITIAL_FORMS": "0",
-            "jobapplication_set-MIN_NUM_FORMS": "0",
-            "jobapplication_set-MAX_NUM_FORMS": "0",
-            "utils-pksupportremark-content_type-object_id-TOTAL_FORMS": "1",
-            "utils-pksupportremark-content_type-object_id-INITIAL_FORMS": "0",
-            "utils-pksupportremark-content_type-object_id-MIN_NUM_FORMS": "0",
-            "utils-pksupportremark-content_type-object_id-MAX_NUM_FORMS": "1",
-            "utils-pksupportremark-content_type-object_id-0-remark": "",
-            "utils-pksupportremark-content_type-object_id-0-id": "",
-            "utils-pksupportremark-content_type-object_id-__prefix__-remark": "",
-            "utils-pksupportremark-content_type-object_id-__prefix__-id": "",
         }
         response = admin_client.post(
             reverse("admin:approvals_approval_change", kwargs={"object_id": approval.pk}),
@@ -671,35 +692,11 @@ class TestApprovalAdmin:
         today = timezone.localdate()
 
         change_url = reverse("admin:approvals_approval_change", args=(approval.pk,))
-        data = {
+        data = APPROVAL_CHANGE_DATA | {
             "start_at": str(today),
             "initial-start_at": str(approval.start_at),
             "user": str(approval.user.pk),
             "eligibility_diagnosis": str(approval.eligibility_diagnosis_id),
-            "suspension_set-TOTAL_FORMS": "0",
-            "suspension_set-INITIAL_FORMS": "0",
-            "suspension_set-MIN_NUM_FORMS": "0",
-            "suspension_set-MAX_NUM_FORMS": "0",
-            "prolongation_set-TOTAL_FORMS": "0",
-            "prolongation_set-INITIAL_FORMS": "0",
-            "prolongation_set-MIN_NUM_FORMS": "0",
-            "prolongation_set-MAX_NUM_FORMS": "0",
-            "prolongationrequest_set-TOTAL_FORMS": "0",
-            "prolongationrequest_set-INITIAL_FORMS": "0",
-            "prolongationrequest_set-MIN_NUM_FORMS": "0",
-            "prolongationrequest_set-MAX_NUM_FORMS": "0",
-            "jobapplication_set-TOTAL_FORMS": "0",
-            "jobapplication_set-INITIAL_FORMS": "0",
-            "jobapplication_set-MIN_NUM_FORMS": "0",
-            "jobapplication_set-MAX_NUM_FORMS": "0",
-            "utils-pksupportremark-content_type-object_id-TOTAL_FORMS": "1",
-            "utils-pksupportremark-content_type-object_id-INITIAL_FORMS": "0",
-            "utils-pksupportremark-content_type-object_id-MIN_NUM_FORMS": "0",
-            "utils-pksupportremark-content_type-object_id-MAX_NUM_FORMS": "1",
-            "utils-pksupportremark-content_type-object_id-0-remark": "",
-            "utils-pksupportremark-content_type-object_id-0-id": "",
-            "utils-pksupportremark-content_type-object_id-__prefix__-remark": "",
-            "utils-pksupportremark-content_type-object_id-__prefix__-id": "",
             "_continue": "Enregistrer et continuer les modifications",
         }
         response = admin_client.post(change_url, data)
@@ -722,34 +719,10 @@ class TestApprovalAdmin:
         approval_duration = approval.end_at - approval.start_at
 
         change_url = reverse("admin:approvals_approval_change", args=(approval.pk,))
-        data = {
+        data = APPROVAL_CHANGE_DATA | {
             "start_at": str(prolongation_start),
             "user": str(approval.user.pk),
             "eligibility_diagnosis": str(approval.eligibility_diagnosis_id),
-            "suspension_set-TOTAL_FORMS": "0",
-            "suspension_set-INITIAL_FORMS": "0",
-            "suspension_set-MIN_NUM_FORMS": "0",
-            "suspension_set-MAX_NUM_FORMS": "0",
-            "prolongation_set-TOTAL_FORMS": "0",
-            "prolongation_set-INITIAL_FORMS": "0",
-            "prolongation_set-MIN_NUM_FORMS": "0",
-            "prolongation_set-MAX_NUM_FORMS": "0",
-            "prolongationrequest_set-TOTAL_FORMS": "0",
-            "prolongationrequest_set-INITIAL_FORMS": "0",
-            "prolongationrequest_set-MIN_NUM_FORMS": "0",
-            "prolongationrequest_set-MAX_NUM_FORMS": "0",
-            "jobapplication_set-TOTAL_FORMS": "0",
-            "jobapplication_set-INITIAL_FORMS": "0",
-            "jobapplication_set-MIN_NUM_FORMS": "0",
-            "jobapplication_set-MAX_NUM_FORMS": "0",
-            "utils-pksupportremark-content_type-object_id-TOTAL_FORMS": "1",
-            "utils-pksupportremark-content_type-object_id-INITIAL_FORMS": "0",
-            "utils-pksupportremark-content_type-object_id-MIN_NUM_FORMS": "0",
-            "utils-pksupportremark-content_type-object_id-MAX_NUM_FORMS": "1",
-            "utils-pksupportremark-content_type-object_id-0-remark": "",
-            "utils-pksupportremark-content_type-object_id-0-id": "",
-            "utils-pksupportremark-content_type-object_id-__prefix__-remark": "",
-            "utils-pksupportremark-content_type-object_id-__prefix__-id": "",
             "_continue": "Enregistrer et continuer les modifications",
         }
         response = admin_client.post(change_url, data)
@@ -785,34 +758,10 @@ class TestApprovalAdmin:
         approval_duration = approval.end_at - approval.start_at
 
         change_url = reverse("admin:approvals_approval_change", args=(approval.pk,))
-        data = {
+        data = APPROVAL_CHANGE_DATA | {
             "start_at": str(suspension_start),
             "user": str(approval.user.pk),
             "eligibility_diagnosis": str(approval.eligibility_diagnosis_id),
-            "suspension_set-TOTAL_FORMS": "0",
-            "suspension_set-INITIAL_FORMS": "0",
-            "suspension_set-MIN_NUM_FORMS": "0",
-            "suspension_set-MAX_NUM_FORMS": "0",
-            "prolongation_set-TOTAL_FORMS": "0",
-            "prolongation_set-INITIAL_FORMS": "0",
-            "prolongation_set-MIN_NUM_FORMS": "0",
-            "prolongation_set-MAX_NUM_FORMS": "0",
-            "prolongationrequest_set-TOTAL_FORMS": "0",
-            "prolongationrequest_set-INITIAL_FORMS": "0",
-            "prolongationrequest_set-MIN_NUM_FORMS": "0",
-            "prolongationrequest_set-MAX_NUM_FORMS": "0",
-            "jobapplication_set-TOTAL_FORMS": "0",
-            "jobapplication_set-INITIAL_FORMS": "0",
-            "jobapplication_set-MIN_NUM_FORMS": "0",
-            "jobapplication_set-MAX_NUM_FORMS": "0",
-            "utils-pksupportremark-content_type-object_id-TOTAL_FORMS": "1",
-            "utils-pksupportremark-content_type-object_id-INITIAL_FORMS": "0",
-            "utils-pksupportremark-content_type-object_id-MIN_NUM_FORMS": "0",
-            "utils-pksupportremark-content_type-object_id-MAX_NUM_FORMS": "1",
-            "utils-pksupportremark-content_type-object_id-0-remark": "",
-            "utils-pksupportremark-content_type-object_id-0-id": "",
-            "utils-pksupportremark-content_type-object_id-__prefix__-remark": "",
-            "utils-pksupportremark-content_type-object_id-__prefix__-id": "",
             "_continue": "Enregistrer et continuer les modifications",
         }
         response = admin_client.post(change_url, data)
@@ -1468,28 +1417,13 @@ def test_prolongation_inconsistency_check(admin_client):
 def test_prolongation_creation(admin_client):
     company_membership = CompanyMembershipFactory()
     approval = ApprovalFactory()
-    creation_data = {
+    creation_data = APPROVAL_PROLONGATION_DATA | {
         "_save": "Enregistrer",
         "approval": str(approval.pk),
         "start_at": approval.end_at.strftime("%d/%m/%Y"),
         "end_at": (approval.end_at + timedelta(days=10)).strftime("%d/%m/%Y"),
-        "reason": "COMPLETE_TRAINING",
-        "reason_explanation": "",
         "declared_by": str(company_membership.user.pk),
         "declared_by_siae": str(company_membership.company.pk),
-        "validated_by": "",
-        "prescriber_organization": "",
-        "contact_email": "",
-        "contact_phone": "",
-        "request": "",
-        "utils-pksupportremark-content_type-object_id-TOTAL_FORMS": "1",
-        "utils-pksupportremark-content_type-object_id-INITIAL_FORMS": "0",
-        "utils-pksupportremark-content_type-object_id-MIN_NUM_FORMS": "0",
-        "utils-pksupportremark-content_type-object_id-MAX_NUM_FORMS": "1",
-        "utils-pksupportremark-content_type-object_id-0-remark": "",
-        "utils-pksupportremark-content_type-object_id-0-id": "",
-        "utils-pksupportremark-content_type-object_id-__prefix__-remark": "",
-        "utils-pksupportremark-content_type-object_id-__prefix__-id": "",
     }
     url = reverse("admin:approvals_prolongation_add")
 
@@ -1558,3 +1492,42 @@ def test_suspension_inconsistency_check(admin_client):
             )
         ],
     )
+
+
+def test_cannot_move_approval_end_date_if_overlaps(admin_client):
+    job_seeker = JobSeekerFactory()
+    ApprovalFactory(user=job_seeker, start_at="2024-01-01", end_at="2025-12-31")
+    approval = ApprovalFactory(user=job_seeker, start_at="2026-02-01", end_at="2027-01-31")
+    change_url = reverse("admin:approvals_approval_change", args=(approval.pk,))
+    data = APPROVAL_CHANGE_DATA | {
+        "user": str(approval.user.pk),
+        "eligibility_diagnosis": str(approval.eligibility_diagnosis.pk),
+        "start_at": "09/11/2025",
+        "initial-start_at": "2026-02-01",
+    }
+    response = admin_client.post(change_url, data=data)
+    assert "Cette modification entraînerait un chevauchement avec le PASS IAE" in response.text
+    approval.refresh_from_db()
+    assert approval.start_at == date(2026, 2, 1)
+
+
+def test_cannot_create_prolongation_causing_overlap(admin_client):
+    job_seeker = JobSeekerFactory()
+    approval = ApprovalFactory(user=job_seeker, start_at="2024-01-01", end_at="2025-12-31", with_jobapplication=True)
+    ApprovalFactory(user=job_seeker, start_at="2026-02-01", end_at="2027-01-31")
+    url = reverse("admin:approvals_prolongation_add")
+    siae = JobApplication.objects.get(job_seeker=approval.user).to_company
+    declared_by = siae.members.first()
+    data = APPROVAL_PROLONGATION_DATA | {
+        "_save": "Enregistrer",
+        "approval": str(approval.pk),
+        "start_at": "31/12/2025",
+        "end_at": "06/06/2026",
+        "declared_by": str(declared_by.pk),
+        "declared_by_siae": str(siae.pk),
+    }
+    response = admin_client.post(url, data=data)
+    assert "Cette prolongation induit un chevauchement" in response.text
+    approval.refresh_from_db()
+    assert approval.end_at == date(2025, 12, 31)
+    assert not Prolongation.objects.exists()
