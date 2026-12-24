@@ -1,5 +1,9 @@
 name: 🤖 Claude reviews
 
+# The code review runs on demand, when the `review-claude` label is added.
+# The security review runs when the `review-claude-sec` label is added, and automatically when a pull request is opened
+# or marked ready for review if the `CLAUDE_SECURITY_REVIEW_AUTO` variable is `true`.
+# A push does not trigger any review. The label is removed once its review is over: add it again to review the new head.
 on:
   pull_request:
     types: [opened, ready_for_review, labeled]
@@ -8,6 +12,10 @@ env:
   # Used by both reviews, and shown in the footer of their summary comments
   CLAUDE_MODEL: opus
   CLAUDE_EFFORT: medium
+  # Claude returns the summary comment instead of posting it, so that the workflow posts it with its footer
+  SUMMARY_SCHEMA: >-
+    {"type": "object", "properties": {"summary": {"type": "string"}}, "required": ["summary"],
+    "additionalProperties": false}
 
 jobs:
   review:
@@ -26,21 +34,25 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
+    # The security review reuses the steps and values anchored here (`&name`) through aliases (`*name`)
     steps:
-      - name: 👀 React to the pull request description
-        # Informative only: a failure does not stop the review.
+      - &add_eyes
+        name: 👀 React to the pull request description
+        id: eyes
+        # Informative only: a failure does not stop the review, and leaves no 👀 to remove.
         continue-on-error: true
-        run: |
-          reactions="repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/reactions"
-          # A 👍 left by a previous review no longer holds
-          for id in $(gh api --paginate "$reactions" --jq '.[] | select(.content == "+1" and .user.login == "github-actions[bot]") | .id'); do
-            gh api --method DELETE "$reactions/$id" --silent
-          done
-          gh api --method POST "$reactions" --field content=eyes --silent
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        run: |
+          # GitHub returns the 👀 the bot already added, if any: overlapping reviews get the same ID.
+          # Assigned apart from the output, so that a failed request fails the step
+          reaction_id=$(gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/reactions" \
+            --raw-field content=eyes --jq '.id')
+          [[ $reaction_id =~ ^[0-9]+$ ]]
+          echo "id=$reaction_id" >> "$GITHUB_OUTPUT"
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           # We check out the PR head so file line numbers match the ones used by inline comments.
@@ -49,11 +61,22 @@ jobs:
           fetch-depth: 0
           # File contents fetched lazily to speed up the cloning operation.
           filter: blob:none
-      - name: 🎯 Point origin/HEAD to the base branch
-        run: git remote set-head origin "$BASE_REF"
+      - &prepare_git
+        name: 🎯 Find the commits to compare
+        id: revision
         env:
           BASE_REF: ${{ github.event.pull_request.base.ref }}
-      - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        # Claude reviews the head of the event, named in the footer, against its merge base with the base of the event,
+        # as the diff of the pull request, even if a branch moved since. The review does not start without them.
+        run: |
+          git remote set-head origin "$BASE_REF"
+          [[ $(git rev-parse HEAD) == "$HEAD_SHA" ]]
+          merge_base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
+          echo "merge_base=$merge_base" >> "$GITHUB_OUTPUT"
+      - id: claude
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         env:
           # The action stops reading at the first result message: a background subagent would be killed with the runner
           # before the review is posted. Subagents then run in the foreground.
@@ -61,13 +84,83 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }} # comments are authored by `github-actions[bot]`
+          # Shows the session report in the job summary, linked from the footer of the summary comment: each tool call (files
+          # read, subagents) with a truncated and redacted result, then cost and duration. Forks are excluded, so the input
+          # comes from people with write access. The repository is public, and so is this report: it stays off the security
+          # review, whose rejected candidates and attack paths must not be published. `show_full_output` would print the raw
+          # results.
+          display_report: "true"
           # Versioned prompt, see .claude/commands/review-pr.md
-          prompt: "/review-pr ${{ github.event.pull_request.number }} ${{ github.event.pull_request.head.sha }}"
-          # Read-only tools are granted by the command frontmatter. Writes are granted here only, scoped to the reviewed PR.
-          claude_args: |
+          prompt: "/review-pr ${{ github.event.pull_request.number }} ${{ github.event.pull_request.head.sha }} ${{ steps.revision.outputs.merge_base }}"
+          # Read-only tools are granted by the command frontmatter. Inline comments are granted here only, scoped to the reviewed PR.
+          # The action fails when Claude returns no output matching the schema.
+          claude_args: &claude_args |
             --model ${{ env.CLAUDE_MODEL }}
             --effort ${{ env.CLAUDE_EFFORT }}
-            --allowedTools "Bash(gh pr comment ${{ github.event.pull_request.number }}:*),mcp__github_inline_comment__create_inline_comment"
+            --allowedTools "mcp__github_inline_comment__create_inline_comment"
+            --disallowedTools "Bash(gh pr comment:*),Bash(gh api:*)"
+            --json-schema '${{ env.SUMMARY_SCHEMA }}'
+      - name: 💬 Post the summary comment
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          OUTPUT: ${{ steps.claude.outputs.structured_output }}
+          # Summary title and sentence without finding of .claude/commands/review-pr.md
+          TITLE: Revue de code automatique
+          NO_FINDINGS: ✅ Aucun problème identifié.
+        run: &post_summary |
+          # The heading of the review, then its first sentence: no finding, review skipped, or count of the findings with
+          # their badges (.claude/review-common.md, C4). Nothing is posted otherwise.
+          if ! summary=$(jq --exit-status --raw-output --arg title "$TITLE" --arg none "$NO_FINDINGS" '
+            .summary | select(type == "string")
+            | (split("\n") | map(sub("\r$"; "") | select(test("\\S")))) as $lines
+            | select($lines[0] == ("## ✴️ " + $title))
+            | $lines[1] as $opening
+            | select($opening != null)
+            | select(
+                $opening == $none
+                or $opening == "Revue ignorée car la PR est fermée."
+                or $opening == "Revue ignorée car la PR a été fusionnée."
+                or ($opening | test("^[1-9][0-9]* remarques? : <img [^>]+>"))
+              )
+          ' <<<"$OUTPUT"); then
+            echo "::error::Claude returned an invalid review heading or opening sentence"
+            exit 1
+          fi
+          footer="Claude ${CLAUDE_MODEL^}, effort $CLAUDE_EFFORT, commit ${HEAD_SHA:0:7}."
+          footer+=" <a href=\"$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID\">Journal de la revue</a>."
+          printf '%s\n\n<sub><i>%s</i></sub>\n' "$summary" "$footer" | gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body-file -
+      - &remove_label
+        name: 🏷️ Remove the label that requested the review
+        # So that adding it again is enough to review a new head, even after a failure or a timeout
+        if: ${{ always() && github.event.action == 'labeled' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          LABEL: ${{ github.event.label.name }}
+        run: |
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/labels/$LABEL" --silent \
+            || echo "::warning::Could not remove the $LABEL label"
+      - &remove_eyes
+        name: 👀 Remove 👀 from the pull request description
+        # Skipped when a newer run cancelled the review: that run got the same 👀, which must stay while it runs.
+        # Overlapping reviews share one 👀 too: the first one to end removes it. A 👀 added later has another ID.
+        if: ${{ !cancelled() && steps.eyes.outputs.id != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REACTION_ID: ${{ steps.eyes.outputs.id }}
+        run: |
+          # curl gives the HTTP status, which `gh api` only gives in its error message
+          status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+            --request DELETE --header "Authorization: Bearer $GH_TOKEN" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/reactions/$REACTION_ID")
+          # 404: already removed by the other review
+          if [[ $status != 204 && $status != 404 ]]; then
+            echo "::error::Could not remove the review reaction (HTTP $status)"
+            exit 1
+          fi
 
   security-review:
     if: >-
@@ -94,31 +187,11 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - name: 👀 React to the pull request description
-        # Informative only: a failure does not stop the review.
-        continue-on-error: true
-        run: |
-          reactions="repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/reactions"
-          # A 👍 left by a previous review no longer holds
-          for id in $(gh api --paginate "$reactions" --jq '.[] | select(.content == "+1" and .user.login == "github-actions[bot]") | .id'); do
-            gh api --method DELETE "$reactions/$id" --silent
-          done
-          gh api --method POST "$reactions" --field content=eyes --silent
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          ref: ${{ github.event.pull_request.head.sha }}
-          fetch-depth: 0
-          # We keep the full commit history but fetch file contents on demand.
-          filter: blob:none
-      - name: 🎯 Point origin/HEAD to the base branch
-        run: git remote set-head origin "$BASE_REF"
-        env:
-          BASE_REF: ${{ github.event.pull_request.base.ref }}
-      - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+      - *add_eyes
+      - *checkout
+      - *prepare_git
+      - id: claude
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         env:
           # The action stops reading at the first result message: a background subagent would be killed with the runner
           # before the review is posted. Subagents then run in the foreground.
@@ -127,104 +200,17 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }} # comments are authored by `github-actions[bot]`
           # Versioned prompt, see .claude/commands/security-review-pr.md
-          prompt: "/security-review-pr ${{ github.event.pull_request.number }} ${{ github.event.pull_request.head.sha }}"
-          # Read-only tools are granted by the command frontmatter. Writes are granted here only, scoped to the reviewed PR.
-          claude_args: |
-            --model ${{ env.CLAUDE_MODEL }}
-            --effort ${{ env.CLAUDE_EFFORT }}
-            --allowedTools "Bash(gh pr comment ${{ github.event.pull_request.number }}:*),mcp__github_inline_comment__create_inline_comment"
-
-  after-reviews:
-    needs: [review, security-review]
-    if: ${{ !cancelled() && (needs.review.result != 'skipped' || needs.security-review.result != 'skipped') }}
-    runs-on: ubuntu-latest
-    environment: claude
-    permissions:
-      pull-requests: write
-    env:
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      PR_NUMBER: ${{ github.event.pull_request.number }}
-    steps:
-      - name: 🔎 Find the summary comments of this run
-        id: summaries
-        # Only those posted by this run attempt and without a footer yet (a concurrent run may post too)
-        run: |
-          since=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .run_started_at)
-          summaries=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments?since=$since" \
-            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | test("^## .*Revue de (code|sécurité) automatique") and (test("<sub>(<i>)?Claude ") | not))) | {id, kind: (.body | capture("Revue de (?<k>code|sécurité)").k), clear: (.body | test("^## [^\n]*\n+✅"))}')
-          [[ -n $summaries ]] || echo "::warning::No summary comment found"
-          {
-            echo "ids=$(jq -r .id <<<"$summaries" | paste -sd ' ' -)"
-            echo "count=$(jq -s length <<<"$summaries")"
-            echo "kinds=$(jq -r .kind <<<"$summaries" | sort -u | paste -sd ' ' -)"
-            # Whether every summary comment opens with the ✅ sentence of a review without finding
-            echo "all_clear=$(jq -s 'length > 0 and all(.clear)' <<<"$summaries")"
-          } >> "$GITHUB_OUTPUT"
-      - name: 📊 Append the model, the effort and the Claude quota used to the summary comments
-        if: steps.summaries.outputs.ids != ''
-        # Informative only: the quota is left out when the usage endpoint fails.
-        continue-on-error: true
+          prompt: "/security-review-pr ${{ github.event.pull_request.number }} ${{ github.event.pull_request.head.sha }} ${{ steps.revision.outputs.merge_base }}"
+          claude_args: *claude_args
+      - name: 💬 Post the summary comment
         env:
-          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          COMMENT_IDS: ${{ steps.summaries.outputs.ids }}
-        # Runs once the reviews of this run are over, so the quota includes them.
-        # Same endpoint as the `/usage` command of Claude Code: `utilization` is a percentage of each rolling window.
-        run: |
-          footer="Claude ${CLAUDE_MODEL^}, effort $CLAUDE_EFFORT."
-          if usage=$(curl --fail --silent --show-error --max-time 10 https://api.anthropic.com/api/oauth/usage \
-            --header "Authorization: Bearer $CLAUDE_CODE_OAUTH_TOKEN" \
-            --header "anthropic-beta: oauth-2025-04-20"); then
-            five_hour=$(jq -r '.five_hour.utilization // empty | round' <<<"$usage")
-            seven_day=$(jq -r '.seven_day.utilization // empty | round' <<<"$usage")
-            if [[ -n $five_hour && -n $seven_day ]]; then
-              footer+=" Quota utilisé après les revues : $five_hour % sur 5 h, $seven_day % sur 7 jours."
-            else
-              echo "::warning::Unexpected answer of the usage endpoint"
-            fi
-          fi
-          for comment_id in $COMMENT_IDS; do
-            body=$(gh api "repos/$GITHUB_REPOSITORY/issues/comments/$comment_id" --jq .body)
-            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment_id" --silent \
-              --field body="$body
-
-          <sub><i>$footer</i></sub>"
-          done
-      - name: ❌ Fail when a review ended without posting its summary comment
-        # A review that ends silently must not look green (the summary comment is always required)
-        env:
-          KINDS: ${{ steps.summaries.outputs.kinds }}
-          REVIEW_RESULT: ${{ needs.review.result }}
-          SECURITY_REVIEW_RESULT: ${{ needs.security-review.result }}
-        run: |
-          missing=()
-          [[ $REVIEW_RESULT == success && " $KINDS " != *" code "* ]] && missing+=(review)
-          [[ $SECURITY_REVIEW_RESULT == success && " $KINDS " != *" sécurité "* ]] && missing+=(security-review)
-          if (( ${#missing[@]} )); then
-            echo "::error::No summary comment posted by: ${missing[*]}"
-            exit 1
-          fi
-      - name: 👍 Replace 👀 with 👍 when no review found a defect
-        # Informative only
-        continue-on-error: true
-        env:
-          COUNT: ${{ steps.summaries.outputs.count }}
-          ALL_CLEAR: ${{ steps.summaries.outputs.all_clear }}
-          RESULTS: ${{ needs.review.result }} ${{ needs.security-review.result }}
-        run: |
-          # Every review that ran must have succeeded and posted a summary comment without finding
-          expected=0
-          for result in $RESULTS; do
-            case $result in
-              success) expected=$((expected + 1)) ;;
-              skipped) ;;
-              *) exit 0 ;;
-            esac
-          done
-          if [[ $ALL_CLEAR != true ]] || (( COUNT < expected )); then
-            exit 0
-          fi
-          reactions="repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/reactions"
-          for id in $(gh api --paginate "$reactions" --jq '.[] | select(.content == "eyes" and .user.login == "github-actions[bot]") | .id'); do
-            gh api --method DELETE "$reactions/$id" --silent
-          done
-          gh api --method POST "$reactions" --field content=+1 --silent
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          OUTPUT: ${{ steps.claude.outputs.structured_output }}
+          # Summary title and sentence without finding of .claude/commands/security-review-pr.md
+          TITLE: Revue de sécurité automatique
+          NO_FINDINGS: ✅ Aucune faille de sécurité identifiée dans cette PR.
+        run: *post_summary
+      - *remove_label
+      - *remove_eyes
