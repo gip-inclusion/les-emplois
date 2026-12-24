@@ -659,6 +659,10 @@ class User(AbstractUser, AddressMixin, AbstractFieldsHistoryModel):
 
     @property
     def show_upcoming_mfa_activation_banner(self):
+        if self.identity_provider == IdentityProvider.DJANGO:
+            # Do not show **before** the pro enrolled to ProConnect
+            # Maybe its IdP already provides 2FA
+            return False
         if not settings.SHOW_UPCOMING_MFA_FOR_PROS_BANNER:
             return False
         if not (settings.REQUIRE_MFA_FOR_PROS and self.is_professional):
