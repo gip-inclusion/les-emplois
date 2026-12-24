@@ -663,6 +663,10 @@ class User(AbstractUser, AddressMixin, AbstractFieldsHistoryModel):
             return False
         if not (settings.REQUIRE_MFA_FOR_PROS and self.is_professional):
             return False
+        if self.identity_provider == IdentityProvider.DJANGO:
+            # Do not show **before** the pro enrolled to ProConnect
+            # Maybe its IdP already provides 2FA
+            return False
         # Do not show if user already authenticaed with internal or external MFA.
         if self.is_verified():
             return False
