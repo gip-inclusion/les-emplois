@@ -4703,7 +4703,7 @@ Technique:
 - Metabase : ajout de deux colonnes à la table Candidatures (nom_org_prescripteur et safir_org_prescripteur)
 - Création d'un sous-domaine assistance.inclusion.beta.gouv.fr pour le support
 - Les employeurs peuvent modifier la date de début de leurs embauches qui n'ont pas encore démarré. Cela entraîne la modification du début du PASS IAE le cas échéant
-- Point d'accès API permettant aux éditeurs de logiciel de récupérer des fiches salarié de test. [Ce point d'accès a une documentation](https://github.com/betagouv/itou/blob/master/itou/api/README-FS-SSII.md)
+- Point d'accès API permettant aux éditeurs de logiciel de récupérer des fiches salarié de test. [Ce point d'accès a une documentation](https://github.com/gip-inclusion/les-emplois/blob/main/itou/api/README-FS-SSII.md)
 - Fiches salarié: ajout d'un profil utilisateur pour compléter les données personnnelles du salarié
 
 ### Modifié

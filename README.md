@@ -177,7 +177,7 @@ $ python manage.py shell --command 'from itou.users.models import User; print(Us
 ```
 
 Rendez-vous sur la doc de
-[itou-backups](https://github.com/betagouv/itou-backups) pour plus d’infos.
+[itou-backups](https://github.com/gip-inclusion/itou-backups) pour plus d’infos.
 
 ## Qualité de code
 
