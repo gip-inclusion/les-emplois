@@ -27,9 +27,9 @@ class Migration(migrations.Migration):
                     "state",
                     models.CharField(
                         choices=[
-                            ("pending", "Préparation en cours"),
-                            ("checking_token", "Préparation en cours"),
-                            ("creating_plan", "Ouverture de RDV Service Public"),
+                            ("pending", "En attente de traitement"),
+                            ("checking_token", "Connexion à RDV Service Public"),
+                            ("creating_plan", "Préparation du RDV sur RDV Service Public"),
                             ("created", "Plan créé"),
                             ("failed", "Échec"),
                         ],

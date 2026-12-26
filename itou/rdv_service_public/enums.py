@@ -2,9 +2,9 @@ from django.db import models
 
 
 class AppointmentProposalState(models.TextChoices):
-    PENDING = "pending", "Préparation en cours"
-    CHECKING_TOKEN = "checking_token", "Préparation en cours"
-    CREATING_PLAN = "creating_plan", "Ouverture de RDV Service Public"
+    PENDING = "pending", "En attente de traitement"
+    CHECKING_TOKEN = "checking_token", "Connexion à RDV Service Public"
+    CREATING_PLAN = "creating_plan", "Préparation du RDV sur RDV Service Public"
     CREATED = "created", "Plan créé"
     FAILED = "failed", "Échec"
 

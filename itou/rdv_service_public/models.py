@@ -136,6 +136,10 @@ class AppointmentProposal(models.Model):
         )
         return timezone.now() > self.enqueued_at + max_time
 
+    @property
+    def is_finished(self):
+        return self.state in (AppointmentProposalState.CREATED, AppointmentProposalState.FAILED)
+
     def set_state(self, state):
         self.state = state
         self.save(update_fields=["state"])
