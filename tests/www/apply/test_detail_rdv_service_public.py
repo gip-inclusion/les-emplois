@@ -3,6 +3,7 @@ from django.urls import reverse
 from pytest_django.asserts import assertContains, assertNotContains
 
 from itou.job_applications.enums import JobApplicationState
+from itou.rdv_service_public.enums import AppointmentProposalError, AppointmentProposalState
 from itou.www.rdv_service_public.views import APPOINTMENT_PROPOSAL_SESSION_KEY
 from tests.job_applications.factories import JobApplicationFactory
 from tests.rdv_service_public.factories import AppointmentProposalFactory
@@ -80,6 +81,34 @@ class TestProposeAppointmentButton:
         response = client.get(self.details_url(job_application))
         assertNotContains(response, self.waiting_button(proposal))
         assertContains(response, self.propose_button(job_application), count=2)
+
+    @pytest.mark.parametrize(
+        "proposal_kwargs, trigger",
+        [
+            ({"state": AppointmentProposalState.CREATING_PLAN}, "load delay:1s"),
+            # Finished before the page loaded: the view of the proposal redirects to RDV Service Public
+            # or shows the error
+            ({"state": AppointmentProposalState.CREATED}, "load"),
+            ({"state": AppointmentProposalState.FAILED, "error": AppointmentProposalError.UNAVAILABLE}, "load"),
+        ],
+    )
+    def test_waiting_button_trigger(self, client, proposal_kwargs, trigger):
+        job_application = JobApplicationFactory(
+            to_company__allow_rdv_service_public=True,
+            sent_by_authorized_prescriber=True,
+        )
+        employer = job_application.to_company.members.get()
+        proposal = AppointmentProposalFactory(
+            company=job_application.to_company,
+            job_seeker=job_application.job_seeker,
+            created_by=employer,
+            **proposal_kwargs,
+        )
+        client.force_login(employer)
+        self.save_proposal_in_session(client, proposal)
+
+        response = client.get(self.details_url(job_application))
+        assertContains(response, f'hx-trigger="{trigger}"', count=1)
 
     def test_proposal_for_another_job_seeker(self, client):
         job_application = JobApplicationFactory(
