@@ -112,7 +112,7 @@ class TestProposeAppointment:
         proposal = AppointmentProposal.objects.get()
         assertContains(response, f'hx-get="{proposal_url(proposal)}"')
         assertContains(response, f"""hx-vals='{{"location": "{location}"}}'""")
-        assertContains(response, "Préparation en cours")
+        assertContains(response, "En attente de traitement")
         assert proposal.company == job_application.to_company
         assert proposal.job_seeker == job_application.job_seeker
         assert proposal.created_by == employer
@@ -180,9 +180,9 @@ class TestAppointmentProposal:
     @pytest.mark.parametrize(
         "state, text",
         [
-            (AppointmentProposalState.PENDING, "Préparation en cours"),
-            (AppointmentProposalState.CHECKING_TOKEN, "Préparation en cours"),
-            (AppointmentProposalState.CREATING_PLAN, "Ouverture de RDV Service Public"),
+            (AppointmentProposalState.PENDING, "En attente de traitement"),
+            (AppointmentProposalState.CHECKING_TOKEN, "Connexion à RDV Service Public"),
+            (AppointmentProposalState.CREATING_PLAN, "Préparation du RDV sur RDV Service Public"),
         ],
     )
     def test_in_progress(self, client, proposal, state, text, location):
