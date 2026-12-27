@@ -35,6 +35,11 @@ PROPOSAL_ERROR_MESSAGES = {
     AppointmentProposalError.TOKEN_REFUSED: (
         "Votre connexion à RDV Service Public n’est plus valide. Merci de recommencer."
     ),
+    AppointmentProposalError.CANNOT_CREATE_ORGANISATION: (
+        "Vous utilisez déjà RDV Service Public pour une autre structure. "
+        "Pour ouvrir l’espace de votre structure, un collègue qui n’a pas encore de compte RDV Service Public "
+        "doit proposer le premier rendez-vous."
+    ),
     AppointmentProposalError.PHONE_NUMBER_REFUSED: (
         "RDV Service Public n’accepte pas le numéro de téléphone du candidat. Corrigez-le, puis recommencez."
     ),

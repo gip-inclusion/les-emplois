@@ -1,4 +1,5 @@
 import datetime
+import json
 
 import httpx
 import pytest
@@ -6,26 +7,48 @@ from django.db import IntegrityError
 from django.utils import timezone
 from freezegun import freeze_time
 
+from itou.common_apps.address.models import lat_lon_to_coords
 from itou.rdv_service_public.enums import AppointmentProposalError, AppointmentProposalState
 from itou.rdv_service_public.models import AppointmentProposal, OAuthToken
-from itou.rdv_service_public.tasks import async_create_rdv_plan, schedule_rdv_plan_creation
-from itou.utils.apis.rdv_service_public import RdvServicePublicApiError, TokenData
-from itou.utils.mocks.rdv_service_public import RDV_SERVICE_PUBLIC_RDV_PLAN_BODY, RDV_SERVICE_PUBLIC_TOKEN_BODY
+from itou.rdv_service_public.tasks import (
+    DEFAULT_MOTIFS,
+    async_create_rdv_plan,
+    schedule_rdv_plan_creation,
+)
+from itou.utils.apis.rdv_service_public import (
+    RdvServicePublicApiError,
+    TokenData,
+)
+from itou.utils.mocks.rdv_service_public import (
+    RDV_SERVICE_PUBLIC_LIEU_BODY,
+    RDV_SERVICE_PUBLIC_MOTIF_BODY,
+    RDV_SERVICE_PUBLIC_ORGANISATION_BODY,
+    RDV_SERVICE_PUBLIC_RDV_PLAN_BODY,
+    RDV_SERVICE_PUBLIC_TOKEN_BODY,
+)
 from tests.rdv_service_public.factories import AppointmentProposalFactory, OAuthTokenFactory
 from tests.users.factories import EmployerFactory
 
 
-TOKEN_URL = "https://rdv-service-public.fake/oauth/token"
-RDV_PLANS_URL = "https://rdv-service-public.fake/api/v1/rdv_plans"
+BASE_URL = "https://rdv-service-public.fake"
+TOKEN_URL = f"{BASE_URL}/oauth/token"
+ORGANISATIONS_URL = f"{BASE_URL}/api/v1/organisations"
+MOTIFS_URL = f"{BASE_URL}/api/v1/motifs"
+LIEUX_URL = f"{BASE_URL}/api/v1/lieux"
+RDV_PLANS_URL = f"{BASE_URL}/api/v1/rdv_plans"
 JOB_APPLICATION_URL = "http://localhost:8000/job-application"
 
 
 @pytest.fixture(autouse=True)
 def rdvsp_settings(settings):
-    settings.RDV_SERVICE_PUBLIC_BASE_URL = "https://rdv-service-public.fake"
+    settings.RDV_SERVICE_PUBLIC_BASE_URL = BASE_URL
     settings.RDV_SERVICE_PUBLIC_CLIENT_ID = "client-id"
     settings.RDV_SERVICE_PUBLIC_CLIENT_SECRET = "S3cr3t!"
     return settings
+
+
+def mock_get_organisation_ids(respx_mock, organisation_ids):
+    respx_mock.get(ORGANISATIONS_URL).respond(200, json={"organisations": [{"id": pk} for pk in organisation_ids]})
 
 
 class TestGetFresh:
@@ -127,7 +150,7 @@ class TestAppointmentProposalStateErrorConstraint:
 class TestScheduleRdvPlanCreation:
     @freeze_time("2026-12-23 10:00")
     def test_schedule(self, respx_mock, django_capture_on_commit_callbacks):
-        proposal = AppointmentProposalFactory()
+        proposal = AppointmentProposalFactory(company__rdv_service_public_organisation_id=812)
         OAuthTokenFactory(user=proposal.created_by)
         respx_mock.post(RDV_PLANS_URL).respond(201, json=RDV_SERVICE_PUBLIC_RDV_PLAN_BODY)
 
@@ -145,10 +168,23 @@ class TestAsyncCreateRdvPlan:
     @pytest.fixture
     def proposal(self):
         return AppointmentProposalFactory(
+            company__rdv_service_public_organisation_id=812,
             job_seeker__email="jacques.henry@example.com",
             job_seeker__phone="0601020304",
             enqueued_at=timezone.now(),
         )
+
+    @pytest.fixture
+    def company_first_proposal(self, respx_mock):
+        mock_get_organisation_ids(respx_mock, [])
+        respx_mock.post(MOTIFS_URL).respond(200, json=RDV_SERVICE_PUBLIC_MOTIF_BODY)
+        respx_mock.post(LIEUX_URL).respond(200, json=RDV_SERVICE_PUBLIC_LIEU_BODY)
+        respx_mock.post(RDV_PLANS_URL).respond(201, json=RDV_SERVICE_PUBLIC_RDV_PLAN_BODY)
+        proposal = AppointmentProposalFactory(
+            company__coords=lat_lon_to_coords(48.8686, 2.3314), enqueued_at=timezone.now()
+        )
+        OAuthTokenFactory(user=proposal.created_by)
+        return proposal
 
     @staticmethod
     def run_task(proposal):
@@ -240,3 +276,87 @@ class TestAsyncCreateRdvPlan:
         assert proposal.state == AppointmentProposalState.FAILED
         assert proposal.error == AppointmentProposalError.UNAVAILABLE
         assert OAuthToken.objects.filter(user=proposal.created_by).exists()
+
+    def test_first_proposal_of_the_company(self, respx_mock, company_first_proposal):
+        company = company_first_proposal.company
+        organisation_route = respx_mock.post(ORGANISATIONS_URL).respond(200, json=RDV_SERVICE_PUBLIC_ORGANISATION_BODY)
+        motif_route = respx_mock.post(MOTIFS_URL).respond(200, json=RDV_SERVICE_PUBLIC_MOTIF_BODY)
+        lieu_route = respx_mock.post(LIEUX_URL).respond(200, json=RDV_SERVICE_PUBLIC_LIEU_BODY)
+
+        self.run_task(company_first_proposal)
+        assert company_first_proposal.state == AppointmentProposalState.CREATED
+        assert company_first_proposal.company.rdv_service_public_organisation_id == 812
+        assert json.loads(organisation_route.calls.last.request.content) == {
+            "name": company.display_name,
+            "phone_number": company.phone,
+            "email": company.email,
+            "verticale": "rdv_mairie",
+            "external_reference": {"external_id": str(company.uid)},
+        }
+        assert [json.loads(call.request.content) for call in motif_route.calls] == [
+            {
+                **motif_attributes,
+                "organisation_id": 812,
+                "external_reference": {"external_id": f"{external_id_prefix}-{company.uid}"},
+            }
+            for external_id_prefix, motif_attributes in DEFAULT_MOTIFS.items()
+        ]
+        assert json.loads(lieu_route.calls.last.request.content) == {
+            "name": company.display_name,
+            "address": company.address_on_one_line,
+            "latitude": 48.8686,
+            "longitude": 2.3314,
+            "organisation_id": 812,
+            "external_reference": {"external_id": str(company.uid)},
+        }
+
+    def test_company_phone_number_refused(self, respx_mock, company_first_proposal):
+        respx_mock.post(ORGANISATIONS_URL, json__phone_number=company_first_proposal.company.phone).respond(
+            422, json={"errors": {"phone_number": [{"error": "invalid"}]}}
+        )
+        respx_mock.post(ORGANISATIONS_URL, json__phone_number="").respond(
+            200, json=RDV_SERVICE_PUBLIC_ORGANISATION_BODY
+        )
+
+        self.run_task(company_first_proposal)
+        assert company_first_proposal.state == AppointmentProposalState.CREATED
+        assert company_first_proposal.company.rdv_service_public_organisation_id == 812
+
+    def test_default_motifs_error(self, respx_mock, caplog, company_first_proposal):
+        respx_mock.post(ORGANISATIONS_URL).respond(200, json=RDV_SERVICE_PUBLIC_ORGANISATION_BODY)
+        respx_mock.post(MOTIFS_URL).respond(500)
+
+        self.run_task(company_first_proposal)
+        assert company_first_proposal.state == AppointmentProposalState.CREATED
+        assert "Error creating the default motifs and lieu in RDV Service Public" in caplog.messages
+
+    def test_company_without_coordinates(self, respx_mock, company_first_proposal):
+        company_first_proposal.company.coords = None
+        company_first_proposal.company.save()
+        respx_mock.post(ORGANISATIONS_URL).respond(200, json=RDV_SERVICE_PUBLIC_ORGANISATION_BODY)
+        lieu_route = respx_mock.post(LIEUX_URL)
+
+        self.run_task(company_first_proposal)
+        assert company_first_proposal.state == AppointmentProposalState.CREATED
+        assert not lieu_route.called
+
+    def test_organisation_creation_unavailable(self, respx_mock):
+        proposal = AppointmentProposalFactory(enqueued_at=timezone.now())
+        OAuthTokenFactory(user=proposal.created_by)
+        mock_get_organisation_ids(respx_mock, [])
+        respx_mock.post(ORGANISATIONS_URL).respond(500)
+
+        self.run_task(proposal)
+        assert proposal.state == AppointmentProposalState.FAILED
+        assert proposal.error == AppointmentProposalError.UNAVAILABLE
+        assert proposal.company.rdv_service_public_organisation_id is None
+
+    def test_employer_already_has_a_space(self, respx_mock):
+        proposal = AppointmentProposalFactory(enqueued_at=timezone.now())
+        OAuthTokenFactory(user=proposal.created_by)
+        mock_get_organisation_ids(respx_mock, [700])
+
+        self.run_task(proposal)
+        assert proposal.state == AppointmentProposalState.FAILED
+        assert proposal.error == AppointmentProposalError.CANNOT_CREATE_ORGANISATION
+        assert proposal.company.rdv_service_public_organisation_id is None
