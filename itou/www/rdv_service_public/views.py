@@ -40,6 +40,11 @@ PROPOSAL_ERROR_MESSAGES = {
         "Pour ouvrir l’espace de votre structure, un collègue qui n’a pas encore de compte RDV Service Public "
         "doit proposer le premier rendez-vous."
     ),
+    AppointmentProposalError.CANNOT_JOIN_ORGANISATION: (
+        "Nous ne pouvons pas vous ajouter à l’espace RDV Service Public de votre structure. "
+        "Demandez à un collègue qui l’utilise de vous y ajouter depuis RDV Service Public, "
+        "ou contactez le support."
+    ),
     AppointmentProposalError.PHONE_NUMBER_REFUSED: (
         "RDV Service Public n’accepte pas le numéro de téléphone du candidat. Corrigez-le, puis recommencez."
     ),

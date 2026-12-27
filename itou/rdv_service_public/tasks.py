@@ -1,4 +1,5 @@
 import logging
+from http import HTTPStatus
 
 from django.db import transaction
 from django.utils import timezone
@@ -20,6 +21,10 @@ logger = logging.getLogger(__name__)
 
 class CannotCreateOrganisationError(Exception):
     """The employer already has a space in RDV Service Public."""
+
+
+class CannotJoinOrganisationError(Exception):
+    """No member of the company can add the employer to its organisation."""
 
 
 def schedule_rdv_plan_creation(proposal, *, job_application_url):
@@ -45,6 +50,10 @@ def async_create_rdv_plan(proposal_pk, *, job_application_url):
             proposal.set_state(AppointmentProposalState.CREATING_ORGANISATION)
             _set_up_organisation(proposal.company, api_client)
 
+        if proposal.company.rdv_service_public_organisation_id not in api_client.get_organisation_ids():
+            proposal.set_state(AppointmentProposalState.JOINING_ORGANISATION)
+            _add_employer_to_organisation(proposal.company, proposal.created_by)
+
         proposal.set_state(AppointmentProposalState.CREATING_PLAN)
         rdv_plan = _create_rdv_plan(proposal, api_client, job_application_url=job_application_url)
         proposal.succeed(rdv_plan)
@@ -54,6 +63,8 @@ def async_create_rdv_plan(proposal_pk, *, job_application_url):
         proposal.fail(AppointmentProposalError.TOKEN_REFUSED)
     except CannotCreateOrganisationError:
         proposal.fail(AppointmentProposalError.CANNOT_CREATE_ORGANISATION)
+    except CannotJoinOrganisationError:
+        proposal.fail(AppointmentProposalError.CANNOT_JOIN_ORGANISATION)
     except RdvServicePublicRequestRefusedError as exc:
         # The phone number is free text in Les Emplois, RDV Service Public checks it
         if "phone_number" in exc.invalid_fields:
@@ -149,6 +160,35 @@ def _create_default_motifs_and_lieu(company, api_client):
     except RdvServicePublicApiError:
         # Not blocking: as admins of the organisation, employers can create them in RDV Service Public
         logger.exception("Error creating the default motifs and lieu in RDV Service Public")
+
+
+def _add_employer_to_organisation(company, employer):
+    """With the token of another active member of the company, if they are an admin of the organisation."""
+    tokens = (
+        OAuthToken.objects.filter(user__in=company.active_members)
+        .exclude(user=employer)
+        .select_related("user")
+        .order_by("-updated_at")
+    )
+    for token in tokens:
+        try:
+            if token.needs_refresh:
+                token = OAuthToken.get_fresh(token.user)
+                if token is None:
+                    continue  # Refresh refused: get_fresh() deleted the token
+            RdvServicePublicApiClient(token.access_token).add_agent_to_organisation(
+                email=employer.email, organisation_id=company.rdv_service_public_organisation_id
+            )
+            return
+        except RdvServicePublicInvalidTokenError:
+            token.delete()
+        except RdvServicePublicRequestRefusedError as exc:
+            # 403: this colleague isn't an admin of the organisation, or not even a member, so try the next one.
+            # Otherwise raise.
+            if exc.response_code != HTTPStatus.FORBIDDEN:
+                raise
+    logger.error("No member of the company %s can add an employer to its organisation", company.pk)
+    raise CannotJoinOrganisationError
 
 
 def _create_rdv_plan(proposal, api_client, *, job_application_url):
