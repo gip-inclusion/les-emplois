@@ -101,7 +101,7 @@ def mock_create_rdv_plan(respx_mock, job_application, access_token):
 
 
 class TestProposeAppointment:
-    @pytest.mark.parametrize("location", ["actions_bar", "appointments_tab"])
+    @pytest.mark.parametrize("location", ["actions_bar", "appointments_tab", "modal"])
     def test_propose(
         self, client, respx_mock, django_capture_on_commit_callbacks, job_application, employer, location
     ):
@@ -179,7 +179,7 @@ class TestAppointmentProposal:
         proposal.save()
         return proposal
 
-    @pytest.mark.parametrize("location", ["actions_bar", "appointments_tab"])
+    @pytest.mark.parametrize("location", ["actions_bar", "appointments_tab", "modal"])
     @pytest.mark.parametrize(
         "state",
         [

@@ -13,6 +13,7 @@ APPOINTMENTS_TAB_ID = ' id="appointments-tab"'
 RDV_SERVICE_PUBLIC_TAB_MATOMO_OPTION = ' data-matomo-option="appointments-rdv-service-public"'
 RDV_INSERTION_TAB_MATOMO_OPTION = ' data-matomo-option="appointments"'
 RDV_INSERTION_INVITATIONS_ID = ' id="rdvi-invitation-requests"'
+ORGANISATION_MODAL_ID = ' id="rdv_service_public_organisation_modal"'
 NO_EMAIL_TOOLTIP_TITLE = (
     ' data-bs-title="Vous ne pouvez pas proposer de rendez-vous : le candidat n’a pas d’adresse e-mail."'
 )
@@ -43,6 +44,7 @@ class TestProposeAppointmentButton:
     def test_buttons(self, client, state):
         job_application = JobApplicationFactory(
             to_company__allow_rdv_service_public=True,
+            to_company__rdv_service_public_organisation_id=812,
             sent_by_authorized_prescriber=True,
             state=state,
         )
@@ -58,11 +60,26 @@ class TestProposeAppointmentButton:
             response, "Cette candidature vous intéresse ? Proposez un entretien ou une réunion d’information."
         )
         assertNotContains(response, RDV_INSERTION_INVITATIONS_ID)
+        assertNotContains(response, ORGANISATION_MODAL_ID)
+
+    def test_first_proposal_of_the_company(self, client):
+        job_application = JobApplicationFactory(
+            to_company__allow_rdv_service_public=True,
+            sent_by_authorized_prescriber=True,
+        )
+        client.force_login(job_application.to_company.members.get())
+
+        response = client.get(self.details_url(job_application))
+        # Both buttons open the modal, which proposes the appointment
+        assertContains(response, ' data-bs-target="#rdv_service_public_organisation_modal"', count=2)
+        assertContains(response, ORGANISATION_MODAL_ID)
+        assertContains(response, self.propose_button(job_application), count=1)
 
     @pytest.mark.parametrize("state", [JobApplicationState.NEW, JobApplicationState.ACCEPTED])
     def test_waiting_button_after_login(self, client, state):
         job_application = JobApplicationFactory(
             to_company__allow_rdv_service_public=True,
+            to_company__rdv_service_public_organisation_id=812,
             sent_by_authorized_prescriber=True,
             state=state,
         )
@@ -113,6 +130,7 @@ class TestProposeAppointmentButton:
     def test_proposal_for_another_job_seeker(self, client):
         job_application = JobApplicationFactory(
             to_company__allow_rdv_service_public=True,
+            to_company__rdv_service_public_organisation_id=812,
             sent_by_authorized_prescriber=True,
         )
         employer = job_application.to_company.members.get()
