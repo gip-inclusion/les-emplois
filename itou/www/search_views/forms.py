@@ -401,14 +401,14 @@ class ServiceSearchForm(forms.Form):
     def clean_thematics(self):
         return list(dict.fromkeys(self.cleaned_data["thematics"]))
 
-    def render_thematics_filter(self, available_thematics):
+    def render_thematics_filter(self, available_thematics, *, id_prefix):
         choices = [
             (category, matching)
             for category, thematics in self.THEMATICS_BY_CATEGORY
             if (matching := [thematic for thematic in thematics if thematic[0] in available_thematics])
         ]
         return CheckboxNestedSelectMultiple(choices=choices).render(
-            "thematics", self.cleaned_data["thematics"], attrs={"id_prefix": "filter"}
+            "thematics", self.cleaned_data["thematics"], attrs={"id_prefix": id_prefix}
         )
 
     def clean(self):

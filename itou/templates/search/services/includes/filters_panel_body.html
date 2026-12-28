@@ -1,0 +1,13 @@
+<div class="offcanvas-body" id="services-filters-panel-body" {% if oob %}hx-swap-oob="true"{% endif %}>
+    {% if display_distance_filter %}
+        {% include "search/services/includes/filters_panel_section.html" with name=form.distance.name legend=form.distance.label field=form.distance only %}
+    {% endif %}
+    {% if thematics_panel %}
+        {% include "search/services/includes/filters_panel_section.html" with name="thematics" legend="Besoins" content=thematics_panel only %}
+    {% endif %}
+    {% include "search/services/includes/filters_panel_section.html" with name=form.reception.name legend=form.reception.label field=form.reception only %}
+    {% include "search/services/includes/filters_panel_section.html" with name=form.services.name legend=form.services.label field=form.services only %}
+    {% if form.funding_labels.field.choices %}
+        {% include "search/services/includes/filters_panel_section.html" with name=form.funding_labels.name legend=form.funding_labels.label field=form.funding_labels only %}
+    {% endif %}
+</div>

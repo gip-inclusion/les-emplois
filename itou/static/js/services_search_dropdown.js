@@ -66,12 +66,7 @@ htmx.onLoad(function searchKeywordMenu(target) {
   updateUseKeywordCheckbox();
 });
 
-// The suggestions menu and the thematics filter both send "thematics": the one not being used follows the other.
-document.addEventListener("change", function syncThematics(event) {
-  const tree = event.target.closest("#keyword-dropdown, #services-thematics-filter");
-  if (!tree) {
-    return;
-  }
+function copyThematics(tree) {
   tree.querySelectorAll("input[name=thematics]").forEach((source) => {
     document.querySelectorAll(`input[name=thematics][value="${source.value}"]`).forEach((input) => {
       if (input.checked !== source.checked) {
@@ -81,4 +76,19 @@ document.addEventListener("change", function syncThematics(event) {
       }
     });
   });
+}
+
+// The suggestions menu and the thematics filter both send "thematics": the one not being used follows the other.
+document.addEventListener("change", function syncThematics(event) {
+  const tree = event.target.closest("#keyword-dropdown, #services-thematics-filter");
+  if (tree) {
+    copyThematics(tree);
+  }
 });
+
+// The panel is only applied on submit. Capture phase: the menu must be up to date before htmx reads it.
+document.addEventListener("submit", function syncPanelThematics(event) {
+  if (event.target.id === "filters_panel_form") {
+    copyThematics(event.target);
+  }
+}, true);

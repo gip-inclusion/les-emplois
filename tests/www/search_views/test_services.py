@@ -225,17 +225,17 @@ class TestSearchServices:
                 {"loc": vannes.slug, "keyword": KEYWORD, "use_keyword": "on", "reception": IN_PERSON_RECEPTION_VALUE},
             )
         )
-        [radio_input] = simulated_page.find_all(
-            "input", attrs={"type": "radio", "name": "reception", "value": REMOTE_RECEPTION_VALUE}
+        [radio_input] = simulated_page.select(
+            f"#services-filters-bar input[name=reception][value={REMOTE_RECEPTION_VALUE}]"
         )
         radio_input["checked"] = ""
-        [radio_input] = simulated_page.find_all(
-            "input", attrs={"type": "radio", "name": "reception", "value": IN_PERSON_RECEPTION_VALUE}
+        [radio_input] = simulated_page.select(
+            f"#services-filters-bar input[name=reception][value={IN_PERSON_RECEPTION_VALUE}]"
         )
         del radio_input.attrs["checked"]
         update_page_with_htmx(
             simulated_page,
-            f"form[hx-get='{self.URL}']",
+            "#filters_form",
             htmx_client.get(
                 self.URL,
                 {
@@ -310,7 +310,7 @@ class TestSearchServices:
         assert need.has_attr("checked")
 
     def test_funding_labels_filter(self, client, snapshot):
-        FUNDING_LABEL_FILTER = "#services-funding-labels-filter"
+        FUNDING_LABEL_FILTER = "#panel-collapse-funding_labels"
         vannes = create_city_vannes()
 
         unfunded = ServiceFactory(coordinates=vannes.coords, city="Vannes", funding_labels=[])
@@ -396,17 +396,17 @@ class TestSearchServices:
             client.get(self.URL, params | {"reception": IN_PERSON_RECEPTION_VALUE})
         )
         assert simulated_page.find("input", attrs={"name": "funding_labels"}) is None
-        [radio_input] = simulated_page.find_all(
-            "input", attrs={"type": "radio", "name": "reception", "value": REMOTE_RECEPTION_VALUE}
+        [radio_input] = simulated_page.select(
+            f"#services-filters-bar input[name=reception][value={REMOTE_RECEPTION_VALUE}]"
         )
         radio_input["checked"] = ""
-        [radio_input] = simulated_page.find_all(
-            "input", attrs={"type": "radio", "name": "reception", "value": IN_PERSON_RECEPTION_VALUE}
+        [radio_input] = simulated_page.select(
+            f"#services-filters-bar input[name=reception][value={IN_PERSON_RECEPTION_VALUE}]"
         )
         del radio_input.attrs["checked"]
         update_page_with_htmx(
             simulated_page,
-            f"form[hx-get='{self.URL}']",
+            "#filters_form",
             htmx_client.get(self.URL, params | {"reception": REMOTE_RECEPTION_VALUE}),
         )
 
@@ -464,8 +464,14 @@ class TestSearchServices:
         response = get(params, params | {"funding_labels": [FUNDING_LABEL_VIENNE]})
         assertContains(response, "1 résultat")
         assertNotContains(response, FUNDING_LABEL_FILTER[1:])
-        response = get(params | {"funding_labels": [FUNDING_LABEL_VIENNE]}, params | {"page": "1"})
+        response = get(
+            params | {"funding_labels": [FUNDING_LABEL_VIENNE]},
+            params | {"funding_labels": [FUNDING_LABEL_VIENNE], "page": "1"},
+        )
         assertNotContains(response, FUNDING_LABEL_FILTER[1:])
+        # The filter is hidden once its last choice is unchecked.
+        response = get(params | {"funding_labels": [FUNDING_LABEL_VIENNE]}, params)
+        assertContains(response, FUNDING_LABEL_FILTER[1:])
 
         response = get(params, params | {"reception": REMOTE_RECEPTION_VALUE})
         assertContains(response, FUNDING_LABEL_FILTER[1:])
@@ -494,6 +500,34 @@ class TestSearchServices:
         assertContains(response, "1 résultat")
         assertNotContains(response, "services-funding-labels-filter")
         assertContains(htmx_client.get(self.URL, params), "services-funding-labels-filter")
+
+    def test_filter_is_shown_once_chosen(self, client):
+        vannes = create_city_vannes()
+        params = {"loc": vannes.slug}
+
+        hidden = parse_response_to_soup(client.get(self.URL, params), "#services-type-filter")
+        chosen = parse_response_to_soup(
+            client.get(self.URL, params | {"services": "formation"}), "#services-type-filter"
+        )
+
+        assert hidden.find("input") is None
+        assert chosen.find("span", id="services-services-label").get_text() == "Type de service (1/6)"
+        assert chosen.select_one("input[value=formation]").has_attr("checked")
+
+    def test_htmx_apply_filters_panel(self, client, htmx_client):
+        vannes = create_city_vannes()
+        ServiceFactory(coordinates=vannes.coords, city="Vannes")
+        params = {"loc": vannes.slug, "distance": "10", "reception": IN_PERSON_RECEPTION_VALUE}
+        applied = params | {"distance": "25", "services": "formation"}
+        simulated_page = parse_response_to_soup(client.get(self.URL, params))
+
+        update_page_with_htmx(
+            simulated_page,
+            "#filters_panel_form",
+            htmx_client.get(self.URL, applied, headers={"HX-Trigger": "filters_panel_form"}),
+        )
+
+        assertSoupEqual(simulated_page, parse_response_to_soup(client.get(self.URL, applied)))
 
     def test_search_city_only(self, client):
         vannes = create_city_vannes()

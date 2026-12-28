@@ -427,8 +427,8 @@ def search_services_results(request, template_name="search/services/results.html
         auto_id="id_services_%s",  # a js script is shared between search_home.html and the services/results.html
     )
     services = Service.objects.none()
-    display_funding_labels_filter = False
     thematics_filter = ""
+    thematics_panel = ""
     display_dropdown = False
     if data := form.data:
         display_dropdown = len(data.get("keyword", "")) >= 4 or bool(form.fields["thematics"].choices)
@@ -461,13 +461,14 @@ def search_services_results(request, template_name="search/services/results.html
             services.order_by().values_list(Func("funding_labels", function="unnest"), flat=True).distinct()
         )
         form.fields["funding_labels"].choices = [(label, label) for label in available_funding_labels]
-        display_funding_labels_filter = bool(available_funding_labels)
         if selected_funding_labels := [
             funding_label
             for funding_label in form.cleaned_data["funding_labels"]
             if funding_label in available_funding_labels
         ]:
             services = services.filter(funding_labels__overlap=selected_funding_labels)
+        # Why: the filters count and show the checked labels from the data.
+        form.data.setlist("funding_labels", selected_funding_labels)
 
         services_without_thematics_filter = Service.objects.search(thematics=all_thematics, **search_params)
         if selected_funding_labels:
@@ -479,7 +480,8 @@ def search_services_results(request, template_name="search/services/results.html
             .values_list(Func("thematics", function="unnest"), flat=True)
             .distinct()
         )
-        thematics_filter = form.render_thematics_filter(available_thematics | set(thematics))
+        thematics_filter = form.render_thematics_filter(available_thematics | set(thematics), id_prefix="filter")
+        thematics_panel = form.render_thematics_filter(available_thematics | set(thematics), id_prefix="panel")
 
     banner_context = get_orient_for_job_seeker_context(request)
     job_seeker = banner_context["job_seeker"]
@@ -526,9 +528,10 @@ def search_services_results(request, template_name="search/services/results.html
         "display_dropdown": display_dropdown,
         "no_suggestion": "no_suggestion" in request.GET,
         "display_distance_filter": isinstance(loc, City),
-        "display_funding_labels_filter": display_funding_labels_filter,
+        "refresh_services_filter": _must_refresh_filter(request, "services"),
         "refresh_funding_labels_filter": _must_refresh_filter(request, "funding_labels"),
         "thematics_filter": thematics_filter,
+        "thematics_panel": thematics_panel,
         "thematics_count": len(form.cleaned_data["thematics"]) if form.is_valid() else 0,
         "refresh_thematics_filter": _must_refresh_filter(request, "thematics"),
         "results": results,
