@@ -1336,5 +1336,359 @@
     },
     "model": "insertion.service",
     "pk": 21
+  },
+  {
+    "fields": {
+      "access_conditions_di": "Allocataire CAF Changer de logement ou en trouver un nouveau\nDemande adressée par un travailleur social",
+      "address_line_1": "",
+      "address_line_2": "",
+      "average_orientation_response_delay_days": null,
+      "city": "Belfort",
+      "contact_email": "demo.emplois+service@inclusion.gouv.fr",
+      "contact_full_name": "Contact démo",
+      "contact_phone": "0100000000",
+      "coordinates": "SRID=4326;POINT (6.841 47.6458)",
+      "created_at": "2026-12-22T09:00:00Z",
+      "description": "Ce service comprend le dispositif d'Intermédiation Locative (IML) et le service d'Accompagnement Vers et Dans le Logement (AVDL). Pour bénéficier de ces dispositifs une demande doit être faite auprès du SIAO (Service Intégré d'Accueil et d'Orientation).",
+      "eligibility_zones": "[\"90\"]",
+      "extra": null,
+      "fee": 1,
+      "fee_details": "",
+      "insee_city": 34249,
+      "is_active": true,
+      "kind": 133,
+      "lien_mobilisation": "",
+      "mobilization_publics": [
+        7
+      ],
+      "mobilizations": [
+        3,
+        5,
+        6
+      ],
+      "mobilizations_details": "Dossier SIAO",
+      "name": "Service Logement de la Fondation Armée du Salut",
+      "nombre_semaines": null,
+      "opening_hours": "Mo-Fr 09:00-12:00,14:00-17:00",
+      "post_code": "90000",
+      "publics": [
+        124,
+        125
+      ],
+      "publics_details": "",
+      "receptions": [
+        132
+      ],
+      "score_qualite": 0.5,
+      "source": 231,
+      "source_link": "https://dora.inclusion.gouv.fr/services/chrs-de-belfort-fond-service-logement-de-",
+      "structure": 18,
+      "thematics": [
+        169,
+        170,
+        172,
+        173,
+        174
+      ],
+      "uid": "dora--c3fb94ed-45c7-4fe9-a66c-0f1ba05d9389",
+      "updated_on": "2026-11-24",
+      "volume_horaire_hebdomadaire": null
+    },
+    "model": "insertion.service",
+    "pk": 22
+  },
+  {
+    "fields": {
+      "access_conditions_di": "",
+      "address_line_1": "",
+      "address_line_2": "",
+      "average_orientation_response_delay_days": null,
+      "city": "Belfort",
+      "contact_email": "demo.emplois+service@inclusion.gouv.fr",
+      "contact_full_name": "Contact démo",
+      "contact_phone": "0100000000",
+      "coordinates": "SRID=4326;POINT (6.841 47.6458)",
+      "created_at": "2026-12-22T09:00:00Z",
+      "description": "hébergement temporaire ainsi qu'un accompagnement socio-éducatif aux jeunes âgés de 16 à 30 ans. Habitat jeunes accueille prioritairement des jeunes ayant une activité professionnelle ou en voie d'insertion sociale et professionnelle ( ressources minimum 450 euros)\n\nHabitat Jeunes Belfort est un lieu d’hébergement transitoire qui contribue à l’autonomie, la socialisation et l’émancipation des jeunes par l’habitat. Habitat Jeunes Belfort s’adresse aux jeunes en voie d’insertion sociale et professionnelle âgés de 16 à 30 ans.",
+      "eligibility_zones": "[]",
+      "extra": null,
+      "fee": 2,
+      "fee_details": "• 43 chambres sans kitchenette de 12 m2 ( 341 €) • 84 studios avec kitchenette de 18 m2€ (457 €)",
+      "insee_city": 34249,
+      "is_active": true,
+      "kind": 133,
+      "lien_mobilisation": "",
+      "mobilization_publics": [
+        7
+      ],
+      "mobilizations": [
+        6
+      ],
+      "mobilizations_details": "",
+      "name": "Logement temporaire et accompagnement pour jeunes en insertion",
+      "nombre_semaines": 1,
+      "opening_hours": "Mo-Fr 09:00-12:00,14:00-17:00",
+      "post_code": "90000",
+      "publics": [
+        123
+      ],
+      "publics_details": "",
+      "receptions": [
+        132
+      ],
+      "score_qualite": 0.5,
+      "source": 231,
+      "source_link": "https://dora.inclusion.gouv.fr/services/habitat-jeunes-belfo-habitat-jeunes-belfo",
+      "structure": 19,
+      "thematics": [
+        174
+      ],
+      "uid": "dora--99cc800c-4e50-484e-bdd5-04cb56b459b1",
+      "updated_on": "2026-11-24",
+      "volume_horaire_hebdomadaire": 3.0
+    },
+    "model": "insertion.service",
+    "pk": 23
+  },
+  {
+    "fields": {
+      "access_conditions_di": "",
+      "address_line_1": "",
+      "address_line_2": "",
+      "average_orientation_response_delay_days": null,
+      "city": "Montpellier",
+      "contact_email": "demo.emplois+service@inclusion.gouv.fr",
+      "contact_full_name": "Contact démo",
+      "contact_phone": "0100000000",
+      "coordinates": "SRID=4326;POINT (3.8742 43.61)",
+      "created_at": "2026-12-22T09:00:00Z",
+      "description": "Les ateliers de recherche de logement (ARL) sont des séances d'information hebdomadaires sur la recherche de logement dans le parc privé.",
+      "eligibility_zones": "[\"34\"]",
+      "extra": null,
+      "fee": 1,
+      "fee_details": "",
+      "insee_city": 13019,
+      "is_active": true,
+      "kind": 136,
+      "lien_mobilisation": "",
+      "mobilization_publics": [
+        7,
+        8
+      ],
+      "mobilizations": [
+        6
+      ],
+      "mobilizations_details": "",
+      "name": "Atelier de recherche de logement",
+      "nombre_semaines": null,
+      "opening_hours": "Mo-Fr 09:00-12:00,14:00-17:00",
+      "post_code": "34000",
+      "publics": [
+        118,
+        119,
+        130
+      ],
+      "publics_details": "",
+      "receptions": [
+        132
+      ],
+      "score_qualite": 0.5,
+      "source": 231,
+      "source_link": "https://dora.inclusion.gouv.fr/services/assoc-trait-d-union--atelier-de-recherche",
+      "structure": 20,
+      "thematics": [
+        174
+      ],
+      "uid": "dora--76fb82e6-9f1c-4d9d-a574-a09e95b1317c",
+      "updated_on": "2026-11-24",
+      "volume_horaire_hebdomadaire": null
+    },
+    "model": "insertion.service",
+    "pk": 24
+  },
+  {
+    "fields": {
+      "access_conditions_di": "",
+      "address_line_1": "",
+      "address_line_2": "",
+      "average_orientation_response_delay_days": null,
+      "city": "Montpellier",
+      "contact_email": "demo.emplois+service@inclusion.gouv.fr",
+      "contact_full_name": "Contact démo",
+      "contact_phone": "0100000000",
+      "coordinates": "SRID=4326;POINT (3.8742 43.61)",
+      "created_at": "2026-12-22T09:00:00Z",
+      "description": "Accueil individuel pour la résolution d'une problématique ponctuelle liée au logement = aide à la constitution du dossier DALO ou d'une demande (ou d'un renouvellement) de logement social, demande APL.",
+      "eligibility_zones": "[\"34\"]",
+      "extra": null,
+      "fee": 1,
+      "fee_details": "",
+      "insee_city": 13019,
+      "is_active": true,
+      "kind": 133,
+      "lien_mobilisation": "",
+      "mobilization_publics": [
+        7,
+        8
+      ],
+      "mobilizations": [
+        6
+      ],
+      "mobilizations_details": "",
+      "name": "Animation d'une plateforme Logement",
+      "nombre_semaines": null,
+      "opening_hours": "Mo-Fr 09:00-12:00,14:00-17:00",
+      "post_code": "34000",
+      "publics": [
+        130
+      ],
+      "publics_details": "",
+      "receptions": [
+        132
+      ],
+      "score_qualite": 0.5,
+      "source": 231,
+      "source_link": "https://dora.inclusion.gouv.fr/services/renaissance-34-animation-dune-plate",
+      "structure": 21,
+      "thematics": [
+        146,
+        148,
+        152,
+        153,
+        170,
+        172,
+        173,
+        174
+      ],
+      "uid": "dora--4dd05907-0e4e-4bd6-ad1b-306afa4eb5bb",
+      "updated_on": "2026-11-24",
+      "volume_horaire_hebdomadaire": null
+    },
+    "model": "insertion.service",
+    "pk": 25
+  },
+  {
+    "fields": {
+      "access_conditions_di": "Etre adressé.e par un prescripteur partenaire\nPièce d'identite en cours de validité",
+      "address_line_1": "",
+      "address_line_2": "",
+      "average_orientation_response_delay_days": null,
+      "city": "Metz",
+      "contact_email": "demo.emplois+service@inclusion.gouv.fr",
+      "contact_full_name": "Contact démo",
+      "contact_phone": "0100000000",
+      "coordinates": "SRID=4326;POINT (6.1962 49.1048)",
+      "created_at": "2026-12-22T09:00:00Z",
+      "description": "Le dispositif AGIR accompagne les personnes réfugiées vers l’autonomie : accès au logement, à l’emploi, à la formation et aux droits, grâce à un suivi global et individualisé.\n\nLe dispositif AGIR met en œuvre un accompagnement global, coordonné et individualisé à destination des bénéficiaires de la protection internationale (BPI), visant leur accès rapide et durable à l’autonomie. Cet accompagnement, d’une durée maximale de deux ans, couvre l’ensemble des dimensions de l’insertion : accès et maintien dans le logement, insertion professionnelle, emploi, formation linguistique et qualifiante, accès aux soins, ouverture et maintien des droits sociaux et administratifs, ainsi que l’intégration dans l’environnement local. Le public éligible comprend les BPI reconnus au titre de l’année N et N-1. L’orientation vers le dispositif est conditionnée à la validation d’une fiche de liaison transmise à l’OFII, garantissant l’adéquation du parcours d’accompagnement aux besoins identifiés.",
+      "eligibility_zones": "[\"57\"]",
+      "extra": null,
+      "fee": 1,
+      "fee_details": "",
+      "insee_city": 21213,
+      "is_active": true,
+      "kind": 136,
+      "lien_mobilisation": "",
+      "mobilization_publics": [
+        7
+      ],
+      "mobilizations": [
+        3
+      ],
+      "mobilizations_details": "",
+      "name": "Dispositif AGIR : Emploi et logement",
+      "nombre_semaines": null,
+      "opening_hours": "Mo-Fr 09:00-12:00,14:00-17:00",
+      "post_code": "57000",
+      "publics": [
+        126
+      ],
+      "publics_details": "",
+      "receptions": [
+        132
+      ],
+      "score_qualite": 0.5,
+      "source": 231,
+      "source_link": "https://dora.inclusion.gouv.fr/services/ass-mieux-etre-et-le-pgvc-dispositif-agir",
+      "structure": 22,
+      "thematics": [
+        171,
+        174,
+        198,
+        199,
+        203,
+        204,
+        205,
+        206,
+        207
+      ],
+      "uid": "dora--b1d3a6d2-a1cc-40b4-8d73-ab3e40324df4",
+      "updated_on": "2026-11-24",
+      "volume_horaire_hebdomadaire": null
+    },
+    "model": "insertion.service",
+    "pk": 26
+  },
+  {
+    "fields": {
+      "access_conditions_di": "Allocataire CAF Attestation Revenu de Solidarité Active (RSA)\nAttestation Caisse Allocation Familiale (CAF)",
+      "address_line_1": "",
+      "address_line_2": "",
+      "average_orientation_response_delay_days": null,
+      "city": "Metz",
+      "contact_email": "demo.emplois+service@inclusion.gouv.fr",
+      "contact_full_name": "Contact démo",
+      "contact_phone": "0100000000",
+      "coordinates": "SRID=4326;POINT (6.1962 49.1048)",
+      "created_at": "2026-12-22T09:00:00Z",
+      "description": "L'UDAF de la Moselle est agréée pour la domiciliation des personnes sans domicile stable, isolées, bénéficiaires du RSA de la ville de Metz.\n\nUn service de domiciliation permet à une personne sans domicile stable ou ne disposant pas d’une adresse personnelle de bénéficier d’une adresse administrative officielle.\n\nCe service permet :\n\nØ De recevoir et conserver son courrier\n\nØ De justifier d’une adresse pour faire valoir ses droits\n\nØ De maintenir ou ouvrir des droits sociaux et d’effectuer des démarches administratives\n\nØ D’être reconnu administrativement et de faciliter l’insertion sociale et professionnelle",
+      "eligibility_zones": "[\"57463\"]",
+      "extra": null,
+      "fee": 1,
+      "fee_details": "",
+      "insee_city": 21213,
+      "is_active": true,
+      "kind": 133,
+      "lien_mobilisation": "",
+      "mobilization_publics": [
+        7,
+        8
+      ],
+      "mobilizations": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "mobilizations_details": "Demander à la personne de se présenter sur le site",
+      "name": "Domiciliation des SDS (sans domicile stable)",
+      "nombre_semaines": null,
+      "opening_hours": "Mo-Fr 09:00-12:00,14:00-17:00",
+      "post_code": "57000",
+      "publics": [
+        118,
+        125
+      ],
+      "publics_details": "",
+      "receptions": [
+        132
+      ],
+      "score_qualite": 0.5,
+      "source": 231,
+      "source_link": "https://dora.inclusion.gouv.fr/services/union-depart-associa-domiciliation-des-sd",
+      "structure": 23,
+      "thematics": [
+        146,
+        147,
+        148,
+        158,
+        171,
+        174
+      ],
+      "uid": "dora--786224f5-f14a-44ef-b92b-3ee79267bfaf",
+      "updated_on": "2026-11-24",
+      "volume_horaire_hebdomadaire": null
+    },
+    "model": "insertion.service",
+    "pk": 27
   }
 ]
