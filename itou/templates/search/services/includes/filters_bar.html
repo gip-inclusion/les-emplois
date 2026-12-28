@@ -17,7 +17,7 @@
     {% include "search/services/includes/thematics_filter.html" with thematics_filter=thematics_filter thematics_count=thematics_count oob=False only %}
     {% include "search/services/includes/chosen_filters.html" with oob=False %}
     <div class="ms-lg-auto">
-        <a href="{% querystring thematics=None distance=None reception=None services=None funding_labels=None page=None job_seeker_public_id=None %}"
+        <a href="{% querystring thematics=None distance=None reception=None services=None funding_labels=None publics=None fees=None sources=None page=None job_seeker_public_id=None %}"
            class="btn btn-ico btn-dropdown-filter"
            aria-label="Réinitialiser les filtres actifs"
            hx-boost="true"

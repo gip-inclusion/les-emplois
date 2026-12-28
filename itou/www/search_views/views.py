@@ -20,6 +20,7 @@ from itou.cities.models import City
 from itou.common_apps.address.departments import DEPARTMENTS_WITH_DISTRICTS
 from itou.companies.enums import CompanyKind, JobSource, JobSourceTag
 from itou.companies.models import Company, JobDescription
+from itou.insertion.enums import Source
 from itou.insertion.models import Service, ServiceSearch
 from itou.insertion.utils import get_orient_for_job_seeker_context, get_visit_id, is_bot
 from itou.job_applications.models import JobApplication, JobApplicationWorkflow
@@ -438,6 +439,8 @@ def search_services_results(request, template_name="search/services/results.html
         keyword = form.cleaned_data["keyword"] if form.cleaned_data["use_keyword"] else None
 
         thematics = form.cleaned_data["thematics"]
+        publics = form.cleaned_data["publics"]
+        sources = form.cleaned_data["sources"]
         reception = form.cleaned_data["reception"]
         if reception == form.RECEPTION_ALL_VALUE:
             reception = ""
@@ -445,13 +448,14 @@ def search_services_results(request, template_name="search/services/results.html
             "loc": loc,
             "reception": reception,
             "service_types": form.cleaned_data["services"],
+            "fees": form.cleaned_data["fees"],
             "keyword": keyword,
             "radius_km": form.cleaned_data["distance"],
         }
         all_thematics = [t.value for t in data_inclusion_v1.Thematique]
-        services = Service.objects.search(thematics=thematics or all_thematics, **search_params).select_related(
-            "structure"
-        )
+        services = Service.objects.search(
+            thematics=thematics or all_thematics, publics=publics, sources=sources, **search_params
+        ).select_related("structure")
 
         # We only make available (for the user to choose from) the funding
         # labels appearing in the search results. Selected labels that no
@@ -470,11 +474,32 @@ def search_services_results(request, template_name="search/services/results.html
         # Why: the filters count and show the checked labels from the data.
         form.data.setlist("funding_labels", selected_funding_labels)
 
-        services_without_thematics_filter = Service.objects.search(thematics=all_thematics, **search_params)
-        if selected_funding_labels:
-            services_without_thematics_filter = services_without_thematics_filter.filter(
-                funding_labels__overlap=selected_funding_labels
-            )
+        # Each filter offers the choices found in the results of all the other filters.
+        funding_filter = {"funding_labels__overlap": selected_funding_labels} if selected_funding_labels else {}
+        services_without_thematics_filter = Service.objects.search(
+            thematics=all_thematics, publics=publics, sources=sources, **search_params
+        ).filter(**funding_filter)
+        services_without_publics_filter = Service.objects.search(
+            thematics=thematics or all_thematics, sources=sources, **search_params
+        ).filter(**funding_filter)
+        services_without_sources_filter = Service.objects.search(
+            thematics=thematics or all_thematics, publics=publics, **search_params
+        ).filter(**funding_filter)
+        available_publics = set(
+            services_without_publics_filter.order_by()
+            .values_list(Func("publics", function="unnest"), flat=True)
+            .distinct()
+        ) | set(publics)
+        form.fields["publics"].choices = [
+            (public.value, public.label) for public in data_inclusion_v1.Public if public.value in available_publics
+        ]
+        available_sources = set(
+            services_without_sources_filter.order_by().values_list("source", flat=True).distinct()
+        ) | set(sources)
+        form.fields["sources"].choices = sorted(
+            [(value, label) for value, label in Source.choices if value in available_sources],
+            key=lambda choice: choice[1],
+        )
         available_thematics = set(
             services_without_thematics_filter.order_by()
             .values_list(Func("thematics", function="unnest"), flat=True)
@@ -513,6 +538,9 @@ def search_services_results(request, template_name="search/services/results.html
             reception=form.cleaned_data["reception"],
             services=form.cleaned_data["services"],
             funding_labels=selected_funding_labels,
+            publics=form.cleaned_data["publics"],
+            fees=form.cleaned_data["fees"],
+            sources=form.cleaned_data["sources"],
             distance=form.cleaned_data["distance"] if isinstance(loc, City) else None,
             page=results.number,
             num_results=results.paginator.count,
@@ -528,7 +556,10 @@ def search_services_results(request, template_name="search/services/results.html
         "display_dropdown": display_dropdown,
         "no_suggestion": "no_suggestion" in request.GET,
         "display_distance_filter": isinstance(loc, City),
+        "refresh_publics_filter": _must_refresh_filter(request, "publics"),
         "refresh_services_filter": _must_refresh_filter(request, "services"),
+        "refresh_fees_filter": _must_refresh_filter(request, "fees"),
+        "refresh_sources_filter": _must_refresh_filter(request, "sources"),
         "refresh_funding_labels_filter": _must_refresh_filter(request, "funding_labels"),
         "thematics_filter": thematics_filter,
         "thematics_panel": thematics_panel,

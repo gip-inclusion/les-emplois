@@ -18,6 +18,7 @@ from itou.common_apps.address.departments import (
     format_district,
 )
 from itou.companies.enums import CompanyKind, ContractType, JobSourceTag
+from itou.insertion.enums import Source
 from itou.insertion.search import THEMATIC_ALIASES
 from itou.jobs.models import ROME_DOMAINS
 from itou.prescribers.enums import PrescriberOrganizationCategory
@@ -322,14 +323,32 @@ class ServiceSearchForm(forms.Form):
         required=False,
         widget=forms.RadioSelect,
     )
+    publics = EnumMultipleChoiceField(
+        enum=data_inclusion_v1.Public,
+        label="Public",
+        required=False,
+        widget=forms.CheckboxSelectMultiple,
+    )
     services = forms.MultipleChoiceField(
         choices=[(t.value, t.label) for t in data_inclusion_v1.TypeService],
         label="Type de service",
         required=False,
         widget=forms.CheckboxSelectMultiple,
     )
+    fees = forms.MultipleChoiceField(
+        choices=[(f.value, f.label) for f in data_inclusion_v1.Frais],
+        label="Frais à charge",
+        required=False,
+        widget=forms.CheckboxSelectMultiple,
+    )
     funding_labels = ResultsDependentMultipleChoiceField(
         label="Financé par",
+        required=False,
+        widget=forms.CheckboxSelectMultiple,
+    )
+    sources = EnumMultipleChoiceField(
+        enum=Source,
+        label="Source",
         required=False,
         widget=forms.CheckboxSelectMultiple,
     )

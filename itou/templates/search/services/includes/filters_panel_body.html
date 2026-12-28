@@ -5,9 +5,16 @@
     {% if thematics_panel %}
         {% include "search/services/includes/filters_panel_section.html" with name="thematics" legend="Besoins" content=thematics_panel only %}
     {% endif %}
+    {% if form.publics.field.choices %}
+        {% include "search/services/includes/filters_panel_section.html" with name=form.publics.name legend=form.publics.label field=form.publics only %}
+    {% endif %}
     {% include "search/services/includes/filters_panel_section.html" with name=form.reception.name legend=form.reception.label field=form.reception only %}
     {% include "search/services/includes/filters_panel_section.html" with name=form.services.name legend=form.services.label field=form.services only %}
+    {% include "search/services/includes/filters_panel_section.html" with name=form.fees.name legend=form.fees.label field=form.fees only %}
     {% if form.funding_labels.field.choices %}
         {% include "search/services/includes/filters_panel_section.html" with name=form.funding_labels.name legend=form.funding_labels.label field=form.funding_labels only %}
+    {% endif %}
+    {% if form.sources.field.choices %}
+        {% include "search/services/includes/filters_panel_section.html" with name=form.sources.name legend=form.sources.label field=form.sources only %}
     {% endif %}
 </div>

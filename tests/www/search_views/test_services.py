@@ -529,6 +529,28 @@ class TestSearchServices:
 
         assertSoupEqual(simulated_page, parse_response_to_soup(client.get(self.URL, applied)))
 
+    def test_public_and_source_choices_come_from_results(self, client):
+        vannes = create_city_vannes()
+        ServiceFactory(publics=["femmes"], source="dora", coordinates=vannes.coords, city="Vannes")
+        ServiceFactory(publics=["jeunes"], source="soliguide", coordinates=vannes.coords, city="Vannes")
+        ServiceFactory(publics=["seniors"], coordinates=Point(-2.9819, 47.6679), city="Auray")
+
+        response = client.get(self.URL, {"loc": vannes.slug, "publics": "femmes"})
+
+        def choices(name):
+            section = parse_response_to_soup(response, f"#panel-collapse-{name}")
+            return sorted(checkbox["value"] for checkbox in section.find_all("input"))
+
+        assertContains(response, "1 résultat")
+        assert choices("publics") == ["femmes", "jeunes"]
+        assert choices("sources") == ["dora"]
+
+    @pytest.mark.parametrize("params", [{"publics": "unknown"}, {"sources": "unknown"}])
+    def test_unknown_public_or_source_is_rejected(self, client, params):
+        response = client.get(self.URL, {"loc": create_city_vannes().slug} | params)
+
+        assert not response.context["form"].is_valid()
+
     def test_search_city_only(self, client):
         vannes = create_city_vannes()
         in_person = ServiceFactory(coordinates=vannes.coords, city="Vannes")
@@ -675,7 +697,14 @@ class TestSearchServices:
     def test_reset_filters_link(self, client):
         response = client.get(
             self.URL,
-            {"keyword": KEYWORD, "thematics": ["mobilite--acceder-a-un-vehicule"], "reception": "tous"},
+            {
+                "keyword": KEYWORD,
+                "thematics": ["mobilite--acceder-a-un-vehicule"],
+                "reception": "tous",
+                "publics": "femmes",
+                "fees": "gratuit",
+                "sources": "dora",
+            },
         )
 
         link = parse_response_to_soup(response, "a[aria-label='Réinitialiser les filtres actifs']")
@@ -811,6 +840,9 @@ class TestServiceSearchTracking:
             city="Vannes",
             insee_city=vannes,
             name=KEYWORD,
+            publics=["femmes"],
+            fee="gratuit",
+            source="dora",
             funding_labels=[FUNDING_LABEL_SAVOIE],
         )
         Service.include_inactive.update_search_index()
@@ -825,6 +857,9 @@ class TestServiceSearchTracking:
                 "reception": "tous",
                 "funding_labels": [FUNDING_LABEL_SAVOIE, FUNDING_LABEL_VIENNE],
                 "distance": "25",
+                "publics": ["femmes"],
+                "fees": ["gratuit"],
+                "sources": ["dora"],
                 "page": 2,
             },
         )
@@ -845,9 +880,9 @@ class TestServiceSearchTracking:
             "services": [],
             "funding_labels": [FUNDING_LABEL_SAVOIE],
             "distance": distance,
-            "publics": [],
-            "fees": [],
-            "sources": [],
+            "publics": ["femmes"],
+            "fees": ["gratuit"],
+            "sources": ["dora"],
             "page": 2,
             "num_results": 2,
             "result_uids": [response.context["results"][0].uid],
