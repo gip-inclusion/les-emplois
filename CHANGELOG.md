@@ -1,5 +1,26 @@
 # Journal des modifications
 
+## 2026-12-21
+
+### Ajouté
+
+- [Annuaire des pros : Ajouter des filtres à la recherche](https://github.com/gip-inclusion/les-emplois/pull/9433)
+- [Annuaire pro : Consulter la fiche personne d'un professionnel](https://github.com/gip-inclusion/les-emplois/pull/9509)
+- [Connexion : Améliorations et aide connexion 2FA](https://github.com/gip-inclusion/les-emplois/pull/9488)
+- [Connexion : Réinitialisation de la 2FA par les admins de l'org](https://github.com/gip-inclusion/les-emplois/pull/9549)
+- [Interface : Visibiliser les liens vers la fiche usager](https://github.com/gip-inclusion/les-emplois/pull/9601)
+- [Professionnels : Ajout d'un espace de validation des habilitations pour les organisations concernées](https://github.com/gip-inclusion/les-emplois/pull/9197)
+- [Recherche de services : Permettre la recherche par ville, région, département, EPCI](https://github.com/gip-inclusion/les-emplois/pull/9545)
+
+### Modifié
+
+- [Admin : Permettre de supprimer une fiche salarié avec des logs de transition](https://github.com/gip-inclusion/les-emplois/pull/9609)
+- [API : Amélioration de l'API publique SIAEs](https://github.com/gip-inclusion/les-emplois/pull/9607)
+- [Connexion : Le QR code d’installation de l’Application d’authentification pose problème](https://github.com/gip-inclusion/les-emplois/pull/9598)
+- [Emails : Clarification de l’adresse d’expéditeur](https://github.com/gip-inclusion/les-emplois/pull/9502)
+- [Invitations : Afficher les invitations en attente sur le tableau de bord des professionnels](https://github.com/gip-inclusion/les-emplois/pull/9602)
+- [Prescripteur : Garder le formulaire d'invitation sur la structure demandée](https://github.com/gip-inclusion/les-emplois/pull/9571)
+
 ## 2026-12-14
 
 ### Ajouté
