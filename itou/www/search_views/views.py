@@ -20,7 +20,7 @@ from itou.cities.models import City
 from itou.common_apps.address.departments import DEPARTMENTS_WITH_DISTRICTS
 from itou.companies.enums import CompanyKind, JobSource, JobSourceTag
 from itou.companies.models import Company, JobDescription
-from itou.insertion.models import Service, ServiceSearch
+from itou.insertion.models import SERVICE_SEARCH_RADIUS_KM, Service, ServiceSearch
 from itou.insertion.utils import get_orient_for_job_seeker_context, get_visit_id, is_bot
 from itou.job_applications.models import JobApplication, JobApplicationWorkflow
 from itou.prescribers.enums import PrescriberAuthorizationStatus, kinds_for_category
@@ -454,6 +454,7 @@ def search_services_results(request, template_name="search/services/results.html
             reception=reception,
             service_types=form.cleaned_data["services"],
             keyword=keyword,
+            radius_km=SERVICE_SEARCH_RADIUS_KM,
         ).select_related("structure")
 
         # We only make available (for the user to choose from) the funding

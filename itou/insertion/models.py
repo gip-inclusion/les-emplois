@@ -165,7 +165,7 @@ class Structure(GeolocatedAddressMixin, models.Model):
 
 
 class ServiceQuerySet(models.QuerySet):
-    def _get_annotations(self, loc, reception):
+    def _get_annotations(self, loc, reception, radius_km):
         annotations = {}
 
         if isinstance(loc, City):
@@ -202,12 +202,12 @@ class ServiceQuerySet(models.QuerySet):
 
         is_local = models.Q(is_in_person=True)
         if isinstance(loc, City):
-            is_local &= models.Q(insee_city=loc) | models.Q(distance__lte=SERVICE_SEARCH_RADIUS_KM)
+            is_local &= models.Q(insee_city=loc) | models.Q(distance__lte=radius_km)
         annotations["is_local"] = models.ExpressionWrapper(is_local, output_field=models.BooleanField())
 
         return annotations
 
-    def _get_filters(self, loc, reception):
+    def _get_filters(self, loc, reception, radius_km):
         filters = []
         match loc:
             case Region():
@@ -229,9 +229,7 @@ class ServiceQuerySet(models.QuerySet):
             )
             filters.append(eligibility_filter)
 
-            within_city = models.Q(insee_city=loc) | models.Q(
-                coordinates__dwithin=(loc.coords, D(km=SERVICE_SEARCH_RADIUS_KM))
-            )
+            within_city = models.Q(insee_city=loc) | models.Q(coordinates__dwithin=(loc.coords, D(km=radius_km)))
 
         if reception == data_inclusion_v1.ModeAccueil.EN_PRESENTIEL.value:
             in_person_filter = models.Q(receptions__contains=[data_inclusion_v1.ModeAccueil.EN_PRESENTIEL.value])
@@ -251,11 +249,11 @@ class ServiceQuerySet(models.QuerySet):
     def _get_excludes(self, loc):
         return {"city": ""} if isinstance(loc, City) else {}
 
-    def filter_search(self, *, loc, thematics, reception, service_types):
+    def filter_search(self, *, loc, thematics, reception, service_types, radius_km):
         queryset = (
-            self.annotate(**self._get_annotations(loc, reception))
+            self.annotate(**self._get_annotations(loc, reception, radius_km))
             .filter(
-                *self._get_filters(loc, reception),
+                *self._get_filters(loc, reception, radius_km),
                 thematics__overlap=thematics,
                 **({"kind__in": service_types} if service_types else {}),
             )
@@ -308,7 +306,7 @@ class ServiceQuerySet(models.QuerySet):
             query |= multi_word_query
         return self.filter(search_vector=query).annotate(search_score=Round(rank, 2))
 
-    def search(self, *, loc, thematics, reception, service_types, keyword):
+    def search(self, *, loc, thematics, reception, service_types, keyword, radius_km):
         """
         Combines filter_search and keyword_search. The orders are computed as in data·inclusion:
         - filter_search with city only: distance
@@ -317,7 +315,9 @@ class ServiceQuerySet(models.QuerySet):
         - filter_search with a region, department or EPCI only: the service’s score_qualite
         - filter_search without location nor keyword_search: the service’s score_qualite
         """
-        queryset = self.filter_search(loc=loc, thematics=thematics, reception=reception, service_types=service_types)
+        queryset = self.filter_search(
+            loc=loc, thematics=thematics, reception=reception, service_types=service_types, radius_km=radius_km
+        )
 
         if isinstance(loc, City):
             queryset = queryset.order_by("-distance_score", "pk")
