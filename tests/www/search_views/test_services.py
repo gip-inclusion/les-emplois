@@ -386,7 +386,7 @@ class TestSearchServices:
             coordinates=vannes.coords,
             city="Vannes",
             eligibility_zones=["france"],
-            funding_labels=[FUNDING_LABEL_VIENNE],
+            funding_labels=[FUNDING_LABEL_VIENNE, FUNDING_LABEL_SAVOIE],
             receptions=["a-distance"],
         )
         Service.include_inactive.update_search_index()
@@ -532,7 +532,8 @@ class TestSearchServices:
     def test_public_and_source_choices_come_from_results(self, client):
         vannes = create_city_vannes()
         ServiceFactory(publics=["femmes"], source="dora", coordinates=vannes.coords, city="Vannes")
-        ServiceFactory(publics=["jeunes"], source="soliguide", coordinates=vannes.coords, city="Vannes")
+        ServiceFactory(publics=["femmes"], source="soliguide", coordinates=vannes.coords, city="Vannes")
+        ServiceFactory(publics=["jeunes"], source="fredo", coordinates=vannes.coords, city="Vannes")
         ServiceFactory(publics=["seniors"], coordinates=Point(-2.9819, 47.6679), city="Auray")
 
         response = client.get(self.URL, {"loc": vannes.slug, "publics": "femmes"})
@@ -541,9 +542,24 @@ class TestSearchServices:
             section = parse_response_to_soup(response, f"#panel-collapse-{name}")
             return sorted(checkbox["value"] for checkbox in section.find_all("input"))
 
-        assertContains(response, "1 résultat")
+        assertContains(response, "2 résultats")
         assert choices("publics") == ["femmes", "jeunes"]
-        assert choices("sources") == ["dora"]
+        assert choices("sources") == ["dora", "soliguide"]
+
+    def test_filters_with_a_single_choice_are_not_offered(self, client):
+        vannes = create_city_vannes()
+        ServiceFactory(
+            publics=["femmes"],
+            funding_labels=[FUNDING_LABEL_VIENNE],
+            coordinates=vannes.coords,
+            city="Vannes",
+        )
+
+        soup = parse_response_to_soup(client.get(self.URL, {"loc": vannes.slug}))
+
+        for name in ["thematics", "publics", "funding_labels", "sources"]:
+            assert soup.select_one(f"#panel-collapse-{name}") is None
+        assert "d-none" in soup.select_one("#services-thematics-filter")["class"]
 
     @pytest.mark.parametrize("params", [{"publics": "unknown"}, {"sources": "unknown"}])
     def test_unknown_public_or_source_is_rejected(self, client, params):

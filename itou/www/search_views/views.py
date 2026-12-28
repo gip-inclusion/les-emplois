@@ -505,8 +505,10 @@ def search_services_results(request, template_name="search/services/results.html
             .values_list(Func("thematics", function="unnest"), flat=True)
             .distinct()
         )
-        thematics_filter = form.render_thematics_filter(available_thematics | set(thematics), id_prefix="filter")
-        thematics_panel = form.render_thematics_filter(available_thematics | set(thematics), id_prefix="panel")
+        # A filter offering a single choice is useless, unless that choice is checked and can be unchecked.
+        if len(available_thematics) > 1 or thematics:
+            thematics_filter = form.render_thematics_filter(available_thematics | set(thematics), id_prefix="filter")
+            thematics_panel = form.render_thematics_filter(available_thematics | set(thematics), id_prefix="panel")
 
     banner_context = get_orient_for_job_seeker_context(request)
     job_seeker = banner_context["job_seeker"]
