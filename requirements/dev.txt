@@ -3372,9 +3372,9 @@ six==1.17.0 \
     #   -r test.txt
     #   html5lib
     #   python-dateutil
-slippers==0.8.0 \
-    --hash=sha256:16a25333929a787c63d5e657184cc11c43615452ebac52cab8a269940bef6206 \
-    --hash=sha256:75f9e9a0a524f22d5d5a4d76e7cac76da2cd9b2cbbd4626a47ff1688afb45093
+slippers==0.8.1 \
+    --hash=sha256:7bbc304c46a653c11243f2cc14570975e3e031295e22160f13f305b489a6431c \
+    --hash=sha256:997f5880ffce7ef062d240a70f413340308b04b51945272651860e2d1424562a
     # via -r test.txt
 soupsieve==4.1.5 \
     --hash=sha256:dc826c879da19a5f4bac5bc326dbf02972eaae9fb63da33737ffa176112e073e \
