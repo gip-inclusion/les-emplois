@@ -3376,9 +3376,9 @@ slippers==0.8.1 \
     --hash=sha256:7bbc304c46a653c11243f2cc14570975e3e031295e22160f13f305b489a6431c \
     --hash=sha256:997f5880ffce7ef062d240a70f413340308b04b51945272651860e2d1424562a
     # via -r test.txt
-soupsieve==4.1.5 \
-    --hash=sha256:dc826c879da19a5f4bac5bc326dbf02972eaae9fb63da33737ffa176112e073e \
-    --hash=sha256:ecf116ecab8a6e45683751760e7b0808a830695ee0323ccb297bb25cb2f40646
+soupsieve==4.1.6 \
+    --hash=sha256:7bf8e1f92ffd3fffa5ed6e6bea5522ffebb7ea54e1d50e53552f3f5973bd6290 \
+    --hash=sha256:85558f511c7d71e6695637939f3ff5997d54100abeca44df0d02903fe9368808
     # via
     #   -r test.txt
     #   beautifulsoup4
