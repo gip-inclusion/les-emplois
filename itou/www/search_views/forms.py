@@ -305,9 +305,13 @@ class ServiceSearchForm(forms.Form):
         widget=forms.RadioSelect,
     )
     reception = forms.ChoiceField(
-        choices=[(t.value, t.label) for t in data_inclusion_v1.ModeAccueil] + [(RECEPTION_ALL_VALUE, "Tous")],
+        choices=[
+            (data_inclusion_v1.ModeAccueil.EN_PRESENTIEL.value, "Sur place"),
+            (data_inclusion_v1.ModeAccueil.A_DISTANCE.value, "À distance"),
+            (RECEPTION_ALL_VALUE, "Les deux"),
+        ],
         initial=data_inclusion_v1.ModeAccueil.EN_PRESENTIEL.value,
-        label="Mode d'accueil",
+        label="Modes d'accueil",
         required=False,
         widget=forms.RadioSelect,
     )

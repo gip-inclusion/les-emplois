@@ -206,6 +206,12 @@ class TestSearchServices:
         assertContains(client.get(self.URL, {"loc": vannes.slug}), 'name="distance"')
         assertNotContains(client.get(self.URL, {"loc": "department:56"}), 'name="distance"')
 
+    def test_reception_filter_labels(self, client):
+        response = client.get(self.URL, {"loc": create_city_vannes().slug})
+
+        for label in ["Modes d&#x27;accueil", "Sur place", "À distance", "Les deux"]:
+            assertContains(response, label)
+
     def test_htmx_reload_for_filters(self, client, htmx_client):
         vannes = create_city_vannes()
         ServiceFactory(coordinates=vannes.coords, city="Vannes")
