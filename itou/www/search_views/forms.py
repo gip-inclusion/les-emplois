@@ -245,6 +245,17 @@ class ServiceSearchLocationField(forms.Field):
         return location
 
 
+class EnumMultipleChoiceField(forms.MultipleChoiceField):
+    """Accepts every value of the enum, whatever the choices offered."""
+
+    def __init__(self, *, enum, **kwargs):
+        super().__init__(**kwargs)
+        self.enum = enum
+
+    def valid_value(self, value):
+        return value in [member.value for member in self.enum]
+
+
 class ServiceSearchForm(forms.Form):
     RECEPTION_ALL_VALUE = "tous"
     MAX_KEYWORD_LENGTH = 50
@@ -284,13 +295,9 @@ class ServiceSearchForm(forms.Form):
         initial=True,
         required=False,
     )
-    categories = forms.MultipleChoiceField(
-        choices=[(c.value, c.label) for c in data_inclusion_v1.Categorie],
-        label="Thématique",
-        widget=forms.CheckboxSelectMultiple,
-        required=False,
-    )
-    thematics = forms.MultipleChoiceField(
+    thematics = EnumMultipleChoiceField(
+        # Why: the choices are the needs suggested for the keyword, but the thematics filter offers others.
+        enum=data_inclusion_v1.Thematique,
         label="Besoins",
         widget=CheckboxNestedSelectMultiple(attrs={"id_prefix": ""}),
         required=False,
@@ -382,26 +389,27 @@ class ServiceSearchForm(forms.Form):
         else:
             self.fields["thematics"].choices = []
 
-        if isinstance(self.data, QueryDict):
-            suggested_thematics = []
-            for _category, category_choices in self.fields["thematics"].choices:
-                suggested_thematics += [value for value, _label in category_choices]
-            self.data.setlist("thematics", [t for t in self.data.getlist("thematics") if t in suggested_thematics])
-
-        if isinstance(self.data, QueryDict) and (thematics := self.data.getlist("thematics")):
-            # If thematics are selected, only allow filtering on their categories, as filtering on other categories
-            # will not return any result.
-            filtered_categories_choices = [
-                (c.value, c.label)
-                for c in data_inclusion_v1.Categorie
-                if any(t.startswith(c.value) for t in thematics)
-            ]
-            self.fields["categories"].choices = filtered_categories_choices
-            self.data.setlist(
-                "categories", [c for c in self.data.getlist("categories") if c in dict(filtered_categories_choices)]
-            )
-        else:
+        # Why: the "use_keyword" box can only be unchecked when the suggestions menu displays it.
+        displays_suggestions = (
+            data is not None
+            and "no_suggestion" not in data
+            and (len(data.get("keyword", "")) >= 4 or bool(self.fields["thematics"].choices))
+        )
+        if not (isinstance(self.data, QueryDict) and self.data.getlist("thematics") and displays_suggestions):
             self.data["use_keyword"] = True
+
+    def clean_thematics(self):
+        return list(dict.fromkeys(self.cleaned_data["thematics"]))
+
+    def render_thematics_filter(self, available_thematics):
+        choices = [
+            (category, matching)
+            for category, thematics in self.THEMATICS_BY_CATEGORY
+            if (matching := [thematic for thematic in thematics if thematic[0] in available_thematics])
+        ]
+        return CheckboxNestedSelectMultiple(choices=choices).render(
+            "thematics", self.cleaned_data["thematics"], attrs={"id_prefix": "filter"}
+        )
 
     def clean(self):
         cleaned_data = super().clean()

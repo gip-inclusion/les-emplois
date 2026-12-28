@@ -1,0 +1,13 @@
+<div id="services-thematics-filter"
+     class="dropdown{% if not thematics_filter %} d-none{% endif %}"
+     {% if oob %}hx-swap-oob="true"{% endif %}>
+    <button type="button"
+            class="btn btn-dropdown-filter dropdown-toggle"
+            data-bs-toggle="dropdown"
+            data-bs-display="static"
+            data-bs-auto-close="outside"
+            aria-expanded="false">
+        <span id="services-thematics-label">Besoins{% if thematics_count %} ({{ thematics_count }}){% endif %}</span>
+    </button>
+    <div class="dropdown-menu overflow-auto mh-500-px">{{ thematics_filter }}</div>
+</div>

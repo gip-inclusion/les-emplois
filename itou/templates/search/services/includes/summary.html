@@ -4,6 +4,14 @@
    {% if request.htmx and not request.htmx.boosted %} hx-swap-oob="true"{% endif %}>
     {{ results.paginator.count }} résultat{{ results.paginator.count|pluralizefr }}
 </p>
-{% if display_distance_filter and request.htmx and not request.htmx.boosted %}
-    <span id="services-distance-label" hx-swap-oob="true">Distance ({{ form.cleaned_data.distance }} km)</span>
+{% if request.htmx and not request.htmx.boosted %}
+    {% if display_distance_filter %}
+        <span id="services-distance-label" hx-swap-oob="true">Distance ({{ form.cleaned_data.distance }} km)</span>
+    {% endif %}
+    {% if refresh_thematics_filter %}
+        {% include "search/services/includes/thematics_filter.html" with thematics_filter=thematics_filter thematics_count=thematics_count oob=True only %}
+    {% else %}
+        <span id="services-thematics-label"
+              hx-swap-oob="true">Besoins{% if thematics_count %} ({{ thematics_count }}){% endif %}</span>
+    {% endif %}
 {% endif %}
