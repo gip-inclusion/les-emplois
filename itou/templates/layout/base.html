@@ -71,6 +71,7 @@
         <div class="global-messages-container">
             {% block global_messages %}
                 {% include "includes/demo_accounts.html" %}
+                {% include "includes/global_temporary_message.html" %}
                 {% if request.user and request.user.show_upcoming_mfa_activation_banner %}
                     {% component_alert_global content=content variant="danger" %}
                         {% fragment as content %}

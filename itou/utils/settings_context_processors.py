@@ -35,4 +35,5 @@ def expose_settings(request):
         "MON_RECAP_WWW_BASE_URL": settings.MON_RECAP_WWW_BASE_URL,
         "SHOW_DEMO_ACCOUNTS_BANNER": settings.SHOW_DEMO_ACCOUNTS_BANNER,
         "TALLY_URL": settings.TALLY_URL,
+        "GLOBAL_ALERT_MESSAGE": settings.GLOBAL_ALERT_MESSAGE,
     }

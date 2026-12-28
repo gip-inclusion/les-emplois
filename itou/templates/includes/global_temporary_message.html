@@ -1,0 +1,9 @@
+{% load components %}
+
+{% if GLOBAL_ALERT_MESSAGE %}
+    {% component_alert_global content=content variant="info" extra_id=GLOBAL_ALERT_MESSAGE|slugify dismissible_once=True %}
+        {% fragment as content %}
+            {{ GLOBAL_ALERT_MESSAGE }}
+        {% endfragment %}
+    {% endcomponent_alert_global %}
+{% endif %}
