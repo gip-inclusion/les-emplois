@@ -4,6 +4,7 @@ from urllib.parse import urlencode
 import pytest
 from data_inclusion.schema import v1 as data_inclusion_v1
 from django.conf import settings
+from django.contrib.gis.geos import Point
 from django.test import override_settings
 from django.urls import reverse, reverse_lazy
 from itoutils.django.decoupage_administratif.models import Department
@@ -184,6 +185,26 @@ class TestSearchServices:
 
         url = reverse("search:services_results", query={"loc": vannes.slug, "keyword": KEYWORD, "use_keyword": "on"})
         assertContains(client.get(url), PAGINATION_PAGE_ONE_MARKUP % (url + "&page=1"), html=True)
+
+    def test_distance_filter(self, client):
+        vannes = create_city_vannes()
+        near = ServiceFactory(coordinates=vannes.coords, city="Vannes")
+        # Auray is about 17 km away from Vannes.
+        far = ServiceFactory(coordinates=Point(-2.9819, 47.6679), city="Auray")
+
+        response = client.get(self.URL, {"loc": vannes.slug})
+        assertContains(response, "Distance (10 km)")
+        assertQuerySetEqual(response.context["results"], [near])
+
+        response = client.get(self.URL, {"loc": vannes.slug, "distance": "25"})
+        assertContains(response, "Distance (25 km)")
+        assertQuerySetEqual(response.context["results"], [near, far])
+
+    def test_distance_filter_only_for_city(self, client):
+        vannes = create_city_vannes()
+
+        assertContains(client.get(self.URL, {"loc": vannes.slug}), 'name="distance"')
+        assertNotContains(client.get(self.URL, {"loc": "department:56"}), 'name="distance"')
 
     def test_htmx_reload_for_filters(self, client, htmx_client):
         vannes = create_city_vannes()

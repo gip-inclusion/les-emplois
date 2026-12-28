@@ -295,6 +295,15 @@ class ServiceSearchForm(forms.Form):
         widget=CheckboxNestedSelectMultiple,
         required=False,
     )
+    distance = forms.TypedChoiceField(
+        choices=[(km, f"{km} km") for km in (2, 5, 10, 15, 25, 50)],
+        coerce=int,
+        empty_value=10,
+        initial=10,
+        label="Distance",
+        required=False,
+        widget=forms.RadioSelect,
+    )
     reception = forms.ChoiceField(
         choices=[(t.value, t.label) for t in data_inclusion_v1.ModeAccueil] + [(RECEPTION_ALL_VALUE, "Tous")],
         initial=data_inclusion_v1.ModeAccueil.EN_PRESENTIEL.value,
@@ -340,6 +349,7 @@ class ServiceSearchForm(forms.Form):
     def __init__(self, data=None, *args, **kwargs):
         if data is not None:
             data = data.copy()
+            data.setdefault("distance", self.base_fields["distance"].initial)
             data.setdefault("reception", self.base_fields["reception"].initial)
 
         super().__init__(data, *args, **kwargs)
