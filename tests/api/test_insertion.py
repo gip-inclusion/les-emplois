@@ -1,11 +1,14 @@
+import datetime
+
 from django.urls import reverse
+from django.utils import timezone
 from freezegun import freeze_time
 from itoutils.django.testing import assertSnapshotQueries
 from rest_framework.test import APIClient
 
 from itou.api.models import ServiceToken
 from itou.insertion.enums import OrientationStatus
-from itou.insertion.models import OrientationProcessLink
+from itou.insertion.models import Orientation, OrientationProcessLink
 from itou.job_applications.enums import SenderKind
 from tests.companies.factories import CompanyFactory
 from tests.insertion.factories import OrientationFactory
@@ -26,6 +29,7 @@ class TestOrientationAPI:
         response = api_client.post(self.url, data={"structure_uid": "dora--structure-uid"})
         assert response.status_code == 401
 
+    @freeze_time("2026-09-15")
     def test_list(self, snapshot):
         api_client = self.api_client()
         with freeze_time("2026-07-01"):
@@ -105,6 +109,36 @@ class TestOrientationAPI:
                 "sender_organization_name": "Compas nie",
                 "sender_name": "Chris CROUTCH",
                 "process_link": refused_orientation.process_links.first().process_link,
+            },
+        ]
+
+    @freeze_time("2026-07-01")
+    def test_list_masks_beneficiary_data_of_old_orientations(self):
+        api_client = self.api_client()
+        orientation = OrientationFactory(
+            status=OrientationStatus.ACCEPTED,
+            created_at=timezone.now() - datetime.timedelta(days=Orientation.BENEFICIARY_DATA_MASKING_DELAY_DAYS),
+            beneficiary__first_name="Alix",
+            beneficiary__last_name="Abé",
+            beneficiary__jobseeker_profile__pole_emploi_id="1234567C",
+            service__uid="service-uid-old-orientation",
+            sender__first_name="Alexis",
+            sender__last_name="Acé",
+            sender_prescriber_organization__name="France Travail - Arles",
+        )
+
+        response = api_client.post(self.url, data={"structure_uid": orientation.service.structure.uid})
+
+        assert response.json()["results"] == [
+            {
+                "created_at": "2025-12-30T01:00:00+01:00",
+                "status": "VALIDÉE",
+                "beneficiary_name": None,
+                "france_travail_id": None,
+                "service_uid": "service-uid-old-orientation",
+                "sender_organization_name": "France Travail - Arles",
+                "sender_name": "Alexis ACÉ",
+                "process_link": orientation.process_links.first().process_link,
             },
         ]
 

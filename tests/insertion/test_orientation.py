@@ -351,6 +351,21 @@ def test_transition_expire(sender_is_referent, mailoutbox, django_capture_on_com
     assert sender_email.to == [orientation.sender.email]
 
 
+def test_beneficiary_data_masked_for_service_provider():
+    now = timezone.now()
+    masking_delay = datetime.timedelta(days=Orientation.BENEFICIARY_DATA_MASKING_DELAY_DAYS)
+
+    with freeze_time(now):
+        orientation = OrientationFactory()
+    assert not orientation.beneficiary_data_masked_for_service_provider
+
+    with freeze_time(now + masking_delay - datetime.timedelta(seconds=1)):
+        assert not orientation.beneficiary_data_masked_for_service_provider
+
+    with freeze_time(now + masking_delay):
+        assert orientation.beneficiary_data_masked_for_service_provider
+
+
 def test_orientation_process_link_expiration():
     now = timezone.now()
 

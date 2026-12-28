@@ -7,7 +7,7 @@ from itou.insertion.models import Orientation
 class OrientationSerializer(serializers.ModelSerializer):
     created_at = serializers.DateTimeField()
     status = serializers.CharField()
-    beneficiary_name = serializers.CharField(source="beneficiary.get_full_name")
+    beneficiary_name = serializers.SerializerMethodField()
     france_travail_id = serializers.SerializerMethodField()
     service_uid = serializers.CharField(source="service.uid")
     sender_organization_name = serializers.CharField(source="sender_organization.display_name")
@@ -28,8 +28,13 @@ class OrientationSerializer(serializers.ModelSerializer):
         )
         read_only_fields = fields
 
+    def get_beneficiary_name(self, obj) -> str | None:
+        if obj.beneficiary_data_masked_for_service_provider:
+            return None
+        return obj.beneficiary.get_full_name()
+
     def get_france_travail_id(self, obj) -> str | None:
-        if obj.status == OrientationStatus.ACCEPTED:
+        if obj.status == OrientationStatus.ACCEPTED and not obj.beneficiary_data_masked_for_service_provider:
             return obj.beneficiary.jobseeker_profile.pole_emploi_id
         return None
 

@@ -1030,6 +1030,8 @@ class Orientation(xwf_models.WorkflowEnabled, models.Model):
     PENDING_EXPIRATION_PERIOD_DAYS = 30  # as in DORA
     REMINDER_EMAIL_DELAY_DAYS = 10  # as in DORA
     DOCUMENTS_EXPIRATION_MONTHS = 6  # as in DORA
+    BENEFICIARY_DATA_MASKING_DELAY_DAYS = 183
+    BENEFICIARY_DATA_MASKING_DELAY_LABEL = "6 mois"  # human readable BENEFICIARY_DATA_MASKING_DELAY_DAYS
 
     id = models.UUIDField(primary_key=True, editable=False, default=uuid.uuid4)
 
@@ -1208,6 +1210,10 @@ class Orientation(xwf_models.WorkflowEnabled, models.Model):
             )
             for document in self.documents.all()
         ]
+
+    @property
+    def beneficiary_data_masked_for_service_provider(self):
+        return timezone.now() >= self.created_at + datetime.timedelta(days=self.BENEFICIARY_DATA_MASKING_DELAY_DAYS)
 
     @property
     def beneficiary_contact_preferences_display(self):
