@@ -292,7 +292,7 @@ class ServiceSearchForm(forms.Form):
     )
     thematics = forms.MultipleChoiceField(
         label="Besoins",
-        widget=CheckboxNestedSelectMultiple,
+        widget=CheckboxNestedSelectMultiple(attrs={"id_prefix": ""}),
         required=False,
     )
     distance = forms.TypedChoiceField(
