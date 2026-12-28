@@ -3,6 +3,7 @@ import re
 import pytest
 from django.contrib.gis.geos import Point
 from itoutils.django.decoupage_administratif.models import EPCI, Department, Region
+from pytest_django.asserts import assertQuerySetEqual
 
 from itou.insertion.models import Service, WordFrequency
 from tests.cities.factories import create_city_geispolsheim, create_city_vannes
@@ -159,6 +160,56 @@ class TestServiceFilterSearch:
             service_types=["accompagnement"],
             keyword=None,
             radius_km=50,
+        )
+        assert list(results) == [match]
+
+    def test_filter_on_public_keeps_services_for_all_publics(self):
+        vannes = create_city_vannes()
+        for_women = ServiceFactory(publics=["femmes"], coordinates=vannes.coords, city="Vannes")
+        for_everyone = ServiceFactory(publics=["tous-publics"], coordinates=vannes.coords, city="Vannes")
+        ServiceFactory(publics=["jeunes"], coordinates=vannes.coords, city="Vannes")
+        ServiceFactory(coordinates=vannes.coords, city="Vannes")
+
+        results = Service.objects.search(
+            loc=vannes,
+            thematics=[THEMATIC_VALUE],
+            reception=IN_PERSON_RECEPTION_VALUE,
+            service_types=[],
+            keyword=None,
+            radius_km=50,
+            publics=["femmes"],
+        )
+        assertQuerySetEqual(results, [for_women, for_everyone], ordered=False)
+
+    def test_filter_on_fee(self):
+        vannes = create_city_vannes()
+        match = ServiceFactory(fee="gratuit", coordinates=vannes.coords, city="Vannes")
+        ServiceFactory(fee="payant", coordinates=vannes.coords, city="Vannes")
+
+        results = Service.objects.search(
+            loc=vannes,
+            thematics=[THEMATIC_VALUE],
+            reception=IN_PERSON_RECEPTION_VALUE,
+            service_types=[],
+            keyword=None,
+            radius_km=50,
+            fees=["gratuit"],
+        )
+        assert list(results) == [match]
+
+    def test_filter_on_source(self):
+        vannes = create_city_vannes()
+        match = ServiceFactory(source="dora", coordinates=vannes.coords, city="Vannes")
+        ServiceFactory(source="soliguide", coordinates=vannes.coords, city="Vannes")
+
+        results = Service.objects.search(
+            loc=vannes,
+            thematics=[THEMATIC_VALUE],
+            reception=IN_PERSON_RECEPTION_VALUE,
+            service_types=[],
+            keyword=None,
+            radius_km=50,
+            sources=["dora"],
         )
         assert list(results) == [match]
 

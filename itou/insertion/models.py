@@ -249,13 +249,16 @@ class ServiceQuerySet(models.QuerySet):
     def _get_excludes(self, loc):
         return {"city": ""} if isinstance(loc, City) else {}
 
-    def filter_search(self, *, loc, thematics, reception, service_types, radius_km):
+    def filter_search(self, *, loc, thematics, reception, service_types, radius_km, publics=(), fees=(), sources=()):
         queryset = (
             self.annotate(**self._get_annotations(loc, reception, radius_km))
             .filter(
                 *self._get_filters(loc, reception, radius_km),
                 thematics__overlap=thematics,
                 **({"kind__in": service_types} if service_types else {}),
+                **({"fee__in": fees} if fees else {}),
+                **({"source__in": sources} if sources else {}),
+                **({"publics__overlap": [*publics, data_inclusion_v1.Public.TOUS_PUBLICS.value]} if publics else {}),
             )
             .exclude(**self._get_excludes(loc))
         )
@@ -306,7 +309,7 @@ class ServiceQuerySet(models.QuerySet):
             query |= multi_word_query
         return self.filter(search_vector=query).annotate(search_score=Round(rank, 2))
 
-    def search(self, *, loc, thematics, reception, service_types, keyword, radius_km):
+    def search(self, *, loc, thematics, reception, service_types, keyword, radius_km, publics=(), fees=(), sources=()):
         """
         Combines filter_search and keyword_search. The orders are computed as in data·inclusion:
         - filter_search with city only: distance
@@ -316,7 +319,14 @@ class ServiceQuerySet(models.QuerySet):
         - filter_search without location nor keyword_search: the service’s score_qualite
         """
         queryset = self.filter_search(
-            loc=loc, thematics=thematics, reception=reception, service_types=service_types, radius_km=radius_km
+            loc=loc,
+            thematics=thematics,
+            reception=reception,
+            service_types=service_types,
+            radius_km=radius_km,
+            publics=publics,
+            fees=fees,
+            sources=sources,
         )
 
         if isinstance(loc, City):
