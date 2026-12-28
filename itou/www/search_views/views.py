@@ -410,10 +410,15 @@ def _must_refresh_funding_labels_filter(request):
     current_url = urlsplit(request.htmx.current_url)
 
     def params_except(querydict, without):
-        return {key: sorted(values) for key, values in querydict.lists() if key not in without and any(values)}
+        # Why: the filters form sends the default values, which the first URL of a search does not have.
+        return (
+            {name: [str(ServiceSearchForm.base_fields[name].initial)] for name in ["distance", "reception"]}
+            | {key: sorted(values) for key, values in querydict.lists() if key not in without and any(values)}
+            | {"use_keyword": bool(ServiceSearchForm(querydict).data.get("use_keyword"))}
+        )
 
-    return params_except(QueryDict(current_url.query), {"funding_labels", "page"}) != params_except(
-        request.GET, {"funding_labels", "page"}
+    return params_except(QueryDict(current_url.query), {"funding_labels", "page", "no_suggestion"}) != params_except(
+        request.GET, {"funding_labels", "page", "no_suggestion"}
     )
 
 

@@ -480,6 +480,27 @@ class TestSearchServices:
         response = htmx_client.get(self.URL, params)  # No HX-Current-URL header.
         assertContains(response, FUNDING_LABEL_FILTER[1:])
 
+    def test_htmx_funding_labels_filter_not_swapped_on_first_change(self, htmx_client):
+        vannes = create_city_vannes()
+        ServiceFactory(coordinates=vannes.coords, city="Vannes", funding_labels=[FUNDING_LABEL_VIENNE])
+        params = {
+            "loc": vannes.slug,
+            "distance": "10",
+            "reception": IN_PERSON_RECEPTION_VALUE,
+            "funding_labels": [FUNDING_LABEL_VIENNE],
+            "no_suggestion": "on",
+        }
+
+        response = htmx_client.get(
+            self.URL,
+            params,
+            headers={"HX-Current-URL": reverse("search:services_results", query={"loc": vannes.slug})},
+        )
+
+        assertContains(response, "1 résultat")
+        assertNotContains(response, "services-funding-labels-filter")
+        assertContains(htmx_client.get(self.URL, params), "services-funding-labels-filter")
+
     def test_search_city_only(self, client):
         vannes = create_city_vannes()
         in_person = ServiceFactory(coordinates=vannes.coords, city="Vannes")
