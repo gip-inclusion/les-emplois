@@ -948,6 +948,11 @@ SUSPEND_ANONYMIZE_CANCELLED_APPROVALS = os.getenv("SUSPEND_ANONYMIZE_CANCELLED_A
 MAINTENANCE_MODE = os.getenv("MAINTENANCE_MODE", "False") == "True"
 MAINTENANCE_DESCRIPTION = os.getenv("MAINTENANCE_DESCRIPTION", None)
 
+# Global message
+# Displays a component_alert_global for all users on all page when set.
+# ------------------------------------------------------------------------------
+GLOBAL_ALERT_MESSAGE = os.getenv("GLOBAL_ALERT_MESSAGE")
+
 # Page size (lists)
 # ------------------------------------------------------------------------------
 PAGE_SIZE_DEFAULT = 20
