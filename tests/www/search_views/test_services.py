@@ -762,13 +762,13 @@ class TestServiceSearchTracking:
 
     @override_settings(PAGE_SIZE_SMALL=1)
     @pytest.mark.parametrize(
-        "loc,loc_kind,loc_code",
+        "loc,loc_kind,loc_code,distance",
         [
-            pytest.param("department:56", "department", "56", id="department"),
-            pytest.param("vannes-56", "city", "56260", id="city"),
+            pytest.param("department:56", "department", "56", None, id="department"),
+            pytest.param("vannes-56", "city", "56260", 25, id="city"),
         ],
     )
-    def test_records_search(self, client, mocker, loc, loc_kind, loc_code):
+    def test_records_search(self, client, mocker, loc, loc_kind, loc_code, distance):
         Department.objects.create(code="56", name="Morbihan", region="53")
         vannes = create_city_vannes()
         ServiceFactory.create_batch(
@@ -790,6 +790,7 @@ class TestServiceSearchTracking:
                 "thematics": ["mobilite--acceder-a-un-vehicule"],
                 "reception": "tous",
                 "funding_labels": [FUNDING_LABEL_SAVOIE, FUNDING_LABEL_VIENNE],
+                "distance": "25",
                 "page": 2,
             },
         )
@@ -809,6 +810,10 @@ class TestServiceSearchTracking:
             "reception": "tous",
             "services": [],
             "funding_labels": [FUNDING_LABEL_SAVOIE],
+            "distance": distance,
+            "publics": [],
+            "fees": [],
+            "sources": [],
             "page": 2,
             "num_results": 2,
             "result_uids": [response.context["results"][0].uid],

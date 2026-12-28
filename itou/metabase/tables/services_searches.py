@@ -36,5 +36,9 @@ TABLE.add_columns(
             get_model_field(ServiceSearch, "result_uids"), name="result_uids", field_type="varchar[]"
         ),
         get_column_from_field(get_model_field(ServiceSearch, "no_suggestion"), name="no_suggestion"),
+        get_column_from_field(get_model_field(ServiceSearch, "distance"), name="distance"),
+        get_column_from_field(get_model_field(ServiceSearch, "publics"), name="publics", field_type="varchar[]"),
+        get_column_from_field(get_model_field(ServiceSearch, "fees"), name="fees", field_type="varchar[]"),
+        get_column_from_field(get_model_field(ServiceSearch, "sources"), name="sources", field_type="varchar[]"),
     ]
 )

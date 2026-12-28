@@ -36,6 +36,10 @@ def test_populate_services_searches(snapshot):
         num_results=12,
         result_uids=["dora--1", "dora--2"],
         no_suggestion=True,
+        distance=25,
+        publics=["femmes"],
+        fees=["gratuit"],
+        sources=["dora"],
     )
 
     with assertSnapshotQueries(snapshot):
@@ -67,6 +71,10 @@ def test_populate_services_searches(snapshot):
             "num_results": 0,
             "result_uids": [],
             "no_suggestion": False,
+            "distance": None,
+            "publics": [],
+            "fees": [],
+            "sources": [],
             "date_mise_à_jour_metabase": datetime.date(2023, 2, 2),
         },
         {
@@ -90,6 +98,10 @@ def test_populate_services_searches(snapshot):
             "num_results": 12,
             "result_uids": ["dora--1", "dora--2"],
             "no_suggestion": True,
+            "distance": 25,
+            "publics": ["femmes"],
+            "fees": ["gratuit"],
+            "sources": ["dora"],
             "date_mise_à_jour_metabase": datetime.date(2023, 2, 2),
         },
     ]

@@ -511,6 +511,7 @@ def search_services_results(request, template_name="search/services/results.html
             reception=form.cleaned_data["reception"],
             services=form.cleaned_data["services"],
             funding_labels=selected_funding_labels,
+            distance=form.cleaned_data["distance"] if isinstance(loc, City) else None,
             page=results.number,
             num_results=results.paginator.count,
             result_uids=[service.uid for service in results],
