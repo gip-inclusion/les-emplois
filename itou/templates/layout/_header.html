@@ -33,19 +33,22 @@
                                     {% include "layout/_header_help_dropdown_content.html" with user=user request=request ITOU_HELP_CENTER_URL=ITOU_HELP_CENTER_URL only %}
                                 </div>
                             </li>
-                            <li>
-                                <a class="btn btn-ico btn-outline-primary" href="{% url "signup:choose_user_kind" %}">
-                                    <i class="ri-user-add-line" aria-hidden="true"></i>
-                                    <span>S’inscrire</span>
-                                </a>
-                            </li>
-                            <li class="dropdown dropdown-login">
-                                <a href="{% url 'account_login' %}{% redirection_url redirect_field_value|default:"" %}"
-                                   class="btn btn-ico btn-primary">
-                                    <i class="ri-login-box-line" aria-hidden="true"></i>
-                                    <span>Se connecter</span>
-                                </a>
-                            </li>
+                            {% if not MAINTENANCE_MODE %}
+                                <li>
+                                    <a class="btn btn-ico btn-outline-primary"
+                                       href="{% url "signup:choose_user_kind" %}">
+                                        <i class="ri-user-add-line" aria-hidden="true"></i>
+                                        <span>S’inscrire</span>
+                                    </a>
+                                </li>
+                                <li class="dropdown dropdown-login">
+                                    <a href="{% url 'account_login' %}{% redirection_url redirect_field_value|default:"" %}"
+                                       class="btn btn-ico btn-primary">
+                                        <i class="ri-login-box-line" aria-hidden="true"></i>
+                                        <span>Se connecter</span>
+                                    </a>
+                                </li>
+                            {% endif %}
                         </ul>
                     </nav>
                 </div>

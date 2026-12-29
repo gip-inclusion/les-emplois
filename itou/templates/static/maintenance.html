@@ -1,28 +1,24 @@
 {% extends "layout/base.html" %}
-{% load components %}
+{% load static %}
 
 {% block title %}Maintenance {{ block.super }}{% endblock %}
 
-{% block title_content %}
-    {% component_title c_title__main=c_title__main %}
-        {% fragment as c_title__main %}
-            <h1>Maintenance</h1>
-        {% endfragment %}
-    {% endcomponent_title %}
-{% endblock %}
+{% block body_class %}p-home{% endblock %}
 
 {% block content %}
-    <section class="s-section">
-        <div class="s-section__container container">
-            <div class="row">
-                <div class="col-12">
-                    <p>
-                        {% if description %}
-                            {{ description }}
-                        {% else %}
-                            Le service est actuellement en maintenance, revenez dans quelques minutes.
-                        {% endif %}
-                    </p>
+    <section class="s-home-search">
+        <div class="s-home-search__container container">
+            <div class="s-home-search__row row">
+                <div class="s-home-search__col col-12">
+                    <img class="s-home-search__visuel"
+                         src="{% static 'img/home/illustration-search.webp' %}"
+                         alt=""
+                         width="1305"
+                         height="870">
+                    <h1>L’application est temporairement indisponible</h1>
+                    {% if description %}
+                        <p>{{ description }}</p>
+                    {% endif %}
                 </div>
             </div>
         </div>
