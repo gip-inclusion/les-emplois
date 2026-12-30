@@ -184,6 +184,7 @@ class Command(BaseCommand):
 
         # Producer-specific blob; see Service.extra for the expected DORA shape.
         service.extra = extra
+        service.funding_labels = extra.get("funding_labels") or []
 
         service.updated_on = data["date_maj"]
         service.score_qualite = data["score_qualite"]

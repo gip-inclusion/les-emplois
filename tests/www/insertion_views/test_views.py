@@ -512,8 +512,8 @@ class TestServices:
             structure__uid="test-structure-full-uid",
             structure__name="Structure complète",
             structure__updated_on="2025-06-01",
+            funding_labels=["France Travail", "Conseil départemental"],
             extra={
-                "funding_labels": ["France Travail", "Conseil départemental"],
                 "forms": [
                     {
                         "name": "dossier-inscription.pdf",

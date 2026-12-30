@@ -105,6 +105,7 @@ class ServiceAdmin(InsertionAdmin):
                     "receptions",
                     "fee",
                     "fee_details",
+                    "funding_labels",
                 ]
             },
         ),

@@ -7,7 +7,7 @@ from data_inclusion.schema import v1 as data_inclusion_v1
 from django.conf import settings
 from django.contrib.auth.decorators import login_not_required
 from django.contrib.gis.db.models.functions import Distance
-from django.db.models import Case, F, Prefetch, Q, When
+from django.db.models import Case, F, Func, Prefetch, Q, When
 from django.http import Http404, HttpResponseRedirect, QueryDict
 from django.shortcuts import render
 from django.template.response import TemplateResponse
@@ -461,12 +461,7 @@ def search_services_results(request, template_name="search/services/results.html
         # longer appear in the results (e.g. after changing the city) are
         # ignored.
         available_funding_labels = sorted(
-            {
-                label
-                for labels in services.values_list("extra__funding_labels", flat=True)
-                if isinstance(labels, list)
-                for label in labels
-            }
+            services.order_by().values_list(Func("funding_labels", function="unnest"), flat=True).distinct()
         )
         form.fields["funding_labels"].choices = [(label, label) for label in available_funding_labels]
         display_funding_labels_filter = bool(available_funding_labels)
@@ -475,7 +470,7 @@ def search_services_results(request, template_name="search/services/results.html
             for funding_label in form.cleaned_data["funding_labels"]
             if funding_label in available_funding_labels
         ]:
-            services = services.filter(extra__funding_labels__has_any_keys=selected_funding_labels)
+            services = services.filter(funding_labels__overlap=selected_funding_labels)
 
     banner_context = get_orient_for_job_seeker_context(request)
     job_seeker = banner_context["job_seeker"]

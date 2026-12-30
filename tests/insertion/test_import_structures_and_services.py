@@ -63,6 +63,10 @@ def test_full_import_wet_run(caplog, snapshot, apis_mocks):
     assert Service.objects.get(uid="dora--46f7ea19-c97b-4f45-90a9-027b44cad927").extra == {
         "funding_labels": ["France Travail", "Conseil départemental"],
     }
+    assert Service.objects.get(uid="dora--46f7ea19-c97b-4f45-90a9-027b44cad927").funding_labels == [
+        "France Travail",
+        "Conseil départemental",
+    ]
     assert Service.objects.get(uid="emplois-de-linclusion--null").extra == {}
     assert Service.objects.get(uid="emplois-de-linclusion--null").score_qualite == 0.25
 

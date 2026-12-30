@@ -156,10 +156,10 @@
                                     <strong>{{ service.kind_display }}</strong>
                                 </li>
                             {% endif %}
-                            {% if service.extra and service.extra.funding_labels %}
+                            {% if service.funding_labels %}
                                 <li>
                                     <small>Service financé par</small>
-                                    <strong>{{ service.extra.funding_labels|join:", " }}</strong>
+                                    <strong>{{ service.funding_labels|join:", " }}</strong>
                                 </li>
                             {% endif %}
                         </ul>

@@ -307,6 +307,7 @@
                  "insertion_service"."created_at",
                  "insertion_service"."updated_at",
                  "insertion_service"."search_vector",
+                 "insertion_service"."funding_labels",
                  "insertion_service"."extra"
           FROM "insertion_orientation"
           INNER JOIN "insertion_service" ON ("insertion_orientation"."service_id" = "insertion_service"."id")

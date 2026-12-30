@@ -464,8 +464,9 @@
                                            "created_at",
                                            "updated_at",
                                            "search_vector",
+                                           "funding_labels",
                                            "extra")
-          VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::varchar[], %s, %s, %s::varchar[], %s, %s, %s::varchar[], %s::varchar[], %s::varchar[], %s, %s, %s::varchar[], %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING "insertion_service"."id"
+          VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::varchar[], %s, %s, %s::varchar[], %s, %s, %s::varchar[], %s::varchar[], %s::varchar[], %s, %s, %s::varchar[], %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::varchar[], %s) RETURNING "insertion_service"."id"
         ''',
       }),
       dict({
@@ -519,8 +520,9 @@
                                            "created_at",
                                            "updated_at",
                                            "search_vector",
+                                           "funding_labels",
                                            "extra")
-          VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::varchar[], %s, %s, %s::varchar[], %s, %s, %s::varchar[], %s::varchar[], %s::varchar[], %s, %s, %s::varchar[], %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING "insertion_service"."id"
+          VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::varchar[], %s, %s, %s::varchar[], %s, %s, %s::varchar[], %s::varchar[], %s::varchar[], %s, %s, %s::varchar[], %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::varchar[], %s) RETURNING "insertion_service"."id"
         ''',
       }),
       dict({
@@ -574,8 +576,9 @@
                                            "created_at",
                                            "updated_at",
                                            "search_vector",
+                                           "funding_labels",
                                            "extra")
-          VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::varchar[], %s, %s, %s::varchar[], %s, %s, %s::varchar[], %s::varchar[], %s::varchar[], %s, %s, %s::varchar[], %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING "insertion_service"."id"
+          VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::varchar[], %s, %s, %s::varchar[], %s, %s, %s::varchar[], %s::varchar[], %s::varchar[], %s, %s, %s::varchar[], %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::varchar[], %s) RETURNING "insertion_service"."id"
         ''',
       }),
       dict({
@@ -629,8 +632,9 @@
                                            "created_at",
                                            "updated_at",
                                            "search_vector",
+                                           "funding_labels",
                                            "extra")
-          VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::varchar[], %s, %s, %s::varchar[], %s, %s, %s::varchar[], %s::varchar[], %s::varchar[], %s, %s, %s::varchar[], %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING "insertion_service"."id"
+          VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::varchar[], %s, %s, %s::varchar[], %s, %s, %s::varchar[], %s::varchar[], %s::varchar[], %s, %s, %s::varchar[], %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::varchar[], %s) RETURNING "insertion_service"."id"
         ''',
       }),
       dict({
@@ -684,8 +688,9 @@
                                            "created_at",
                                            "updated_at",
                                            "search_vector",
+                                           "funding_labels",
                                            "extra")
-          VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::varchar[], %s, %s, %s::varchar[], %s, %s, %s::varchar[], %s::varchar[], %s::varchar[], %s, %s, %s::varchar[], %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING "insertion_service"."id"
+          VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::varchar[], %s, %s, %s::varchar[], %s, %s, %s::varchar[], %s::varchar[], %s::varchar[], %s, %s, %s::varchar[], %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::varchar[], %s) RETURNING "insertion_service"."id"
         ''',
       }),
       dict({
@@ -739,8 +744,9 @@
                                            "created_at",
                                            "updated_at",
                                            "search_vector",
+                                           "funding_labels",
                                            "extra")
-          VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::varchar[], %s, %s, %s::varchar[], %s, %s, %s::varchar[], %s::varchar[], %s::varchar[], %s, %s, %s::varchar[], %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING "insertion_service"."id"
+          VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::varchar[], %s, %s, %s::varchar[], %s, %s, %s::varchar[], %s::varchar[], %s::varchar[], %s, %s, %s::varchar[], %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::varchar[], %s) RETURNING "insertion_service"."id"
         ''',
       }),
       dict({
@@ -794,8 +800,9 @@
                                            "created_at",
                                            "updated_at",
                                            "search_vector",
+                                           "funding_labels",
                                            "extra")
-          VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::varchar[], %s, %s, %s::varchar[], %s, %s, %s::varchar[], %s::varchar[], %s::varchar[], %s, %s, %s::varchar[], %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) RETURNING "insertion_service"."id"
+          VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::varchar[], %s, %s, %s::varchar[], %s, %s, %s::varchar[], %s::varchar[], %s::varchar[], %s, %s, %s::varchar[], %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s::varchar[], %s) RETURNING "insertion_service"."id"
         ''',
       }),
       dict({

@@ -16,6 +16,7 @@
       "extra": null,
       "fee": "gratuit",
       "fee_details": "",
+      "funding_labels": [],
       "insee_city": 13019,
       "is_active": true,
       "kind": "aide-financiere",
@@ -78,6 +79,9 @@
       },
       "fee": "payant",
       "fee_details": "Évaluation initiale : 450€ -->4h",
+      "funding_labels": [
+        "Conseil départemental de la Vienne"
+      ],
       "insee_city": 13019,
       "is_active": true,
       "kind": "accompagnement",
@@ -143,6 +147,10 @@
       },
       "fee": "gratuit",
       "fee_details": "",
+      "funding_labels": [
+        "Conseil départemental de la Drôme",
+        "Région Réunion"
+      ],
       "insee_city": 25274,
       "is_active": true,
       "kind": "accompagnement",
@@ -197,6 +205,7 @@
       "extra": null,
       "fee": "gratuit",
       "fee_details": "",
+      "funding_labels": [],
       "insee_city": 34249,
       "is_active": true,
       "kind": "formation",
@@ -266,6 +275,10 @@
       },
       "fee": "payant",
       "fee_details": "Taux horaire : 12€",
+      "funding_labels": [
+        "Conseil départemental de la Vienne",
+        "Conseil départemental de la Drôme"
+      ],
       "insee_city": 13019,
       "is_active": true,
       "kind": "formation",
@@ -332,6 +345,10 @@
       },
       "fee": "gratuit",
       "fee_details": "Le microcrédit mobilité comporte un taux d'intérêt de 9,75%",
+      "funding_labels": [
+        "Conseil départemental de la Savoie",
+        "Conseil Départemental de l'Essonne"
+      ],
       "insee_city": 13019,
       "is_active": true,
       "kind": "aide-financiere",
@@ -392,6 +409,7 @@
       "extra": null,
       "fee": "gratuit",
       "fee_details": "",
+      "funding_labels": [],
       "insee_city": 25309,
       "is_active": true,
       "kind": "accompagnement",
@@ -450,6 +468,7 @@
       "extra": null,
       "fee": "gratuit",
       "fee_details": "",
+      "funding_labels": [],
       "insee_city": 34249,
       "is_active": true,
       "kind": "formation",
@@ -510,6 +529,7 @@
       "extra": null,
       "fee": "gratuit",
       "fee_details": "",
+      "funding_labels": [],
       "insee_city": 25274,
       "is_active": true,
       "kind": "aide-financiere",
@@ -578,6 +598,9 @@
       },
       "fee": "gratuit",
       "fee_details": "",
+      "funding_labels": [
+        "Région Réunion"
+      ],
       "insee_city": 25382,
       "is_active": true,
       "kind": "aide-materielle",
@@ -641,6 +664,7 @@
       "extra": null,
       "fee": "gratuit",
       "fee_details": "",
+      "funding_labels": [],
       "insee_city": 13019,
       "is_active": true,
       "kind": "atelier",
@@ -709,6 +733,9 @@
       },
       "fee": "gratuit",
       "fee_details": "",
+      "funding_labels": [
+        "Conseil départemental de la Savoie"
+      ],
       "insee_city": 12374,
       "is_active": true,
       "kind": "aide-financiere",
@@ -766,6 +793,7 @@
       "extra": null,
       "fee": "gratuit",
       "fee_details": "",
+      "funding_labels": [],
       "insee_city": 12374,
       "is_active": true,
       "kind": "aide-financiere",
@@ -827,6 +855,9 @@
       },
       "fee": "gratuit",
       "fee_details": "Le microcrédit mobilité comporte un taux d'intérêt de 9,75%",
+      "funding_labels": [
+        "Conseil départemental de la Savoie"
+      ],
       "insee_city": 21213,
       "is_active": true,
       "kind": "aide-financiere",
@@ -891,6 +922,9 @@
       },
       "fee": "payant",
       "fee_details": "ll y a un reste à charge pour le stagiaire (à calculer selon le projet sur lequel il intègre)",
+      "funding_labels": [
+        "Conseil départemental de l’Aveyron"
+      ],
       "insee_city": 12374,
       "is_active": true,
       "kind": "formation",
@@ -954,6 +988,9 @@
       },
       "fee": "gratuit",
       "fee_details": "",
+      "funding_labels": [
+        "Conseil départemental de la Charente-Maritime"
+      ],
       "insee_city": 12374,
       "is_active": true,
       "kind": "formation",
@@ -1012,6 +1049,7 @@
       "extra": null,
       "fee": "gratuit",
       "fee_details": "",
+      "funding_labels": [],
       "insee_city": 21213,
       "is_active": true,
       "kind": "formation",
@@ -1082,6 +1120,9 @@
       },
       "fee": "gratuit",
       "fee_details": "",
+      "funding_labels": [
+        "Conseil départemental des Bouches-du-Rhône"
+      ],
       "insee_city": 12374,
       "is_active": true,
       "kind": "accompagnement",
@@ -1154,6 +1195,7 @@
       "extra": null,
       "fee": "gratuit",
       "fee_details": "",
+      "funding_labels": [],
       "insee_city": 21449,
       "is_active": true,
       "kind": "aide-materielle",
@@ -1220,6 +1262,7 @@
       "extra": null,
       "fee": "gratuit",
       "fee_details": "",
+      "funding_labels": [],
       "insee_city": 20875,
       "is_active": true,
       "kind": "atelier",
@@ -1297,6 +1340,10 @@
       },
       "fee": "gratuit",
       "fee_details": "Service entièrement pris en charge, sans avance de frais.",
+      "funding_labels": [
+        "France Travail",
+        "Conseil départemental"
+      ],
       "insee_city": 34249,
       "is_active": true,
       "kind": "aide-financiere",

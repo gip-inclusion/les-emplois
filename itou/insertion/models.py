@@ -515,6 +515,8 @@ class Service(GeolocatedAddressMixin, models.Model):
 
     search_vector = postgres_search.SearchVectorField(null=True)
 
+    funding_labels = ArrayField(models.CharField(), verbose_name="financeurs", default=list, blank=True)
+
     # Opaque data·inclusion payload (`GET /services?extra=true`), outside the v1 schema.
     # DORA currently sends funding_labels, online_form, and forms: [{name, url}]
     # where url is a DORA S3 object key (e.g. production/<uuid>/file.pdf), not an HTTP URL.
