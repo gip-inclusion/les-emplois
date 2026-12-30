@@ -81,14 +81,13 @@ class StructureCardView(LoginNotRequiredMixin, ReadonlyViewMixin, TemplateView):
     def setup(self, request, structure_uid, *args, **kwargs):
         super().setup(request, *args, **kwargs)
         self.structure = get_object_or_404(
-            insertion_models.Structure.objects.select_related("source").prefetch_related(
+            insertion_models.Structure.objects.prefetch_related(
                 Prefetch(
                     "services",
                     queryset=insertion_models.Service.objects.order_by("name")
                     .select_related("kind")
                     .prefetch_related("receptions"),
                 ),
-                "reseaux_porteurs",
             ),
             uid=structure_uid,
         )
@@ -121,7 +120,6 @@ class ServiceDetailView(LoginNotRequiredMixin, DetailView):
         "fee",
         "kind",
         "structure",
-        "structure__source",
         "insee_city",
     ).prefetch_related(
         "thematics",

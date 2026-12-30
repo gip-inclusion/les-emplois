@@ -735,9 +735,7 @@ class Command(BaseCommand):
         )
 
     def populate_mobilization_events(self):
-        queryset = MobilizationEvent.objects.all().select_related(
-            "user", "structure", "service", "structure__source", "orientation"
-        )
+        queryset = MobilizationEvent.objects.all().select_related("user", "structure", "service", "orientation")
         metabase_db.populate_table(
             mobilization_events.TABLE, batch_size=100_000, querysets=[queryset], schema="raw_emplois"
         )

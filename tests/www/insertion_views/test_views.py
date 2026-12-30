@@ -36,9 +36,7 @@ from itou.insertion.enums import (
     OrientationStatus,
 )
 from itou.insertion.models import (
-    SOURCE_DORA_VALUE,
     GenericReferenceItemKind,
-    GenericReferenceItemSource,
     MobilizationEmail,
     MobilizationEvent,
     Orientation,
@@ -95,12 +93,9 @@ class TestStructures:
         structure = StructureFactory(
             name="Structure test",
             description="Description de test",
-            source=GenericReferenceItemFactory(
-                source=GenericReferenceItemSource.DATA_INCLUSION,
-                kind=GenericReferenceItemKind.SOURCE,
-                value=SOURCE_DORA_VALUE,
-            ),
+            source="dora",
             source_link=f"{settings.DORA_WWW_BASE_URL}/structures/structure-test",
+            reseaux_porteurs=["agefiph", "france-travail"],
         )
         with assertSnapshotQueries(snapshot):
             response = client.get(self.get_structure_url(structure))
@@ -110,6 +105,9 @@ class TestStructures:
         assertContains(response, "Structure test")
         assertContains(response, "Présentation de la structure")
         assertContains(response, "Description de test")
+        assertContains(response, "Réseaux porteurs")
+        assertContains(response, "<li>Agefiph</li>", html=True)
+        assertContains(response, "<li>France Travail</li>", html=True)
         assertContains(
             response,
             f'<link rel="canonical" href="{settings.DORA_WWW_BASE_URL}/structures/structure-test">',
@@ -134,11 +132,7 @@ class TestStructures:
 
     def test_card_view_non_dora_source_has_no_canonical(self, client):
         structure = StructureFactory(
-            source=GenericReferenceItemFactory(
-                source=GenericReferenceItemSource.DATA_INCLUSION,
-                kind=GenericReferenceItemKind.SOURCE,
-                value="other",
-            ),
+            source="soliguide",
             source_link="https://example.com/structures/structure-test",
         )
         response = client.get(self.get_structure_url(structure))
@@ -234,10 +228,9 @@ class TestStructures:
             ServiceFactory(structure=structure, name=name, eligibility_zones=[code])
 
         with assertNumQueries(
-            1  # structure + source
+            1  # structure
             + 1  # services prefetch
             + 1  # service receptions prefetch
-            + 1  # reseaux porteurs prefetch
             + 1  # departments bulk (eligibility_zones)
             + 1  # cities bulk (eligibility_zones)
             + 1  # epcis bulk (eligibility_zones)
@@ -301,11 +294,7 @@ class TestStructures:
         structure = StructureFactory(
             name="Structure test",
             description="Description de test",
-            source=GenericReferenceItemFactory(
-                source=GenericReferenceItemSource.DATA_INCLUSION,
-                kind=GenericReferenceItemKind.SOURCE,
-                value=SOURCE_DORA_VALUE,
-            ),
+            source="dora",
             source_link=f"{settings.DORA_WWW_BASE_URL}/structures/structure-test",
         )
         if user_factory:

@@ -43,6 +43,7 @@ from itou.insertion.enums import (
     OrientationStatus,
     OrientationTransition,
     ServiceViewOrigin,
+    Source,
 )
 from itou.job_applications.enums import SenderKind
 from itou.prescribers.models import PrescriberOrganization
@@ -56,8 +57,6 @@ from itou.utils.validators import validate_post_code
 
 logger = logging.getLogger(__name__)
 
-
-SOURCE_DORA_VALUE = "dora"
 
 SERVICE_SEARCH_RADIUS_KM = 50
 REMOTE_SERVICES_SCORE_DISTANCE = 0.5
@@ -147,15 +146,7 @@ class StructureManager(models.Manager):
 class Structure(GeolocatedAddressMixin, models.Model):
     uid = models.CharField(unique=True)
 
-    source = models.ForeignKey(
-        to=GenericReferenceItem,
-        on_delete=models.RESTRICT,
-        limit_choices_to={
-            "source": GenericReferenceItemSource.DATA_INCLUSION,
-            "kind": GenericReferenceItemKind.SOURCE,
-        },
-        related_name="+",
-    )
+    source = models.CharField()
     source_link = models.URLField(verbose_name="lien de la source", blank=True, max_length=512)
 
     siret = models.CharField(blank=True)
@@ -174,16 +165,7 @@ class Structure(GeolocatedAddressMixin, models.Model):
         max_length=2000,
     )
 
-    reseaux_porteurs = models.ManyToManyField(
-        verbose_name="réseaux porteurs",
-        to=GenericReferenceItem,
-        limit_choices_to={
-            "source": GenericReferenceItemSource.DATA_INCLUSION,
-            "kind": GenericReferenceItemKind.NETWORK,
-        },
-        related_name="+",
-        blank=True,
-    )
+    reseaux_porteurs = ArrayField(models.CharField(), verbose_name="réseaux porteurs", default=list, blank=True)
 
     updated_on = models.DateField(verbose_name="date de modification data·inclusion")
 
@@ -199,9 +181,22 @@ class Structure(GeolocatedAddressMixin, models.Model):
         verbose_name = "structure d'insertion"
         verbose_name_plural = "structures d'insertion"
         base_manager_name = "include_inactive"
+        constraints = [
+            models.CheckConstraint(name="structure_valid_source", condition=models.Q(source__in=Source.values)),
+            models.CheckConstraint(
+                name="structure_valid_reseaux_porteurs",
+                condition=models.Q(
+                    reseaux_porteurs__contained_by=[reseau.value for reseau in data_inclusion_v1.ReseauPorteur]
+                ),
+            ),
+        ]
 
     def __str__(self):
         return self.uid
+
+    @property
+    def reseaux_porteurs_display(self):
+        return [data_inclusion_v1.ReseauPorteur(reseau) for reseau in self.reseaux_porteurs]
 
 
 class ServiceQuerySet(models.QuerySet):
@@ -449,8 +444,11 @@ class ServiceQuerySet(models.QuerySet):
             )
             + postgres_search.SearchVector(
                 _joined(
-                    Structure.reseaux_porteurs.through.objects.filter(structure=models.OuterRef("structure")).values(
-                        "genericreferenceitem__label"
+                    structure.values(
+                        text=_aliases(
+                            {reseau.value: reseau.label for reseau in data_inclusion_v1.ReseauPorteur},
+                            models.Func("reseaux_porteurs", function="unnest"),
+                        )
                     )
                 ),
                 models.Subquery(structure.values("name")),

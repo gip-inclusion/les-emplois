@@ -164,9 +164,7 @@ class Command(BaseCommand):
     def _fill_structure_from_api_data(self, structure, data):
         structure.uid = data["id"]
 
-        structure.source = self.reference_data_by_value(
-            GenericReferenceItemSource.DATA_INCLUSION, GenericReferenceItemKind.SOURCE
-        )[data["source"]]
+        structure.source = data["source"]
         structure.source_link = data["lien_source"] or ""
         self._void_if_max_len(structure, "source_link")
 
@@ -188,6 +186,8 @@ class Command(BaseCommand):
         self._void_if_max_len(structure, "accessibilite_lieu")
 
         self._fill_geolocation_from_api_data(structure, data)
+
+        structure.reseaux_porteurs = data["reseaux_porteurs"] or []
 
         structure.updated_on = data["date_maj"]
 
@@ -216,16 +216,6 @@ class Command(BaseCommand):
                 structure = Structure()
             self._fill_structure_from_api_data(structure, diff_item.comparative_item)
             structure.save()
-            networks = self.get_reference_set_from_data(
-                diff_item.comparative_item,
-                "reseaux_porteurs",
-                GenericReferenceItemSource.DATA_INCLUSION,
-                GenericReferenceItemKind.NETWORK,
-            )
-            if diff_item.kind is diff.DiffItemKind.ADDED:
-                structure.reseaux_porteurs.add(*networks)
-            else:
-                structure.reseaux_porteurs.set(networks)
 
         Structure.include_inactive.filter(is_active=True, uid__in=removed_uids).update(is_active=False)
         Structure.include_inactive.filter(is_active=False).exclude(uid__in=removed_uids).update(is_active=True)

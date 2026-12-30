@@ -3,6 +3,25 @@ import enum
 from django.db import models
 
 
+class Source(models.TextChoices):
+    ACTION_LOGEMENT = "action-logement", "Action Logement"
+    AGEFIPH = "agefiph", "AGEFIPH"
+    CARIF_OREF = "carif-oref", "Réseau des CARIF OREF"
+    CD35 = "cd35", "Annuaire social d’Ille-et-Vilaine"
+    DORA = "dora", "DORA"
+    EMPLOIS_DE_LINCLUSION = "emplois-de-linclusion", "Emplois de l’inclusion"
+    FINESS = "finess", "FINESS"
+    FRANCE_TRAVAIL = "france-travail", "Offre nationale de services de France Travail"
+    FREDO = "fredo", "Fredo"
+    MA_BOUSSOLE_AIDANTS = "ma-boussole-aidants", "Ma Boussole Aidants"
+    MEDIATION_NUMERIQUE = "mediation-numerique", "Cartographie Nationale des lieux de médiation numérique"
+    MES_AIDES = "mes-aides", "Mes Aides France Travail"
+    MISSION_LOCALE = "mission-locale", "Mission Locale"
+    MONENFANT = "monenfant", "Monenfant.fr"
+    RESEAU_ALPHA = "reseau-alpha", "Réseau Alpha"
+    SOLIGUIDE = "soliguide", "Soliguide"
+
+
 class GenericReferenceItemSource(models.TextChoices):
     DATA_INCLUSION = "DATA_INCLUSION", "data·inclusion"
     DORA = "DORA", "DORA"

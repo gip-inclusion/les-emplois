@@ -8,7 +8,7 @@
 {% block title %}{{ structure.name }} {{ block.super }}{% endblock %}
 
 {% block canonical %}
-    {% if structure.source.value == "dora" and structure.source_link %}
+    {% if structure.source == "dora" and structure.source_link %}
         <link rel="canonical" href="{{ structure.source_link }}">
     {% endif %}
 {% endblock %}

@@ -177,6 +177,12 @@ def test_dora_service_is_orientable_if_it_has_an_internal_link_and_contact_email
     assert service.is_orientable_via_internal_form is expected
 
 
+@pytest.mark.parametrize("values", [{"source": "unknown"}, {"reseaux_porteurs": ["agefiph", "unknown"]}])
+def test_structure_rejects_values_unknown_to_data_inclusion(values):
+    with pytest.raises(IntegrityError):
+        StructureFactory(**values)
+
+
 def test_lien_mobilisation_must_be_url():
     service = ServiceFactory.build(lien_mobilisation="not-a-url")
 

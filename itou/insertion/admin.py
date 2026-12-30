@@ -58,7 +58,6 @@ class StructureAdmin(InsertionAdmin):
     list_display = ["pk", "name", "siret", "source", "city", "services_count", "is_active", "updated_at"]
     list_display_links = ["pk", "name"]
     list_filter = ["source", "is_active"]
-    list_select_related = ["source"]
     show_full_result_count = False
     date_hierarchy = "updated_on"
     ordering = ["-updated_at", "-created_at"]
@@ -84,9 +83,7 @@ class StructureAdmin(InsertionAdmin):
             .annotate(count=Count("pk"))
             .values("count")
         )
-        return Structure.include_inactive.select_related(*self.list_select_related).annotate(
-            _services_count=Coalesce(Subquery(services_count), 0)
-        )
+        return Structure.include_inactive.annotate(_services_count=Coalesce(Subquery(services_count), 0))
 
     @admin.display(description="services", ordering="_services_count")
     def services_count(self, obj):

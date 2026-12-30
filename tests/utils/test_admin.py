@@ -145,7 +145,7 @@ def test_all_admin(admin_client, mocker, subtests, chunk):
     )
     structure = insertion_models.Structure.objects.create(
         uid="dora--structure-uid",
-        source=source,
+        source="dora",
         siret="12345678900012",
         name="Structure DORA",
         updated_on="2000-01-01",

@@ -184,7 +184,7 @@ class TestServiceKeywordSearch:
             publics_details="Personnes sans emploi",
             structure__name="Agefiph",
             structure__description="Insertion des personnes handicapées",
-            structure__reseaux_porteurs=[GenericReferenceItemFactory(kind="NETWORK", label="France Travail")],
+            structure__reseaux_porteurs=["france-travail"],
             thematics=[
                 GenericReferenceItemFactory(
                     kind="THEMATIC",
@@ -252,11 +252,17 @@ class TestServiceKeywordSearch:
         [
             ("thematics", "THEMATIC"),
             ("publics", "PUBLIC"),
-            ("structure__reseaux_porteurs", "NETWORK"),
         ],
     )
     def test_keyword_search_by_reference_item(self, relation, kind):
         service = ServiceFactory(**{relation: [GenericReferenceItemFactory(kind=kind, label="Agefiph")]})
+        ServiceFactory()
+        Service.include_inactive.update_search_index()
+
+        assert list(Service.objects.keyword_search("agefiph")) == [service]
+
+    def test_keyword_search_by_reseau_porteur(self):
+        service = ServiceFactory(structure__reseaux_porteurs=["agefiph"])
         ServiceFactory()
         Service.include_inactive.update_search_index()
 
