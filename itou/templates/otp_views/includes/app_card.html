@@ -1,0 +1,23 @@
+{% load static %}
+
+<div class="c-box d-flex flex-row align-items-center mb-4 flex-wrap">
+    <div class="d-flex flex-row me-auto">
+        <img alt="Logo of {{ app.name }}" width="48" height="48" src="{% static app.img %}" class="im-fluid">
+        <div class="ms-3">
+            <p class="m-0">
+                <strong>{{ app.name }}</strong>
+            </p>
+            <p class="m-0">{{ app.description }}</p>
+        </div>
+    </div>
+    {% if app.manual %}
+        <div class="m-2">
+            <a href="{{ app.manual }}" class="has-external-link btn-link" target="_blank">Comment l’utiliser</a>
+        </div>
+    {% endif %}
+    {% if app.download_link %}
+        <div class="m-2">
+            <a href="{{ app.download_link }}" class="has-external-link btn-link" target="_blank">Télécharger</a>
+        </div>
+    {% endif %}
+</div>

@@ -1,0 +1,24 @@
+<p>
+    <strong>
+        Scannez ce code avec l’appareil photo de votre téléphone,
+        ou avec une application de lecture de QR code si votre
+        appareil photo ne le propose pas.
+    </strong>
+</p>
+<p>
+    Ce QR code vous amène directement vers les bonnes applications (Google Authenticator, Aegis, …).
+    <br>
+    Pas de recherche à faire : la page propose des applications gratuites.
+</p>
+<a href="{{ link_to_list_of_apps }}" target="_blank">
+    <img src="{{ qrcode }}" width="250" alt="QR code pour le téléchargement d’une application de génération de TOTP">
+</a>
+<p>
+    Ou ouvrez ce lien depuis votre téléphone :
+    <br>
+    <a href="{{ link_to_list_of_apps }}"
+       class="btn-link has-external-link"
+       aria-label="Page de téléchargement d’une application de génération de TOTP (ouverture dans un nouvel onglet)"
+       target="_blank">{{ link_to_list_of_apps }}</a>
+    {% include "includes/copy_to_clipboard.html" with content=link_to_list_of_apps css_classes="btn btn-sm btn-link flex-shrink-0" %}
+</p>

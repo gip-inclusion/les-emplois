@@ -41,63 +41,72 @@
                     <div class="c-form">
                         <fieldset aria-describedby="has-app-help" class="mb-3">
                             <legend class="h3">
-                                Avez-vous déjà une application d’authentification sur votre téléphone ? <span aria-hidden="true">*</span>
+                                {% if device_type == "smartphone" %}
+                                    Avez-vous déjà une application d’authentification sur votre téléphone ? <span aria-hidden="true">*</span>
+                                {% else %}
+                                    Application sur ordinateur
+                                {% endif %}
                             </legend>
-                            <p id="has-app-help">
-                                Par exemple Google Authenticator, Microsoft Authenticator, Aegis ou FreeOTP.
-                                C’est l’application qui affiche un code à 6 chiffres qui change toutes les 30 secondes.
-                            </p>
+                            {% if device_type == "smartphone" %}
+                                <p id="has-app-help">
+                                    Par exemple Google Authenticator, Microsoft Authenticator, Aegis ou FreeOTP.
+                                    C’est l’application qui affiche un code à 6 chiffres qui change toutes les 30 secondes.
+                                </p>
+                            {% else %}
+                                <p id="has-app-help">
+                                    Utilisez-vous déjà un gestionnaire de mots de passe ?
+                                    Apple Mots de passe, Dashlane, Proton Pass, 1Password, KeePassXC… <span aria-hidden="true">*</span>
+                                </p>
+                                {% component_alert content=content variant="info" %}
+                                    {% fragment as content %}
+                                        Les mots de passe enregistrés dans Chrome, Firefox ou Edge ne suffisent pas, ils ne savent pas créer de code de double authentification.
+                                        Certains gestionnaires réservent aussi cette fonction à leur offre payante (Proton Pass, Bitwarden).
+                                    {% endfragment %}
+                                {% endcomponent_alert %}
+                            {% endif %}
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input"
                                        type="radio"
                                        name="has_app"
                                        value="yes"
                                        id="has_app_yes">
-                                <label class="form-check-label" for="has_app_yes">Oui, j’en ai déjà une</label>
+                                <label class="form-check-label" for="has_app_yes">
+                                    {% if device_type == "smartphone" %}
+                                        Oui, j’en ai déjà une {# application #}
+                                    {% else %}
+                                        Oui {# j’en ai un, gestionnaire de mot de passe #}
+                                    {% endif %}
+                                </label>
                             </div>
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input" type="radio" name="has_app" value="no" id="has_app_no">
-                                <label class="form-check-label" for="has_app_no">Non, pas encore</label>
+                                <label class="form-check-label" for="has_app_no">
+                                    {% if device_type == "smartphone" %}
+                                        Non, pas encore
+                                    {% else %}
+                                        Non, ou je ne sais pas
+                                    {% endif %}
+                                </label>
                             </div>
                         </fieldset>
-
                         <form method="get" action="{{ next_step_url }}" role="form" id="otp_form">
                             <input type="hidden" name="device_type" value="{{ device_type }}">
                             <fieldset id="download-app-section" class="d-none mb-3">
                                 <hr class="mb-3">
-                                <p>
-                                    <strong>
-                                        Scannez ce code avec l’appareil photo de votre téléphone,
-                                        ou avec une application de lecture de QR code si votre
-                                        appareil photo ne le propose pas.
-                                    </strong>
-                                </p>
-                                <p>
-                                    Ce QR code vous amène directement vers les bonnes applications (Google Authenticator, Aegis, …).
-                                    <br>
-                                    Pas de recherche à faire : la page propose des applications gratuites.
-                                </p>
-                                <a href="{{ link_to_list_of_apps }}" target="_blank">
-                                    <img src="{{ qrcode }}"
-                                         width="250"
-                                         alt="QR code pour le téléchargement d’une application de génération de TOTP">
-                                </a>
-                                <p>
-                                    Ou ouvrez ce lien depuis votre téléphone :
-                                    <br>
-                                    <a href="{{ link_to_list_of_apps }}"
-                                       class="btn-link has-external-link"
-                                       aria-label="Page de téléchargement d’une application de génération de TOTP (ouverture dans un nouvel onglet)"
-                                       target="_blank">{{ link_to_list_of_apps }}</a>
-                                    {% include "includes/copy_to_clipboard.html" with content=link_to_list_of_apps css_classes="btn btn-sm btn-link flex-shrink-0" %}
-                                </p>
+                                {% if device_type == "smartphone" %}
+                                    {% include "otp_views/includes/smartphone_download_app.html" %}
+                                {% else %}
+                                    {% for app in otp_apps %}
+                                        {% include "otp_views/includes/app_card.html" %}
+                                    {% endfor %}
+                                {% endif %}
                                 <div class="form-check">
                                     <input type="checkbox"
                                            id="confirmation-checkbox"
                                            class="form-check-input"
                                            required
                                            disabled>
-                                    <label class="form-check-label" for="confirmation-checkbox">J’ai téléchargé une application de double authentification et je peux passer à l’étape suivante.</label>
+                                    <label class="form-check-label" for="confirmation-checkbox">Mon application est prête, je peux passer à l’étape suivante.</label>
                                 </div>
                             </fieldset>
                             {% itou_buttons_form primary_disabled=True primary_id="next_step_button" primary_label="Passer à l’étape suivante" secondary_label="Revenir à l’étape précédente" secondary_url=previous_step_url reset_url=None %}

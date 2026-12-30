@@ -31,7 +31,7 @@
                         <strong>Conservez-le dans un endroit sécurisé :</strong> gestionnaire de mots de passe, document imprimé, coffre-fort numérique…
                     </li>
                     <li>
-                        Si vous utilisez l’application mobile pour l’authentification forte, <strong>évitez de stocker ce code sur ce même téléphone</strong>, vous risqueriez de tout perdre en même temps.
+                        <strong>Évitez de stocker ce code sur le même appareil que l’application</strong>, vous risqueriez de tout perdre en même temps.
                     </li>
                 </ul>
             {% endfragment %}
@@ -78,9 +78,8 @@
                                             <li>
                                                 <div>
                                                     <p class="mb-0">
-                                                        <strong>Dans votre application, cliquez sur « + » ou sur « ajouter » puis scannez ce QR code depuis l’application.</strong>
+                                                        <strong>Dans votre application, cliquez sur « + » ou sur « Ajouter » puis scannez ce QR code depuis l’application.</strong>
                                                     </p>
-                                                    <p class="fs-sm fst-italic text-muted">Exemples d’applications : Google Authenticator, Authy, Microsoft Authenticator</p>
                                                     <p>
                                                         <img src="{{ qrcode }}"
                                                              width="250"
@@ -99,22 +98,12 @@
                                             <li>
                                                 <div>
                                                     <p class="mb-1">
-                                                        <strong>Copiez ce code dans votre gestionnaire de mot de passe en cliquant sur « + » ou sur « ajouter » :</strong>
+                                                        <strong>Dans votre application, cliquez sur « + » ou sur « Ajouter », puis collez cette clé de configuration :</strong>
                                                     </p>
                                                     <p>
                                                         <span>{{ otp_secret }}</span>
                                                         {% include "includes/copy_to_clipboard.html" with content=otp_secret css_classes="btn-ico btn-link btn-sm ms-2 py-0" placement="right" %}
                                                     </p>
-                                                    {% component_info c_info__summary=c_info__summary c_info__detail=c_info__detail extra_classes="mb-3" %}
-                                                        {% fragment as c_info__summary %}
-                                                            Vous n’avez pas encore de gestionnaire mot de passe ?
-                                                        {% endfragment %}
-                                                        {% fragment as c_info__detail %}
-                                                            <p>
-                                                                Nous vous conseillons d’installer <a href="https://proton.me/fr/authenticator" class="has-external-link" rel="noreferrer" target="_blank" aria-label="Proton Authenticator (ouverture dans un nouvel onglet)">Proton Authenticator</a>
-                                                            </p>
-                                                        {% endfragment %}
-                                                    {% endcomponent_info %}
                                                 </div>
                                             </li>
                                         {% endif %}
