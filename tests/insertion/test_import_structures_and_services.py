@@ -12,7 +12,7 @@ from itou.cities.models import City
 from itou.insertion.models import GenericReferenceItem, GenericReferenceItemKind, Service, Structure
 from itou.utils import constants as global_constants
 from itou.utils.apis.data_inclusion import DataInclusionApiItemsIterator, DataInclusionApiPaginatedResponse
-from tests.insertion.factories import GenericReferenceItemFactory, ServiceFactory, StructureFactory
+from tests.insertion.factories import ServiceFactory, StructureFactory
 from tests.utils.testing import check_and_filter_out_advisory_lock_messages
 
 
@@ -89,12 +89,10 @@ def test_full_import_wet_run(caplog, snapshot, apis_mocks):
     )
     assert Service.objects.get(uid="mission-locale--with-mobilization-link").contact_email == "extra@email.com"
 
-    assertQuerySetEqual(
-        Service.objects.get(uid="mission-locale--with-mobilization-link").mobilizations.all(),
-        ["utiliser-lien-mobilisation"],
-        transform=attrgetter("value"),
-    )
-    assert not Service.objects.filter(source__value="dora").exclude(lien_mobilisation="").exists()
+    assert Service.objects.get(uid="mission-locale--with-mobilization-link").mobilizations == [
+        "utiliser-lien-mobilisation"
+    ]
+    assert not Service.objects.filter(source="dora").exclude(lien_mobilisation="").exists()
     assert Service.objects.get(uid="emplois-de-linclusion--null").lien_mobilisation == ""
 
     assert Structure.objects.get(uid="mission-locale--with-mobilization-link").reseaux_porteurs == ["mission-locale"]
@@ -194,9 +192,8 @@ def test_import_fills_structure_coordinates_and_insee_city(apis_mocks):
 
 
 def test_import_soft_deletes_structures_and_services_absent_from_api(apis_mocks):
-    source = GenericReferenceItemFactory(kind=GenericReferenceItemKind.SOURCE, value="dora")
     structure = StructureFactory(uid="extra-structure", source="dora")
-    ServiceFactory(uid="extra-service", structure=structure, source=source)
+    ServiceFactory(uid="extra-service", structure=structure, source="dora")
 
     call_command("import_structures_and_services", wet_run=True)
 
@@ -239,9 +236,10 @@ def test_import_force_update(apis_mocks):
 
 
 def test_import_reactivates_reappearing_structures_and_services(apis_mocks):
-    source = GenericReferenceItemFactory(kind=GenericReferenceItemKind.SOURCE, value="mission-locale")
     structure = StructureFactory(uid="mission-locale--with-mobilization-link", source="mission-locale")
-    service = ServiceFactory(uid="mission-locale--with-mobilization-link", structure=structure, source=source)
+    service = ServiceFactory(
+        uid="mission-locale--with-mobilization-link", structure=structure, source="mission-locale"
+    )
     Structure.include_inactive.filter(pk=structure.pk).update(is_active=False)
     Service.include_inactive.filter(pk=service.pk).update(is_active=False)
 

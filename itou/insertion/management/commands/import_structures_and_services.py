@@ -223,13 +223,10 @@ class Command(BaseCommand):
         self.logger.info(differ.summary_label())
 
     def _fill_and_save_service_from_api_data(self, obj, data, structures):
-        service, is_creation = (obj, False) if obj is not None else (Service(), True)
-        # Fill non ManyToManyField
+        service = obj or Service()
         service.uid = data["id"]
 
-        service.source = self.reference_data_by_value(
-            GenericReferenceItemSource.DATA_INCLUSION, GenericReferenceItemKind.SOURCE
-        )[data["source"]]
+        service.source = data["source"]
         service.source_link = data["lien_source"] or ""
         self._void_if_max_len(service, "source_link")
 
@@ -246,27 +243,25 @@ class Command(BaseCommand):
 
         service.description = data["description"] or ""
 
-        service.kind = self.reference_data_by_value(
-            GenericReferenceItemSource.DATA_INCLUSION, GenericReferenceItemKind.SERVICE_KIND
-        ).get(data["type"])
+        service.kind = data["type"] or ""
+        service.thematics = data["thematiques"] or []
 
-        service.fee = self.reference_data_by_value(
-            GenericReferenceItemSource.DATA_INCLUSION, GenericReferenceItemKind.FEE
-        ).get(data["frais"])
+        service.fee = data["frais"] or ""
         service.fee_details = data["frais_precisions"] or ""
 
-        service.publics_details = data["publics_precisions"] or ""  # service.public is a ManyToManyField
+        service.publics = data["publics"] or []
+        service.publics_details = data["publics_precisions"] or ""
 
         service.access_conditions_di = data["conditions_acces"] or ""
 
         service.eligibility_zones = data["zone_eligibilite"] or []
+        service.receptions = data["modes_accueil"] or []
 
+        service.mobilizations = data["modes_mobilisation"] or []
+        service.mobilizations_details = data["mobilisation_precisions"] or ""
         service.lien_mobilisation = data["lien_mobilisation"] or ""
         self._void_if_max_len(service, "lien_mobilisation")
-
-        service.mobilizations_details = (
-            data["mobilisation_precisions"] or ""
-        )  # service.mobilizations is a ManyToManyField
+        service.mobilization_publics = data["mobilisable_par"] or []
 
         service.opening_hours = data["horaires_accueil"] or ""
 
@@ -290,23 +285,7 @@ class Command(BaseCommand):
         service.updated_on = data["date_maj"]
         service.score_qualite = data["score_qualite"]
 
-        service.save()  # Save to have a PK for ManyToManyField fields
-
-        # .add() on creation avoids the extra SELECT that .set() does to diff existing rows.
-        related_fields = [
-            ("thematics", "thematiques", GenericReferenceItemKind.THEMATIC),
-            ("publics", "publics", GenericReferenceItemKind.PUBLIC),
-            ("receptions", "modes_accueil", GenericReferenceItemKind.RECEPTION),
-            ("mobilizations", "modes_mobilisation", GenericReferenceItemKind.MOBILIZATION),
-            ("mobilization_publics", "mobilisable_par", GenericReferenceItemKind.MOBILIZATION_PUBLIC),
-        ]
-        for attr, key, kind in related_fields:
-            objs = self.get_reference_set_from_data(data, key, GenericReferenceItemSource.DATA_INCLUSION, kind)
-            relation = getattr(service, attr)
-            if is_creation:
-                relation.add(*objs)
-            else:
-                relation.set(objs)
+        service.save()
 
     def import_services(self, di_client, sources, *, force_update=False):
         self.logger.info("Importing services")

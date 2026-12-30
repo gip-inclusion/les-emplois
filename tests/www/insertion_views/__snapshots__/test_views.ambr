@@ -522,19 +522,24 @@
                  "insertion_service"."insee_city_id",
                  "insertion_service"."coordinates",
                  "insertion_service"."uid",
-                 "insertion_service"."source_id",
+                 "insertion_service"."source",
                  "insertion_service"."source_link",
                  "insertion_service"."structure_id",
                  "insertion_service"."name",
                  "insertion_service"."description",
-                 "insertion_service"."kind_id",
-                 "insertion_service"."fee_id",
+                 "insertion_service"."kind",
+                 "insertion_service"."thematics",
+                 "insertion_service"."fee",
                  "insertion_service"."fee_details",
+                 "insertion_service"."publics",
                  "insertion_service"."publics_details",
                  "insertion_service"."access_conditions_di",
                  "insertion_service"."eligibility_zones",
+                 "insertion_service"."receptions",
+                 "insertion_service"."mobilizations",
                  "insertion_service"."mobilizations_details",
                  "insertion_service"."lien_mobilisation",
+                 "insertion_service"."mobilization_publics",
                  "insertion_service"."opening_hours",
                  "insertion_service"."volume_horaire_hebdomadaire",
                  "insertion_service"."nombre_semaines",
@@ -549,14 +554,6 @@
                  "insertion_service"."updated_at",
                  "insertion_service"."search_vector",
                  "insertion_service"."extra",
-                 "insertion_genericreferenceitem"."id",
-                 "insertion_genericreferenceitem"."source",
-                 "insertion_genericreferenceitem"."kind",
-                 "insertion_genericreferenceitem"."value",
-                 "insertion_genericreferenceitem"."label",
-                 "insertion_genericreferenceitem"."description",
-                 "insertion_genericreferenceitem"."created_at",
-                 "insertion_genericreferenceitem"."updated_at",
                  "insertion_structure"."id",
                  "insertion_structure"."address_line_1",
                  "insertion_structure"."address_line_2",
@@ -585,7 +582,6 @@
           LEFT OUTER JOIN "users_jobseekerprofile" ON ("users_user"."id" = "users_jobseekerprofile"."user_id")
           LEFT OUTER JOIN "asp_country" ON ("users_jobseekerprofile"."birth_country_id" = "asp_country"."id")
           INNER JOIN "insertion_service" ON ("insertion_orientation"."service_id" = "insertion_service"."id")
-          INNER JOIN "insertion_genericreferenceitem" ON ("insertion_service"."source_id" = "insertion_genericreferenceitem"."id")
           INNER JOIN "insertion_structure" ON ("insertion_service"."structure_id" = "insertion_structure"."id")
           WHERE ("insertion_orientation"."id" = %s
                  AND "insertion_orientation"."sender_company_id" IS NULL
@@ -1625,19 +1621,24 @@
                  "insertion_service"."insee_city_id",
                  "insertion_service"."coordinates",
                  "insertion_service"."uid",
-                 "insertion_service"."source_id",
+                 "insertion_service"."source",
                  "insertion_service"."source_link",
                  "insertion_service"."structure_id",
                  "insertion_service"."name",
                  "insertion_service"."description",
-                 "insertion_service"."kind_id",
-                 "insertion_service"."fee_id",
+                 "insertion_service"."kind",
+                 "insertion_service"."thematics",
+                 "insertion_service"."fee",
                  "insertion_service"."fee_details",
+                 "insertion_service"."publics",
                  "insertion_service"."publics_details",
                  "insertion_service"."access_conditions_di",
                  "insertion_service"."eligibility_zones",
+                 "insertion_service"."receptions",
+                 "insertion_service"."mobilizations",
                  "insertion_service"."mobilizations_details",
                  "insertion_service"."lien_mobilisation",
+                 "insertion_service"."mobilization_publics",
                  "insertion_service"."opening_hours",
                  "insertion_service"."volume_horaire_hebdomadaire",
                  "insertion_service"."nombre_semaines",
@@ -1652,14 +1653,6 @@
                  "insertion_service"."updated_at",
                  "insertion_service"."search_vector",
                  "insertion_service"."extra",
-                 "insertion_genericreferenceitem"."id",
-                 "insertion_genericreferenceitem"."source",
-                 "insertion_genericreferenceitem"."kind",
-                 "insertion_genericreferenceitem"."value",
-                 "insertion_genericreferenceitem"."label",
-                 "insertion_genericreferenceitem"."description",
-                 "insertion_genericreferenceitem"."created_at",
-                 "insertion_genericreferenceitem"."updated_at",
                  "insertion_structure"."id",
                  "insertion_structure"."address_line_1",
                  "insertion_structure"."address_line_2",
@@ -1692,7 +1685,6 @@
           LEFT OUTER JOIN "prescribers_prescriberorganization" ON ("insertion_orientation"."sender_prescriber_organization_id" = "prescribers_prescriberorganization"."id")
           LEFT OUTER JOIN "companies_company" ON ("insertion_orientation"."sender_company_id" = "companies_company"."id")
           INNER JOIN "insertion_service" ON ("insertion_orientation"."service_id" = "insertion_service"."id")
-          INNER JOIN "insertion_genericreferenceitem" ON ("insertion_service"."source_id" = "insertion_genericreferenceitem"."id")
           INNER JOIN "insertion_structure" ON ("insertion_service"."structure_id" = "insertion_structure"."id")
           WHERE "insertion_orientationprocesslink"."id" = %s
           LIMIT 21
@@ -3348,19 +3340,24 @@
                  "insertion_service"."insee_city_id",
                  "insertion_service"."coordinates",
                  "insertion_service"."uid",
-                 "insertion_service"."source_id",
+                 "insertion_service"."source",
                  "insertion_service"."source_link",
                  "insertion_service"."structure_id",
                  "insertion_service"."name",
                  "insertion_service"."description",
-                 "insertion_service"."kind_id",
-                 "insertion_service"."fee_id",
+                 "insertion_service"."kind",
+                 "insertion_service"."thematics",
+                 "insertion_service"."fee",
                  "insertion_service"."fee_details",
+                 "insertion_service"."publics",
                  "insertion_service"."publics_details",
                  "insertion_service"."access_conditions_di",
                  "insertion_service"."eligibility_zones",
+                 "insertion_service"."receptions",
+                 "insertion_service"."mobilizations",
                  "insertion_service"."mobilizations_details",
                  "insertion_service"."lien_mobilisation",
+                 "insertion_service"."mobilization_publics",
                  "insertion_service"."opening_hours",
                  "insertion_service"."volume_horaire_hebdomadaire",
                  "insertion_service"."nombre_semaines",
@@ -3543,7 +3540,7 @@
                                   </small>
                                   <div>
                                       <strong>
-                                          en-presentiel
+                                          En présentiel
                                       </strong>
                                   </div>
                               </li>
@@ -3709,7 +3706,7 @@
                                   </small>
                                   <div>
                                       <strong>
-                                          en-presentiel
+                                          En présentiel
                                       </strong>
                                   </div>
                               </li>
@@ -3921,7 +3918,7 @@
                                   </small>
                                   <div>
                                       <strong>
-                                          Adultes
+                                          Jeunes
                                       </strong>
                                       <small class="d-block">
                                           Toute personne majeure.
@@ -3959,7 +3956,7 @@
                                   </small>
                                   <div>
                                       <strong>
-                                          Par téléphone
+                                          Téléphoner
                                       </strong>
                                       <small class="d-block">
                                           Contacter le service par téléphone.
@@ -5214,19 +5211,24 @@
                  "insertion_service"."insee_city_id",
                  "insertion_service"."coordinates",
                  "insertion_service"."uid",
-                 "insertion_service"."source_id",
+                 "insertion_service"."source",
                  "insertion_service"."source_link",
                  "insertion_service"."structure_id",
                  "insertion_service"."name",
                  "insertion_service"."description",
-                 "insertion_service"."kind_id",
-                 "insertion_service"."fee_id",
+                 "insertion_service"."kind",
+                 "insertion_service"."thematics",
+                 "insertion_service"."fee",
                  "insertion_service"."fee_details",
+                 "insertion_service"."publics",
                  "insertion_service"."publics_details",
                  "insertion_service"."access_conditions_di",
                  "insertion_service"."eligibility_zones",
+                 "insertion_service"."receptions",
+                 "insertion_service"."mobilizations",
                  "insertion_service"."mobilizations_details",
                  "insertion_service"."lien_mobilisation",
+                 "insertion_service"."mobilization_publics",
                  "insertion_service"."opening_hours",
                  "insertion_service"."volume_horaire_hebdomadaire",
                  "insertion_service"."nombre_semaines",
@@ -5240,17 +5242,8 @@
                  "insertion_service"."created_at",
                  "insertion_service"."updated_at",
                  "insertion_service"."search_vector",
-                 "insertion_service"."extra",
-                 "insertion_genericreferenceitem"."id",
-                 "insertion_genericreferenceitem"."source",
-                 "insertion_genericreferenceitem"."kind",
-                 "insertion_genericreferenceitem"."value",
-                 "insertion_genericreferenceitem"."label",
-                 "insertion_genericreferenceitem"."description",
-                 "insertion_genericreferenceitem"."created_at",
-                 "insertion_genericreferenceitem"."updated_at"
+                 "insertion_service"."extra"
           FROM "insertion_service"
-          LEFT OUTER JOIN "insertion_genericreferenceitem" ON ("insertion_service"."kind_id" = "insertion_genericreferenceitem"."id")
           WHERE ("insertion_service"."is_active"
                  AND "insertion_service"."structure_id" IN (%s))
           ORDER BY "insertion_service"."name" ASC

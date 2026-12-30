@@ -1,7 +1,7 @@
 # serializer version: 1
 # name: TestSearchServices.test_funding_labels_filter[SQL queries]
   dict({
-    'num_queries': 10,
+    'num_queries': 8,
     'queries': list([
       dict({
         'origin': list([
@@ -49,126 +49,90 @@
       }),
       dict({
         'origin': list([
-          'ServiceQuerySet.filter_search[insertion/models.py]',
-          'ServiceQuerySet.search[insertion/models.py]',
-          'search_services_results[www/search_views/views.py]',
-          'wrapper[utils/readonly.py]',
-        ]),
-        'sql': '''
-          SELECT "insertion_genericreferenceitem"."id" AS "id"
-          FROM "insertion_genericreferenceitem"
-          WHERE "insertion_genericreferenceitem"."value" IN (%s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s,
-                                                             %s)
-          ORDER BY RANDOM() ASC
-        ''',
-      }),
-      dict({
-        'origin': list([
-          'in_person_reception_ids[insertion/models.py]',
-          'ServiceQuerySet._get_filters[insertion/models.py]',
-          'ServiceQuerySet.filter_search[insertion/models.py]',
-          'ServiceQuerySet.search[insertion/models.py]',
-          'search_services_results[www/search_views/views.py]',
-          'wrapper[utils/readonly.py]',
-        ]),
-        'sql': '''
-          SELECT "insertion_genericreferenceitem"."id" AS "id"
-          FROM "insertion_genericreferenceitem"
-          WHERE "insertion_genericreferenceitem"."value" = %s
-          ORDER BY RANDOM() ASC
-        ''',
-      }),
-      dict({
-        'origin': list([
           'search_services_results[www/search_views/views.py]',
           'wrapper[utils/readonly.py]',
         ]),
         'sql': '''
           SELECT ("insertion_service"."extra" -> %s) AS "extra__funding_labels"
           FROM "insertion_service"
-          INNER JOIN "insertion_service_receptions" ON ("insertion_service"."id" = "insertion_service_receptions"."service_id")
           WHERE ("insertion_service"."is_active"
                  AND "insertion_service"."coordinates" IS NOT NULL
                  AND ("insertion_service"."eligibility_zones" && (ARRAY[%s,
                                                                         %s,
                                                                         %s])::varchar[]
                       OR "insertion_service"."eligibility_zones" = %s::varchar[])
-                 AND "insertion_service_receptions"."genericreferenceitem_id" IN (%s)
+                 AND "insertion_service"."receptions" @> (ARRAY[%s])::varchar[]
                  AND ("insertion_service"."insee_city_id" = %s
                       OR ST_DWithin("insertion_service"."coordinates", %s, %s))
-                 AND EXISTS
-                   (SELECT %s AS "a"
-                    FROM "insertion_service_thematics" "U0"
-                    WHERE ("U0"."genericreferenceitem_id" IN (%s)
-                           AND "U0"."service_id" = ("insertion_service"."id"))
-                    LIMIT 1)
+                 AND "insertion_service"."thematics" && (ARRAY[%s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s])::varchar[]
                  AND NOT ("insertion_service"."city" = %s)
                  AND "insertion_service"."search_vector" @@ (to_tsquery(%s::regconfig, (
                                                                                           (SELECT string_agg('(' || concat_ws('|', quote_literal(lexeme), expansion.variants) || ')', ' & ')
@@ -213,22 +177,84 @@
         'sql': '''
           SELECT COUNT(*) AS "__count"
           FROM "insertion_service"
-          INNER JOIN "insertion_service_receptions" ON ("insertion_service"."id" = "insertion_service_receptions"."service_id")
           WHERE ("insertion_service"."is_active"
                  AND "insertion_service"."coordinates" IS NOT NULL
                  AND ("insertion_service"."eligibility_zones" && (ARRAY[%s,
                                                                         %s,
                                                                         %s])::varchar[]
                       OR "insertion_service"."eligibility_zones" = %s::varchar[])
-                 AND "insertion_service_receptions"."genericreferenceitem_id" IN (%s)
+                 AND "insertion_service"."receptions" @> (ARRAY[%s])::varchar[]
                  AND ("insertion_service"."insee_city_id" = %s
                       OR ST_DWithin("insertion_service"."coordinates", %s, %s))
-                 AND EXISTS
-                   (SELECT %s AS "a"
-                    FROM "insertion_service_thematics" "U0"
-                    WHERE ("U0"."genericreferenceitem_id" IN (%s)
-                           AND "U0"."service_id" = ("insertion_service"."id"))
-                    LIMIT 1)
+                 AND "insertion_service"."thematics" && (ARRAY[%s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s])::varchar[]
                  AND NOT ("insertion_service"."city" = %s)
                  AND "insertion_service"."search_vector" @@ (to_tsquery(%s::regconfig, (
                                                                                           (SELECT string_agg('(' || concat_ws('|', quote_literal(lexeme), expansion.variants) || ')', ' & ')
@@ -262,19 +288,24 @@
                  "insertion_service"."insee_city_id",
                  "insertion_service"."coordinates",
                  "insertion_service"."uid",
-                 "insertion_service"."source_id",
+                 "insertion_service"."source",
                  "insertion_service"."source_link",
                  "insertion_service"."structure_id",
                  "insertion_service"."name",
                  "insertion_service"."description",
-                 "insertion_service"."kind_id",
-                 "insertion_service"."fee_id",
+                 "insertion_service"."kind",
+                 "insertion_service"."thematics",
+                 "insertion_service"."fee",
                  "insertion_service"."fee_details",
+                 "insertion_service"."publics",
                  "insertion_service"."publics_details",
                  "insertion_service"."access_conditions_di",
                  "insertion_service"."eligibility_zones",
+                 "insertion_service"."receptions",
+                 "insertion_service"."mobilizations",
                  "insertion_service"."mobilizations_details",
                  "insertion_service"."lien_mobilisation",
+                 "insertion_service"."mobilization_publics",
                  "insertion_service"."opening_hours",
                  "insertion_service"."volume_horaire_hebdomadaire",
                  "insertion_service"."nombre_semaines",
@@ -289,12 +320,6 @@
                  "insertion_service"."updated_at",
                  "insertion_service"."search_vector",
                  "insertion_service"."extra",
-                 EXISTS
-            (SELECT %s AS "a"
-             FROM "insertion_service_thematics" "U0"
-             WHERE ("U0"."genericreferenceitem_id" IN (%s)
-                    AND "U0"."service_id" = ("insertion_service"."id"))
-             LIMIT 1) AS "has_thematic",
                  (ST_Distance("insertion_service"."coordinates", %s) / %s) AS "distance",
                  (%s - ((ST_Distance("insertion_service"."coordinates", %s) / %s) / %s)) AS "distance_score",
                  %s AS "is_in_person",
@@ -332,14 +357,6 @@
                                                                                                                                                                                                  AND stem %% lexeme
                                                                                                                                                                                                ORDER BY similarity(stem, lexeme) + 0.05 * ln(service_count + 1) DESC
                                                                                                                                                                                                LIMIT 4) AS closest) AS expansion))), %s))::numeric(1000, 15), %s) * %s)) AS "total_score",
-                 "T5"."id",
-                 "T5"."source",
-                 "T5"."kind",
-                 "T5"."value",
-                 "T5"."label",
-                 "T5"."description",
-                 "T5"."created_at",
-                 "T5"."updated_at",
                  "insertion_structure"."id",
                  "insertion_structure"."address_line_1",
                  "insertion_structure"."address_line_2",
@@ -364,8 +381,6 @@
                  "insertion_structure"."created_at",
                  "insertion_structure"."updated_at"
           FROM "insertion_service"
-          INNER JOIN "insertion_service_receptions" ON ("insertion_service"."id" = "insertion_service_receptions"."service_id")
-          INNER JOIN "insertion_genericreferenceitem" "T5" ON ("insertion_service"."source_id" = "T5"."id")
           INNER JOIN "insertion_structure" ON ("insertion_service"."structure_id" = "insertion_structure"."id")
           WHERE ("insertion_service"."is_active"
                  AND "insertion_service"."coordinates" IS NOT NULL
@@ -373,15 +388,78 @@
                                                                         %s,
                                                                         %s])::varchar[]
                       OR "insertion_service"."eligibility_zones" = %s::varchar[])
-                 AND "insertion_service_receptions"."genericreferenceitem_id" IN (%s)
+                 AND "insertion_service"."receptions" @> (ARRAY[%s])::varchar[]
                  AND ("insertion_service"."insee_city_id" = %s
                       OR ST_DWithin("insertion_service"."coordinates", %s, %s))
-                 AND EXISTS
-                   (SELECT %s AS "a"
-                    FROM "insertion_service_thematics" "U0"
-                    WHERE ("U0"."genericreferenceitem_id" IN (%s)
-                           AND "U0"."service_id" = ("insertion_service"."id"))
-                    LIMIT 1)
+                 AND "insertion_service"."thematics" && (ARRAY[%s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s,
+                                                               %s])::varchar[]
                  AND NOT ("insertion_service"."city" = %s)
                  AND "insertion_service"."search_vector" @@ (to_tsquery(%s::regconfig, (
                                                                                           (SELECT string_agg('(' || concat_ws('|', quote_literal(lexeme), expansion.variants) || ')', ' & ')
@@ -399,7 +477,7 @@
                                                                                                  ORDER BY similarity(stem, lexeme) + 0.05 * ln(service_count + 1) DESC
                                                                                                  LIMIT 4) AS closest) AS expansion))))
                  AND ("insertion_service"."extra" -> %s) ? | %s)
-          ORDER BY 43 DESC,
+          ORDER BY 47 DESC,
                    "insertion_service"."id" ASC
           LIMIT 1
         ''',
@@ -593,7 +671,7 @@
                   Mobilisation par : Formulaire | Email
               </span>
               <span class="badge badge-xs rounded-pill bg-light text-primary">
-                  Source : autre, via data·inclusion
+                  Source : soliguide, via data·inclusion
               </span>
           </div>
       </div>

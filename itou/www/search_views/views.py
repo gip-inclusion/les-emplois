@@ -454,7 +454,7 @@ def search_services_results(request, template_name="search/services/results.html
             reception=reception,
             service_types=form.cleaned_data["services"],
             keyword=keyword,
-        ).select_related("structure", "source")
+        ).select_related("structure")
 
         # We only make available (for the user to choose from) the funding
         # labels appearing in the search results. Selected labels that no

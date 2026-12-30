@@ -4,17 +4,12 @@ import pytest
 from django.contrib.gis.geos import Point
 from itoutils.django.decoupage_administratif.models import EPCI, Department, Region
 
-from itou.insertion.enums import GenericReferenceItemKind
 from itou.insertion.models import Service, WordFrequency
 from tests.cities.factories import create_city_geispolsheim, create_city_vannes
 from tests.insertion.factories import (
     IN_PERSON_RECEPTION_VALUE,
     REMOTE_RECEPTION_VALUE,
     THEMATIC_VALUE,
-    GenericReferenceItemFactory,
-    InPersonReceptionFactory,
-    OtherThematicFactory,
-    RemoteReceptionFactory,
     ServiceFactory,
 )
 
@@ -66,7 +61,7 @@ class TestServiceFilterSearch:
         vannes.save()
         geispolsheim = create_city_geispolsheim()
         ServiceFactory(uid="in_person", coordinates=geispolsheim.coords, insee_city=vannes, eligibility_zones=["67"])
-        ServiceFactory(uid="remote", insee_city=vannes, receptions=[RemoteReceptionFactory()])
+        ServiceFactory(uid="remote", insee_city=vannes, receptions=["a-distance"])
         ServiceFactory(uid="outside", coordinates=vannes.coords, insee_city=geispolsheim)
         ServiceFactory(uid="no_insee_city", coordinates=vannes.coords)
 
@@ -84,17 +79,20 @@ class TestServiceFilterSearch:
 
     def test_remote_matched_on_eligibility_zones(self):
         vannes = create_city_vannes()
-        nationwide = ServiceFactory(coordinates=vannes.coords, city="Vannes", eligibility_zones=["france"])
-        nationwide.receptions.set([RemoteReceptionFactory()])
-        department = ServiceFactory(coordinates=vannes.coords, city="Vannes", eligibility_zones=["56"])
-        department.receptions.set([RemoteReceptionFactory()])
-        commune = ServiceFactory(coordinates=vannes.coords, city="Vannes", eligibility_zones=["56260"])
-        commune.receptions.set([RemoteReceptionFactory()])
+        nationwide = ServiceFactory(
+            coordinates=vannes.coords, city="Vannes", eligibility_zones=["france"], receptions=["a-distance"]
+        )
+        department = ServiceFactory(
+            coordinates=vannes.coords, city="Vannes", eligibility_zones=["56"], receptions=["a-distance"]
+        )
+        commune = ServiceFactory(
+            coordinates=vannes.coords, city="Vannes", eligibility_zones=["56260"], receptions=["a-distance"]
+        )
         # An unspecified zone means national availability (aligned on data·inclusion).
-        unspecified = ServiceFactory(coordinates=vannes.coords, city="Vannes", eligibility_zones=[])
-        unspecified.receptions.set([RemoteReceptionFactory()])
-        excluded = ServiceFactory(coordinates=vannes.coords, city="Vannes", eligibility_zones=["67"])
-        excluded.receptions.set([RemoteReceptionFactory()])
+        unspecified = ServiceFactory(
+            coordinates=vannes.coords, city="Vannes", eligibility_zones=[], receptions=["a-distance"]
+        )
+        ServiceFactory(coordinates=vannes.coords, city="Vannes", eligibility_zones=["67"], receptions=["a-distance"])
 
         results = self._search(loc=vannes, reception=REMOTE_RECEPTION_VALUE)
         assert set(results) == {nationwide, department, commune, unspecified}
@@ -102,10 +100,12 @@ class TestServiceFilterSearch:
     def test_remote_matched_on_epci(self):
         vannes = create_city_vannes()
         vannes.siren_epci = "200000172"
-        epci = ServiceFactory(coordinates=vannes.coords, city="Vannes", eligibility_zones=["200000172"])
-        epci.receptions.set([RemoteReceptionFactory()])
-        other = ServiceFactory(coordinates=vannes.coords, city="Vannes", eligibility_zones=["200000999"])
-        other.receptions.set([RemoteReceptionFactory()])
+        epci = ServiceFactory(
+            coordinates=vannes.coords, city="Vannes", eligibility_zones=["200000172"], receptions=["a-distance"]
+        )
+        ServiceFactory(
+            coordinates=vannes.coords, city="Vannes", eligibility_zones=["200000999"], receptions=["a-distance"]
+        )
 
         results = self._search(loc=vannes, reception=REMOTE_RECEPTION_VALUE)
         assert set(results) == {epci}
@@ -121,12 +121,20 @@ class TestServiceFilterSearch:
     def test_filter_on_reception(self, reception, expected):
         vannes = create_city_vannes()
         ServiceFactory(uid="presentiel", coordinates=vannes.coords, city="Vannes")
-        distanciel = ServiceFactory(
-            uid="distanciel", coordinates=vannes.coords, city="Vannes", eligibility_zones=["56"]
+        ServiceFactory(
+            uid="distanciel",
+            coordinates=vannes.coords,
+            city="Vannes",
+            eligibility_zones=["56"],
+            receptions=["a-distance"],
         )
-        distanciel.receptions.set([RemoteReceptionFactory()])
-        mixte = ServiceFactory(uid="mixte", coordinates=vannes.coords, city="Vannes", eligibility_zones=["56"])
-        mixte.receptions.set([InPersonReceptionFactory(), RemoteReceptionFactory()])
+        ServiceFactory(
+            uid="mixte",
+            coordinates=vannes.coords,
+            city="Vannes",
+            eligibility_zones=["56"],
+            receptions=["en-presentiel", "a-distance"],
+        )
 
         results = self._search(loc=vannes, reception=reception)
         assert {service.uid for service in results} == expected
@@ -134,20 +142,15 @@ class TestServiceFilterSearch:
     def test_filter_on_thematic(self):
         vannes = create_city_vannes()
         match = ServiceFactory(coordinates=vannes.coords, city="Vannes")
-        other = ServiceFactory(coordinates=vannes.coords, city="Vannes")
-        other.thematics.set([OtherThematicFactory()])
+        ServiceFactory(coordinates=vannes.coords, city="Vannes", thematics=["sante--acces-aux-soins"])
 
         results = self._search(loc=vannes, reception=IN_PERSON_RECEPTION_VALUE)
         assert list(results) == [match]
 
     def test_filter_on_service_type(self):
         vannes = create_city_vannes()
-        accompagnement = GenericReferenceItemFactory(
-            kind=GenericReferenceItemKind.SERVICE_KIND, value="accompagnement"
-        )
-        formation = GenericReferenceItemFactory(kind=GenericReferenceItemKind.SERVICE_KIND, value="formation")
-        match = ServiceFactory(kind=accompagnement, coordinates=vannes.coords, city="Vannes")
-        ServiceFactory(kind=formation, coordinates=vannes.coords, city="Vannes")
+        match = ServiceFactory(kind="accompagnement", coordinates=vannes.coords, city="Vannes")
+        ServiceFactory(kind="formation", coordinates=vannes.coords, city="Vannes")
 
         results = Service.objects.search(
             loc=vannes,
@@ -167,14 +170,6 @@ class TestServiceFilterSearch:
         results = self._search(loc=vannes, reception=IN_PERSON_RECEPTION_VALUE)
         assert list(results) == [located]
 
-    def test_search_does_not_join_genericreferenceitem(self):
-        vannes = create_city_vannes()
-        ServiceFactory(coordinates=vannes.coords, city="Vannes")
-
-        sql = str(self._search(loc=vannes, reception=IN_PERSON_RECEPTION_VALUE).query)
-        assert 'INNER JOIN "insertion_genericreferenceitem"' not in sql
-        assert "genericreferenceitem_id" in sql
-
 
 class TestServiceKeywordSearch:
     def test_update_search_index(self):
@@ -185,23 +180,18 @@ class TestServiceKeywordSearch:
             structure__name="Agefiph",
             structure__description="Insertion des personnes handicapées",
             structure__reseaux_porteurs=["france-travail"],
-            thematics=[
-                GenericReferenceItemFactory(
-                    kind="THEMATIC",
-                    value="choisir-un-metier--decouvrir-un-metier-ou-un-secteur-dactivite",
-                    label="Découvrir un métier",
-                )
-            ],
-            publics=[GenericReferenceItemFactory(kind="PUBLIC", label="Jeunes")],
+            thematics=["choisir-un-metier--decouvrir-un-metier-ou-un-secteur-dactivite"],
+            publics=["jeunes"],
         )
 
         Service.include_inactive.update_search_index()
 
         service.refresh_from_db()
         assert service.search_vector == (
-            "'agefiph':13B 'decouvr':1A 'emploi':24C 'franc':11B 'garag':6A 'handicape':20B 'insert':17B 'jeun':21C "
-            "'meti':3A,5A 'person':19B,22C 'reconvers':4A 'repar':14B 'san':23C 'solidair':7A 'travail':12B "
-            "'vehicul':16B 'zzdecouvertemetier':8A 'zzforummetiers':9A 'zzorientationprofessionnelle':10A"
+            "'activit':8A 'agefiph':18B 'decouvr':1A 'emploi':29C 'franc':16B 'garag':11A 'handicape':25B "
+            "'insert':22B 'jeun':26C 'meti':3A,10A 'person':24B,27C 'reconvers':9A 'repar':19B 'san':28C "
+            "'secteur':6A 'solidair':12A 'travail':17B 'vehicul':21B 'zzdecouvertemetier':13A "
+            "'zzforummetiers':14A 'zzorientationprofessionnelle':15A"
         )
 
     def test_update_search_index_without_thematics_nor_publics(self):
@@ -248,31 +238,25 @@ class TestServiceKeywordSearch:
         assert list(Service.objects.keyword_search("agefiph")) == [service]
 
     @pytest.mark.parametrize(
-        "relation,kind",
+        "references,keyword",
         [
-            ("thematics", "THEMATIC"),
-            ("publics", "PUBLIC"),
+            ({"thematics": ["sante--acces-aux-soins"]}, "soins"),
+            ({"publics": ["seniors"]}, "séniors"),
+            ({"structure__reseaux_porteurs": ["agefiph"]}, "agefiph"),
         ],
     )
-    def test_keyword_search_by_reference_item(self, relation, kind):
-        service = ServiceFactory(**{relation: [GenericReferenceItemFactory(kind=kind, label="Agefiph")]})
+    def test_keyword_search_by_reference_label(self, references, keyword):
+        service = ServiceFactory(**references)
         ServiceFactory()
         Service.include_inactive.update_search_index()
 
-        assert list(Service.objects.keyword_search("agefiph")) == [service]
-
-    def test_keyword_search_by_reseau_porteur(self):
-        service = ServiceFactory(structure__reseaux_porteurs=["agefiph"])
-        ServiceFactory()
-        Service.include_inactive.update_search_index()
-
-        assert list(Service.objects.keyword_search("agefiph")) == [service]
+        assert list(Service.objects.keyword_search(keyword)) == [service]
 
     def test_keyword_search_ignores_receptions(self):
-        ServiceFactory(receptions=[GenericReferenceItemFactory(kind="RECEPTION", label="Agefiph")])
+        ServiceFactory(receptions=["a-distance"])
         Service.include_inactive.update_search_index()
 
-        assert not Service.objects.keyword_search("agefiph").exists()
+        assert not Service.objects.keyword_search("distance").exists()
 
     def test_keyword_search_requires_every_word(self):
         ServiceFactory(name="Garage solidaire")
@@ -312,13 +296,7 @@ class TestServiceKeywordSearch:
     )
     def test_keyword_search_thematic_aliases(self, q, expected):
         ServiceFactory(
-            thematics=[
-                GenericReferenceItemFactory(
-                    kind="THEMATIC",
-                    value="difficultes-administratives-ou-juridiques--accompagnement-pour-lacces-a-la-citoyennete",
-                    label="Citoyenneté",
-                )
-            ],
+            thematics=["difficultes-administratives-ou-juridiques--accompagnement-pour-lacces-a-la-citoyennete"],
         )
         Service.include_inactive.update_search_index()
 
@@ -327,9 +305,7 @@ class TestServiceKeywordSearch:
     @pytest.mark.parametrize("q,expected", [("mobilité", True), ("santé", False)])
     def test_keyword_search_category_aliases(self, q, expected):
         ServiceFactory(
-            thematics=[
-                GenericReferenceItemFactory(kind="THEMATIC", value="mobilite--preparer-un-permis", label="Code")
-            ],
+            thematics=["mobilite--preparer-un-permis"],
         )
         Service.include_inactive.update_search_index()
 
@@ -338,10 +314,8 @@ class TestServiceKeywordSearch:
     def test_update_search_index_category_aliases_once_per_service(self):
         service = ServiceFactory(
             thematics=[
-                GenericReferenceItemFactory(kind="THEMATIC", value="mobilite--preparer-un-permis", label="Code"),
-                GenericReferenceItemFactory(
-                    kind="THEMATIC", value="mobilite--entretenir-reparer-son-vehicule", label="Garage"
-                ),
+                "mobilite--preparer-un-permis",
+                "mobilite--entretenir-reparer-son-vehicule",
             ],
         )
         Service.include_inactive.update_search_index()
@@ -393,8 +367,9 @@ class TestMixedSearchAndOrder:
 
     def test_filter_search_orders_in_person_first_then_by_distance(self):
         vannes = create_city_vannes()
-        remote = ServiceFactory(coordinates=vannes.coords, city="Vannes", eligibility_zones=["france"])
-        remote.receptions.set([RemoteReceptionFactory()])
+        remote = ServiceFactory(
+            coordinates=vannes.coords, city="Vannes", eligibility_zones=["france"], receptions=["a-distance"]
+        )
         mid = ServiceFactory(coordinates=Point(-2.75, 47.70), city="Vannes")
         close = ServiceFactory(coordinates=vannes.coords, city="Vannes")
 
@@ -419,9 +394,7 @@ class TestMixedSearchAndOrder:
         second_thematic_value = "famille--soutien-aidants"
         in_structure_name = ServiceFactory(structure__name="Soutien aux aidants")
         in_thematics = ServiceFactory(
-            thematics=[
-                GenericReferenceItemFactory(kind="THEMATIC", label="Soutien aux aidants", value=second_thematic_value)
-            ],
+            thematics=[second_thematic_value],
         )
         Service.include_inactive.update_search_index()
 
@@ -435,13 +408,7 @@ class TestMixedSearchAndOrder:
         )
         in_publics_details = ServiceFactory(publics_details="Titre de séjour")
         in_thematic_aliases = ServiceFactory(
-            thematics=[
-                GenericReferenceItemFactory(
-                    kind="THEMATIC",
-                    value=second_thematic_value,
-                    label="Citoyenneté",
-                )
-            ],
+            thematics=[second_thematic_value],
         )
         Service.include_inactive.update_search_index()
 
@@ -469,9 +436,7 @@ class TestMixedSearchAndOrder:
         ]
 
     def test_mixed_search_orders_distance_and_match(self):
-        thematic = GenericReferenceItemFactory(
-            kind=GenericReferenceItemKind.THEMATIC, value="famille--soutien-aidants", label="Soutien aux aidants"
-        )
+        thematic = "famille--soutien-aidants"
         vannes = create_city_vannes()
 
         third_match = ServiceFactory(
@@ -492,17 +457,11 @@ class TestMixedSearchAndOrder:
             name="Super-aidants",
             coordinates=vannes.coords,
             city="Vannes",
+            receptions=["a-distance"],
         )
-        first_match_remote.receptions.set([RemoteReceptionFactory()])
         # no match
         ServiceFactory(
-            thematics=[
-                GenericReferenceItemFactory(
-                    kind=GenericReferenceItemKind.THEMATIC,
-                    value="choisir-un-metier--confirmer-son-choix-de-metier",
-                    label="Confirmer son choix de métier",
-                )
-            ],
+            thematics=["choisir-un-metier--confirmer-son-choix-de-metier"],
             name="Super-aidants",
             coordinates=vannes.coords,
             city="Vannes",
@@ -519,7 +478,7 @@ class TestMixedSearchAndOrder:
         assert list(
             self._search(
                 loc=vannes,
-                thematics=[thematic.value],
+                thematics=[thematic],
                 reception="",
                 keyword=None,
             )
@@ -529,7 +488,7 @@ class TestMixedSearchAndOrder:
         assert list(
             self._search(
                 loc=vannes,
-                thematics=[thematic.value],
+                thematics=[thematic],
                 reception="",
                 keyword="Super-aidants",
             )
@@ -539,8 +498,7 @@ class TestMixedSearchAndOrder:
         vannes = create_city_vannes()
 
         in_person = ServiceFactory(coordinates=vannes.coords, city="Vannes")
-        remote = ServiceFactory(coordinates=vannes.coords, city="Vannes")
-        remote.receptions.set([RemoteReceptionFactory()])
+        remote = ServiceFactory(coordinates=vannes.coords, city="Vannes", receptions=["a-distance"])
 
         # Won’t be in the results
         ServiceFactory(coordinates=vannes.coords, city="Vannes", is_active=False)
@@ -556,8 +514,9 @@ class TestMixedSearchAndOrder:
         service_geispolsheim = ServiceFactory(
             coordinates=create_city_geispolsheim().coords, city="Geispolsheim", structure__name="véhicule"
         )
-        service_remote = ServiceFactory(coordinates=vannes.coords, city="Vannes", name="véhicule")
-        service_remote.receptions.set([RemoteReceptionFactory()])
+        service_remote = ServiceFactory(
+            coordinates=vannes.coords, city="Vannes", name="véhicule", receptions=["a-distance"]
+        )
         service_no_coords = ServiceFactory()  # thematic value contains 'véhicule'
 
         # Won’t be in the results

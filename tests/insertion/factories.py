@@ -99,16 +99,17 @@ class StructureFactory(factory.django.DjangoModelFactory):
 class ServiceFactory(factory.django.DjangoModelFactory):
     class Meta:
         model = Service
-        skip_postgeneration_save = True
 
     uid = factory.Sequence(lambda n: f"service-uid-{n}")
-    source = factory.SubFactory(GenericReferenceItemFactory, kind=GenericReferenceItemKind.SOURCE)
+    source = "france-travail"
     structure = factory.SubFactory(StructureFactory)
     name = factory.Sequence(lambda n: f"Service {n}")
     description = "Description du service."
     contact_email = "contact@email.fake"
     updated_on = datetime.date(2025, 1, 1)
     score_qualite = 0.5
+    receptions = factory.LazyFunction(lambda: [IN_PERSON_RECEPTION_VALUE])
+    thematics = factory.LazyFunction(lambda: [THEMATIC_VALUE])
 
     class Params:
         for_snapshot = factory.Trait(
@@ -123,28 +124,13 @@ class ServiceFactory(factory.django.DjangoModelFactory):
         )
         # A DORA service that points its mobilization link back at our own orientation form.
         internal_mobilization_link = factory.Trait(
-            source=factory.SubFactory(GenericReferenceItemFactory, kind=GenericReferenceItemKind.SOURCE, value="dora"),
+            source="dora",
             lien_mobilisation=factory.LazyAttribute(
                 lambda service: get_absolute_url(
                     reverse("insertion_views:start_orientation", kwargs={"service_uid": service.uid})
                 )
             ),
         )
-
-    @factory.post_generation
-    def receptions(self, create, extracted, **kwargs):
-        if create:
-            self.receptions.set(extracted if extracted is not None else [InPersonReceptionFactory()])
-
-    @factory.post_generation
-    def thematics(self, create, extracted, **kwargs):
-        if create:
-            self.thematics.set(extracted if extracted is not None else [DefaultThematicFactory()])
-
-    @factory.post_generation
-    def publics(self, create, extracted, **kwargs):
-        if create and extracted:
-            self.publics.set(extracted)
 
 
 class MobilizationEventFactory(factory.django.DjangoModelFactory):

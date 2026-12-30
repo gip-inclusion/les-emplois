@@ -19,7 +19,7 @@ TABLE.add_columns(
             "name": "source",
             "type": "varchar",
             "comment": "source",
-            "fn": lambda o: o.source.value,
+            "fn": lambda o: o.source,
         },
         {
             "name": "source_link",

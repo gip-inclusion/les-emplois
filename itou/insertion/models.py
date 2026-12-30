@@ -19,7 +19,7 @@ from django.contrib.postgres.fields import ArrayField
 from django.contrib.postgres.indexes import GinIndex
 from django.db import connection, models, transaction
 from django.db.models.expressions import RawSQL
-from django.db.models.functions import Concat, Greatest, Round
+from django.db.models.functions import Greatest, Round
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import slugify
@@ -216,17 +216,13 @@ class ServiceQuerySet(models.QuerySet):
             annotations["is_in_person"] = models.Value(False, output_field=models.BooleanField())
             annotations["is_remote"] = models.Value(True, output_field=models.BooleanField())
         else:
-            annotations["is_in_person"] = models.Exists(
-                self.model.receptions.through.objects.filter(
-                    service=models.OuterRef("pk"),
-                    genericreferenceitem_id__in=GenericReferenceItem.in_person_reception_ids(),
-                )
+            annotations["is_in_person"] = models.ExpressionWrapper(
+                models.Q(receptions__contains=[data_inclusion_v1.ModeAccueil.EN_PRESENTIEL.value]),
+                output_field=models.BooleanField(),
             )
-            annotations["is_remote"] = models.Exists(
-                self.model.receptions.through.objects.filter(
-                    service=models.OuterRef("pk"),
-                    genericreferenceitem_id__in=GenericReferenceItem.remote_reception_ids(),
-                )
+            annotations["is_remote"] = models.ExpressionWrapper(
+                models.Q(receptions__contains=[data_inclusion_v1.ModeAccueil.A_DISTANCE.value]),
+                output_field=models.BooleanField(),
             )
             if isinstance(loc, City):
                 # Out-of-range yet eligible remote services may be relevant, so we give them a distance_score of .5
@@ -273,12 +269,12 @@ class ServiceQuerySet(models.QuerySet):
             )
 
         if reception == data_inclusion_v1.ModeAccueil.EN_PRESENTIEL.value:
-            in_person_filter = models.Q(receptions__id__in=GenericReferenceItem.in_person_reception_ids())
+            in_person_filter = models.Q(receptions__contains=[data_inclusion_v1.ModeAccueil.EN_PRESENTIEL.value])
             filters.append(in_person_filter)
             if isinstance(loc, City):
                 filters.append(within_city)
         elif reception == data_inclusion_v1.ModeAccueil.A_DISTANCE.value:
-            remote_filter = models.Q(receptions__id__in=GenericReferenceItem.remote_reception_ids())
+            remote_filter = models.Q(receptions__contains=[data_inclusion_v1.ModeAccueil.A_DISTANCE.value])
             filters.append(remote_filter)
         else:
             if isinstance(loc, City):
@@ -291,23 +287,12 @@ class ServiceQuerySet(models.QuerySet):
         return {"city": ""} if isinstance(loc, City) else {}
 
     def filter_search(self, *, loc, thematics, reception, service_types):
-        # NOTE(vperron): always search with ids directly instead of letting Django create JOINs with .through
-        # as it might become horrribly slow on those tables
-        thematic_ids = list(GenericReferenceItem.objects.filter(value__in=thematics).values_list("id", flat=True))
         queryset = (
-            self.annotate(
-                has_thematic=models.Exists(
-                    self.model.thematics.through.objects.filter(
-                        service=models.OuterRef("pk"),
-                        genericreferenceitem_id__in=thematic_ids,
-                    )
-                ),
-                **self._get_annotations(loc, reception),
-            )
+            self.annotate(**self._get_annotations(loc, reception))
             .filter(
-                has_thematic=True,
                 *self._get_filters(loc, reception),
-                **({"kind__value__in": service_types} if service_types else {}),
+                thematics__overlap=thematics,
+                **({"kind__in": service_types} if service_types else {}),
             )
             .exclude(**self._get_excludes(loc))
         )
@@ -400,9 +385,10 @@ class ServiceQuerySet(models.QuerySet):
     @transaction.atomic
     def update_search_index(self):
         """Weighted like data·inclusion's `build_search_index`."""
-        thematics = self.model.thematics.through.objects.filter(service=models.OuterRef("pk"))
+        service = self.model.include_inactive.filter(pk=models.OuterRef("pk"))
+        thematic = models.Func("thematics", function="unnest")
         category = models.Func(
-            "genericreferenceitem__value",
+            thematic,
             models.Value("--"),
             models.Value(1),
             function="split_part",
@@ -412,17 +398,18 @@ class ServiceQuerySet(models.QuerySet):
         self.update(
             search_vector=postgres_search.SearchVector(
                 _joined(
-                    thematics.values(
-                        text=Concat(
-                            "genericreferenceitem__label",
-                            models.Value(" "),
-                            _aliases(insertion_search.SINGLE_WORD_ALIASES, "genericreferenceitem__value"),
-                            output_field=models.TextField(),
+                    service.values(
+                        text=_aliases(
+                            {
+                                t.value: f"{t.label} {insertion_search.SINGLE_WORD_ALIASES.get(t.value, '')}"
+                                for t in data_inclusion_v1.Thematique
+                            },
+                            thematic,
                         )
                     )
                 ),
                 _joined(
-                    thematics.values(text=_aliases(insertion_search.SINGLE_WORD_ALIASES, category))
+                    service.values(text=_aliases(insertion_search.SINGLE_WORD_ALIASES, category))
                     .distinct()
                     .order_by("text")
                 ),
@@ -431,11 +418,9 @@ class ServiceQuerySet(models.QuerySet):
                 weight="A",
             )
             + postgres_search.SearchVector(
+                _joined(service.values(text=_aliases(insertion_search.MULTI_WORD_ALIASES, thematic))),
                 _joined(
-                    thematics.values(text=_aliases(insertion_search.MULTI_WORD_ALIASES, "genericreferenceitem__value"))
-                ),
-                _joined(
-                    thematics.values(text=_aliases(insertion_search.MULTI_WORD_ALIASES, category))
+                    service.values(text=_aliases(insertion_search.MULTI_WORD_ALIASES, category))
                     .distinct()
                     .order_by("text")
                 ),
@@ -459,8 +444,11 @@ class ServiceQuerySet(models.QuerySet):
             )
             + postgres_search.SearchVector(
                 _joined(
-                    self.model.publics.through.objects.filter(service=models.OuterRef("pk")).values(
-                        "genericreferenceitem__label"
+                    service.values(
+                        text=_aliases(
+                            {public.value: public.label for public in data_inclusion_v1.Public},
+                            models.Func("publics", function="unnest"),
+                        )
                     )
                 ),
                 "publics_details",
@@ -503,15 +491,7 @@ class ServiceManager(models.Manager.from_queryset(ServiceQuerySet)):
 class Service(GeolocatedAddressMixin, models.Model):
     uid = models.CharField(unique=True)
 
-    source = models.ForeignKey(
-        to=GenericReferenceItem,
-        on_delete=models.RESTRICT,
-        limit_choices_to={
-            "source": GenericReferenceItemSource.DATA_INCLUSION,
-            "kind": GenericReferenceItemKind.SOURCE,
-        },
-        related_name="+",
-    )
+    source = models.CharField()
     source_link = models.URLField(verbose_name="lien vers la source", blank=True, max_length=512)
 
     structure = models.ForeignKey(Structure, on_delete=models.CASCADE, related_name="services")
@@ -519,47 +499,14 @@ class Service(GeolocatedAddressMixin, models.Model):
     name = models.CharField(verbose_name="nom")
     description = models.TextField(verbose_name="description complète")
 
-    kind = models.ForeignKey(
-        verbose_name="type de service",
-        to=GenericReferenceItem,
-        on_delete=models.RESTRICT,
-        limit_choices_to={
-            "source": GenericReferenceItemSource.DATA_INCLUSION,
-            "kind": GenericReferenceItemKind.SERVICE_KIND,
-        },
-        null=True,
-        related_name="+",
-    )
+    kind = models.CharField(verbose_name="type de service", blank=True)
 
-    thematics = models.ManyToManyField(
-        verbose_name="thématiques",
-        to=GenericReferenceItem,
-        limit_choices_to={
-            "source": GenericReferenceItemSource.DATA_INCLUSION,
-            "kind": GenericReferenceItemKind.THEMATIC,
-        },
-        related_name="+",
-    )
+    thematics = ArrayField(models.CharField(), verbose_name="thématiques", default=list, blank=True)
 
-    fee = models.ForeignKey(
-        verbose_name="frais",
-        to=GenericReferenceItem,
-        on_delete=models.RESTRICT,
-        limit_choices_to={"source": GenericReferenceItemSource.DATA_INCLUSION, "kind": GenericReferenceItemKind.FEE},
-        null=True,
-        related_name="+",
-    )
+    fee = models.CharField(verbose_name="frais", blank=True)
     fee_details = models.TextField(verbose_name="frais - précisions", blank=True)
 
-    publics = models.ManyToManyField(
-        verbose_name="publics visés",
-        to=GenericReferenceItem,
-        limit_choices_to={
-            "source": GenericReferenceItemSource.DATA_INCLUSION,
-            "kind": GenericReferenceItemKind.PUBLIC,
-        },
-        related_name="+",
-    )
+    publics = ArrayField(models.CharField(), verbose_name="publics visés", default=list, blank=True)
     publics_details = models.TextField(verbose_name="publics visés - précisions", blank=True)
 
     access_conditions_di = models.TextField(verbose_name="critères d’admission (data·inclusion)", blank=True)
@@ -571,36 +518,14 @@ class Service(GeolocatedAddressMixin, models.Model):
         blank=True,
     )
 
-    receptions = models.ManyToManyField(
-        verbose_name="modes d'accueil",
-        to=GenericReferenceItem,
-        limit_choices_to={
-            "source": GenericReferenceItemSource.DATA_INCLUSION,
-            "kind": GenericReferenceItemKind.RECEPTION,
-        },
-        related_name="+",
-    )
+    receptions = ArrayField(models.CharField(), verbose_name="modes d'accueil", default=list, blank=True)
 
     # data·inclusion's mobilization fields
-    mobilizations = models.ManyToManyField(
-        verbose_name="modes de mobilisation",
-        to=GenericReferenceItem,
-        limit_choices_to={
-            "source": GenericReferenceItemSource.DATA_INCLUSION,
-            "kind": GenericReferenceItemKind.MOBILIZATION,
-        },
-        related_name="+",
-    )
+    mobilizations = ArrayField(models.CharField(), verbose_name="modes de mobilisation", default=list, blank=True)
     mobilizations_details = models.TextField(verbose_name="modes de mobilisation - précisions", blank=True)
     lien_mobilisation = models.URLField(verbose_name="lien de mobilisation", blank=True, max_length=2000)
-    mobilization_publics = models.ManyToManyField(
-        verbose_name="personne mobilisatrices",
-        to=GenericReferenceItem,
-        limit_choices_to={
-            "source": GenericReferenceItemSource.DATA_INCLUSION,
-            "kind": GenericReferenceItemKind.MOBILIZATION_PUBLIC,
-        },
-        related_name="+",
+    mobilization_publics = ArrayField(
+        models.CharField(), verbose_name="personne mobilisatrices", default=list, blank=True
     )
 
     opening_hours = models.CharField(verbose_name="horaires d'accueil", blank=True)
@@ -632,7 +557,7 @@ class Service(GeolocatedAddressMixin, models.Model):
 
     @property
     def is_dora(self):
-        return self.source.value == "dora"
+        return self.source == "dora"
 
     @property
     def is_update_needed(self):
@@ -644,7 +569,7 @@ class Service(GeolocatedAddressMixin, models.Model):
 
     @property
     def from_non_orientable_di_source(self) -> bool:
-        return self.source.value in settings.NON_ORIENTABLE_DI_SOURCES
+        return self.source in settings.NON_ORIENTABLE_DI_SOURCES
 
     @property
     def has_internal_mobilization_link(self) -> bool:
@@ -712,22 +637,91 @@ class Service(GeolocatedAddressMixin, models.Model):
         verbose_name = "service d'insertion"
         verbose_name_plural = "services d'insertion"
         base_manager_name = "include_inactive"
-        indexes = [GinIndex(fields=["search_vector"])]
+        indexes = [GinIndex(fields=["search_vector"]), GinIndex(fields=["thematics"])]
+        constraints = [
+            models.CheckConstraint(name="service_valid_source", condition=models.Q(source__in=Source.values)),
+            models.CheckConstraint(
+                name="service_valid_kind",
+                condition=models.Q(kind__in=["", *[kind.value for kind in data_inclusion_v1.TypeService]]),
+            ),
+            models.CheckConstraint(
+                name="service_valid_fee",
+                condition=models.Q(fee__in=["", *[fee.value for fee in data_inclusion_v1.Frais]]),
+            ),
+            models.CheckConstraint(
+                name="service_valid_thematics",
+                condition=models.Q(
+                    thematics__contained_by=[thematic.value for thematic in data_inclusion_v1.Thematique]
+                ),
+            ),
+            models.CheckConstraint(
+                name="service_valid_publics",
+                condition=models.Q(publics__contained_by=[public.value for public in data_inclusion_v1.Public]),
+            ),
+            models.CheckConstraint(
+                name="service_valid_receptions",
+                condition=models.Q(
+                    receptions__contained_by=[reception.value for reception in data_inclusion_v1.ModeAccueil]
+                ),
+            ),
+            models.CheckConstraint(
+                name="service_valid_mobilizations",
+                condition=models.Q(
+                    mobilizations__contained_by=[
+                        mobilization.value for mobilization in data_inclusion_v1.ModeMobilisation
+                    ]
+                ),
+            ),
+            models.CheckConstraint(
+                name="service_valid_mobilization_publics",
+                condition=models.Q(
+                    mobilization_publics__contained_by=[
+                        person.value for person in data_inclusion_v1.PersonneMobilisatrice
+                    ]
+                ),
+            ),
+        ]
 
     def __str__(self):
         return self.uid
 
     @property
     def reception_location_label(self):
-        reception_values = {reception.value for reception in self.receptions.all()}
         if (
-            data_inclusion_v1.ModeAccueil.A_DISTANCE.value in reception_values
-            and data_inclusion_v1.ModeAccueil.EN_PRESENTIEL.value not in reception_values
+            data_inclusion_v1.ModeAccueil.A_DISTANCE.value in self.receptions
+            and data_inclusion_v1.ModeAccueil.EN_PRESENTIEL.value not in self.receptions
         ):
             return "à distance"
         if self.city:
             return self.city
         return None
+
+    @property
+    def kind_display(self):
+        return data_inclusion_v1.TypeService(self.kind).label
+
+    @property
+    def fee_display(self):
+        return data_inclusion_v1.Frais(self.fee).label
+
+    @property
+    def publics_display(self):
+        return [data_inclusion_v1.Public(public) for public in self.publics]
+
+    @property
+    def receptions_display(self):
+        return sorted(
+            [data_inclusion_v1.ModeAccueil(reception) for reception in self.receptions],
+            key=lambda reception: reception.label,
+        )
+
+    @property
+    def mobilizations_display(self):
+        return [data_inclusion_v1.ModeMobilisation(mobilization) for mobilization in self.mobilizations]
+
+    @property
+    def mobilization_publics_display(self):
+        return [data_inclusion_v1.PersonneMobilisatrice(public) for public in self.mobilization_publics]
 
 
 class WordFrequency(models.Model):
