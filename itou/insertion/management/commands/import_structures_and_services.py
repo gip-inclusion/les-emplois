@@ -7,13 +7,7 @@ from itoutils.django.commands import dry_runnable
 
 from itou.cities.models import City
 from itou.common_apps.address.models import lat_lon_to_coords
-from itou.insertion.models import (
-    GenericReferenceItem,
-    GenericReferenceItemKind,
-    GenericReferenceItemSource,
-    Service,
-    Structure,
-)
+from itou.insertion.models import Service, Structure
 from itou.utils import constants as global_constants, diff
 from itou.utils.apis.data_inclusion import DataInclusionApiClient, DataInclusionApiItemsIterator
 from itou.utils.command import BaseCommand
@@ -21,7 +15,6 @@ from itou.utils.db import lock_timeout
 
 
 class ArgumentData(enum.StrEnum):
-    REFERENCES = "references"
     STRUCTURES = "structures"
     SERVICES = "services"
 
@@ -43,96 +36,6 @@ class Command(BaseCommand):
     @functools.cached_property
     def cities_by_code_insee(self):
         return City.objects.only("pk").in_bulk(field_name="code_insee")
-
-    @functools.lru_cache(maxsize=len(GenericReferenceItemSource) * len(GenericReferenceItemKind))
-    def reference_data_by_value(self, source, kind):
-        return (
-            GenericReferenceItem.objects.filter(source=source, kind=kind).distinct("value").in_bulk(field_name="value")
-        )
-
-    def get_reference_set_from_data(self, data, key, source, kind):
-        return [self.reference_data_by_value(source, kind)[value] for value in (data[key] or [])]
-
-    def import_data_inclusion_reference_data(self, client):
-        self.logger.info("Importing data·inclusion references data")
-        to_create = []
-
-        reference_data = [
-            (GenericReferenceItemKind.FEE, "frais"),
-            (GenericReferenceItemKind.MOBILIZATION, "modes-mobilisation"),
-            (GenericReferenceItemKind.MOBILIZATION_PUBLIC, "personnes-mobilisatrices"),
-            (GenericReferenceItemKind.NETWORK, "reseaux-porteurs"),
-            (GenericReferenceItemKind.PUBLIC, "publics"),
-            (GenericReferenceItemKind.RECEPTION, "modes-accueil"),
-            (GenericReferenceItemKind.SERVICE_KIND, "types-services"),
-            (GenericReferenceItemKind.THEMATIC, "thematiques"),
-        ]
-        for kind, api_kind in reference_data:
-            differ = diff.CollectionDiffer(
-                GenericReferenceItem.objects.filter(source=GenericReferenceItemSource.DATA_INCLUSION, kind=kind),
-                client.doc(api_kind),
-                "value",
-                {"label": "label", "description": "description"},
-            )
-            for diff_item in differ:
-                self.logger.info(diff_item.label())
-
-                if diff_item.kind is diff.DiffItemKind.ADDED:
-                    to_create.append(
-                        GenericReferenceItem(
-                            source=GenericReferenceItemSource.DATA_INCLUSION,
-                            kind=kind,
-                            value=diff_item.key[0],
-                            label=diff_item.data["label"].after,
-                            description=diff_item.data["description"].after,
-                        )
-                    )
-                elif diff_item.kind is diff.DiffItemKind.UPDATED:
-                    for current_item_attr, data_diff in diff_item.data.items():
-                        setattr(diff_item.current_item, current_item_attr, data_diff.after)
-                    diff_item.current_item.save(update_fields={*diff_item.data.keys(), "updated_at"})
-                elif diff_item.kind is diff.DiffItemKind.REMOVED:
-                    diff_item.current_item.delete()
-
-            self.logger.info(differ.summary_label())
-
-        GenericReferenceItem.objects.bulk_create(to_create)
-
-    def import_sources(self, client):
-        self.logger.info("Import sources")
-        to_create = []
-
-        differ = diff.CollectionDiffer(
-            GenericReferenceItem.objects.filter(
-                source=GenericReferenceItemSource.DATA_INCLUSION, kind=GenericReferenceItemKind.SOURCE
-            ),
-            client.sources(),
-            (["value"], ["slug"]),
-            watched_data={"label": "nom", "description": "description"},
-        )
-        for diff_item in differ:
-            self.logger.info(diff_item.label())
-
-            if diff_item.kind is diff.DiffItemKind.ADDED:
-                to_create.append(
-                    GenericReferenceItem(
-                        source=GenericReferenceItemSource.DATA_INCLUSION,
-                        kind=GenericReferenceItemKind.SOURCE,
-                        value=diff_item.comparative_item["slug"],
-                        label=diff_item.comparative_item["nom"],
-                        description=diff_item.comparative_item["description"],
-                    )
-                )
-            elif diff_item.kind is diff.DiffItemKind.UPDATED:
-                for current_item_attr, data_diff in diff_item.data.items():
-                    setattr(diff_item.current_item, current_item_attr, data_diff.after)
-                diff_item.current_item.save(update_fields={*diff_item.data.keys(), "updated_at"})
-            elif diff_item.kind is diff.DiffItemKind.REMOVED:
-                diff_item.current_item.delete()
-
-        self.logger.info(differ.summary_label())
-
-        GenericReferenceItem.objects.bulk_create(to_create)
 
     def _void_if_max_len(self, obj, field_name, replace_with=""):
         field_value_length = len(getattr(obj, field_name))
@@ -329,15 +232,10 @@ class Command(BaseCommand):
                 settings.API_DATA_INCLUSION_TOKEN,
             ) as di_client,
         ):
-            if ArgumentData.REFERENCES in data:
-                self.import_data_inclusion_reference_data(di_client)
-                self.import_sources(di_client)
-
-            if ArgumentData.STRUCTURES in data or ArgumentData.SERVICES in data:
-                # `emplois-de-linclusion` is omitted, we already have the structures locally and no services yet.
-                sources_except_emplois = sorted(
-                    source["slug"] for source in di_client.sources() if source["slug"] != "emplois-de-linclusion"
-                )
+            # `emplois-de-linclusion` is omitted, we already have the structures locally and no services yet.
+            sources_except_emplois = sorted(
+                source["slug"] for source in di_client.sources() if source["slug"] != "emplois-de-linclusion"
+            )
 
             if ArgumentData.STRUCTURES in data:
                 self.import_structures(di_client, sources_except_emplois, force_update=force_update)

@@ -22,23 +22,6 @@ class Source(models.TextChoices):
     SOLIGUIDE = "soliguide", "Soliguide"
 
 
-class GenericReferenceItemSource(models.TextChoices):
-    DATA_INCLUSION = "DATA_INCLUSION", "data·inclusion"
-    DORA = "DORA", "DORA"
-
-
-class GenericReferenceItemKind(models.TextChoices):
-    FEE = "FEE", "Frais"
-    MOBILIZATION = "MOBILIZATION", "Mode de mobilisation"
-    MOBILIZATION_PUBLIC = "MOBILIZATION_PUBLIC", "Personne mobilisatrices"
-    NETWORK = "NETWORK", "Réseau porteur"
-    PUBLIC = "PUBLIC", "Public"
-    RECEPTION = "RECEPTION", "Mode d'accueil"
-    SERVICE_KIND = "SERVICE_KIND", "Type de service"
-    SOURCE = "SOURCE", "Source"
-    THEMATIC = "THEMATIC", "Thématique"
-
-
 class MobilizationEventKind(models.TextChoices):
     SERVICE_ORIENTATION = "service_orientation", "Orientation vers un service"
     SERVICE_EXT_LINK = "service_ext_link", "Orientation via un lien externe ou clic sur un lien de démarche à réaliser"

@@ -12,7 +12,6 @@ from django.views.decorators.http import require_POST
 
 from itou.api.inbound_parsing.enums import InboundParsingKind
 from itou.insertion.models import (
-    GenericReferenceItem,
     MobilizationEmail,
     MobilizationEvent,
     Orientation,
@@ -35,15 +34,6 @@ class InsertionAdmin(ReadonlyMixin, ItouModelAdmin):
     def get_readonly_fields(self, request, obj=None):
         own_fields = [field.name for field in self.model._meta.fields + self.model._meta.many_to_many]
         return own_fields + list(self.extra_readonly_fields)
-
-
-@admin.register(GenericReferenceItem)
-class GenericReferenceItemAdmin(InsertionAdmin):
-    list_display = ["pk", "kind", "value", "label", "source", "updated_at"]
-    list_display_links = ["pk", "value"]
-    list_filter = ["source", "kind"]
-    ordering = ["kind", "value"]
-    search_fields = ["value", "label", "description"]
 
 
 class ServicesInline(ReadonlyMixin, ItouTabularInline):

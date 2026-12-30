@@ -9,7 +9,7 @@ from itoutils.django.testing import assertSnapshotQueries
 from pytest_django.asserts import assertQuerySetEqual
 
 from itou.cities.models import City
-from itou.insertion.models import GenericReferenceItem, GenericReferenceItemKind, Service, Structure
+from itou.insertion.models import Service, Structure
 from itou.utils import constants as global_constants
 from itou.utils.apis.data_inclusion import DataInclusionApiItemsIterator, DataInclusionApiPaginatedResponse
 from tests.insertion.factories import ServiceFactory, StructureFactory
@@ -97,10 +97,6 @@ def test_full_import_wet_run(caplog, snapshot, apis_mocks):
 
     assert Structure.objects.get(uid="mission-locale--with-mobilization-link").reseaux_porteurs == ["mission-locale"]
 
-    assert set(GenericReferenceItem.objects.all().values_list("kind", flat=True)) == {
-        e.value for e in GenericReferenceItemKind
-    }
-
     assert check_and_filter_out_advisory_lock_messages(caplog.messages[:-1]) == snapshot(name="logs")
     assert caplog.messages[-1].startswith(
         "Management command itou.insertion.management.commands.import_structures_and_services succeeded in"
@@ -112,7 +108,6 @@ def test_full_import_dry_run(caplog, snapshot, apis_mocks):
 
     assert Structure.objects.count() == 0
     assert Service.objects.count() == 0
-    assert GenericReferenceItem.objects.count() == 0
 
     assert check_and_filter_out_advisory_lock_messages(caplog.messages[:-1]) == snapshot(name="logs")
     assert caplog.messages[-1].startswith(
@@ -125,7 +120,6 @@ def test_full_import_idempotence(caplog, snapshot, apis_mocks):
     expected = {
         "Structure": Structure.objects.in_bulk(),
         "Service": Service.objects.in_bulk(),
-        "GenericReferenceItem": GenericReferenceItem.objects.in_bulk(),
     }
     caplog.clear()
 
@@ -133,7 +127,6 @@ def test_full_import_idempotence(caplog, snapshot, apis_mocks):
     assert {
         "Structure": Structure.objects.in_bulk(),
         "Service": Service.objects.in_bulk(),
-        "GenericReferenceItem": GenericReferenceItem.objects.in_bulk(),
     } == expected
 
     assert check_and_filter_out_advisory_lock_messages(caplog.messages[:-1]) == snapshot(name="logs")

@@ -36,8 +36,6 @@ from itou.files.models import File
 from itou.insertion import search as insertion_search
 from itou.insertion.enums import (
     BeneficiaryContactPreference,
-    GenericReferenceItemKind,
-    GenericReferenceItemSource,
     MobilizationEventKind,
     OrientationRefusalReason,
     OrientationStatus,
@@ -103,39 +101,6 @@ class GeolocatedAddressMixin(models.Model):
 
     class Meta:
         abstract = True
-
-
-class GenericReferenceItem(models.Model):
-    source = models.CharField(choices=GenericReferenceItemSource.choices)
-    kind = models.CharField(verbose_name="type", choices=GenericReferenceItemKind.choices)
-    value = models.CharField(verbose_name="valeur")
-    label = models.CharField(verbose_name="libellé")
-    description = models.TextField(null=True, blank=True)
-
-    created_at = models.DateTimeField(verbose_name="date de création", default=timezone.now)
-    updated_at = models.DateTimeField(verbose_name="date de modification", auto_now=True)
-
-    class Meta:
-        verbose_name = "référentiel data·inclusion & DORA"
-        verbose_name_plural = "référentiels data·inclusion & DORA"
-        constraints = [
-            models.UniqueConstraint(fields=["source", "kind", "value"], name="unique_value_for_kind_and_source"),
-        ]
-
-    def __str__(self):
-        return self.label
-
-    @classmethod
-    def in_person_reception_ids(cls):
-        return list(
-            cls.objects.filter(value=data_inclusion_v1.ModeAccueil.EN_PRESENTIEL.value).values_list("id", flat=True)
-        )
-
-    @classmethod
-    def remote_reception_ids(cls):
-        return list(
-            cls.objects.filter(value=data_inclusion_v1.ModeAccueil.A_DISTANCE.value).values_list("id", flat=True)
-        )
 
 
 class StructureManager(models.Manager):
