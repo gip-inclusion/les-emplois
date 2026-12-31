@@ -1,7 +1,7 @@
 # serializer version: 1
 # name: test_populate_services_searches
   dict({
-    'num_queries': 31,
+    'num_queries': 35,
     'queries': list([
       dict({
         'origin': list([
@@ -55,7 +55,7 @@
         'sql': '''
           CREATE TABLE IF NOT EXISTS "z_new_services_searches_v0" ("id" integer,"date" timestamp WITH TIME ZONE,
                                                                                                            "visit_id" UUID,
-                                                                                                                      "user_kind" varchar,"user_id" integer,"user_prescriber_organization_id" integer,"user_company_id" integer,"beneficiary_id" integer,"loc_kind" varchar,"loc_code" varchar,"keyword" varchar,"categories" varchar[],"thematics" varchar[],"reception" varchar,"services" varchar[],"funding_labels" varchar[],"page" integer,"num_results" integer,"result_uids" varchar[],"no_suggestion" integer,"date_mise_à_jour_metabase" date)
+                                                                                                                      "user_kind" varchar,"user_id" integer,"user_prescriber_organization_id" integer,"user_company_id" integer,"beneficiary_id" integer,"loc_kind" varchar,"loc_code" varchar,"keyword" varchar,"categories" varchar[],"thematics" varchar[],"reception" varchar,"services" varchar[],"funding_labels" varchar[],"page" integer,"num_results" integer,"result_uids" varchar[],"no_suggestion" integer,"distance" integer,"publics" varchar[],"fees" varchar[],"sources" varchar[],"date_mise_à_jour_metabase" date)
         ''',
       }),
       dict({
@@ -329,6 +329,58 @@
           'Command.execute[itoutils/django/commands.py]',
           'Command.execute[utils/command.py]',
         ]),
+        'sql': 'COMMENT ON COLUMN "z_new_services_searches_v0"."distance" IS \'distance (km)\'',
+      }),
+      dict({
+        'origin': list([
+          'populate_table[metabase/db.py]',
+          'Command.populate_services_searches[metabase/management/commands/populate_metabase_emplois.py]',
+          'Command.populate[metabase/management/commands/populate_metabase_emplois.py]',
+          'Command.handle[metabase/management/commands/populate_metabase_emplois.py]',
+          'Command.execute[utils/command.py]',
+          'Command.execute[itoutils/django/commands.py]',
+          'Command.execute[itoutils/django/commands.py]',
+          'Command.execute[utils/command.py]',
+        ]),
+        'sql': 'COMMENT ON COLUMN "z_new_services_searches_v0"."publics" IS \'publics\'',
+      }),
+      dict({
+        'origin': list([
+          'populate_table[metabase/db.py]',
+          'Command.populate_services_searches[metabase/management/commands/populate_metabase_emplois.py]',
+          'Command.populate[metabase/management/commands/populate_metabase_emplois.py]',
+          'Command.handle[metabase/management/commands/populate_metabase_emplois.py]',
+          'Command.execute[utils/command.py]',
+          'Command.execute[itoutils/django/commands.py]',
+          'Command.execute[itoutils/django/commands.py]',
+          'Command.execute[utils/command.py]',
+        ]),
+        'sql': 'COMMENT ON COLUMN "z_new_services_searches_v0"."fees" IS \'frais\'',
+      }),
+      dict({
+        'origin': list([
+          'populate_table[metabase/db.py]',
+          'Command.populate_services_searches[metabase/management/commands/populate_metabase_emplois.py]',
+          'Command.populate[metabase/management/commands/populate_metabase_emplois.py]',
+          'Command.handle[metabase/management/commands/populate_metabase_emplois.py]',
+          'Command.execute[utils/command.py]',
+          'Command.execute[itoutils/django/commands.py]',
+          'Command.execute[itoutils/django/commands.py]',
+          'Command.execute[utils/command.py]',
+        ]),
+        'sql': 'COMMENT ON COLUMN "z_new_services_searches_v0"."sources" IS \'sources\'',
+      }),
+      dict({
+        'origin': list([
+          'populate_table[metabase/db.py]',
+          'Command.populate_services_searches[metabase/management/commands/populate_metabase_emplois.py]',
+          'Command.populate[metabase/management/commands/populate_metabase_emplois.py]',
+          'Command.handle[metabase/management/commands/populate_metabase_emplois.py]',
+          'Command.execute[utils/command.py]',
+          'Command.execute[itoutils/django/commands.py]',
+          'Command.execute[itoutils/django/commands.py]',
+          'Command.execute[utils/command.py]',
+        ]),
         'sql': 'COMMENT ON COLUMN "z_new_services_searches_v0"."date_mise_à_jour_metabase" IS \'Date de dernière mise à jour de Metabase\'',
       }),
       dict({
@@ -357,6 +409,10 @@
                  "insertion_servicesearch"."reception",
                  "insertion_servicesearch"."services",
                  "insertion_servicesearch"."funding_labels",
+                 "insertion_servicesearch"."distance",
+                 "insertion_servicesearch"."publics",
+                 "insertion_servicesearch"."fees",
+                 "insertion_servicesearch"."sources",
                  "insertion_servicesearch"."page",
                  "insertion_servicesearch"."num_results",
                  "insertion_servicesearch"."result_uids",
@@ -440,6 +496,10 @@
                                              "num_results",
                                              "result_uids",
                                              "no_suggestion",
+                                             "distance",
+                                             "publics",
+                                             "fees",
+                                             "sources",
                                              "date_mise_à_jour_metabase")
           FROM STDIN WITH (FORMAT BINARY)
         ''',

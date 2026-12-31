@@ -1,0 +1,15 @@
+{% fragment as label %}
+    <span id="services-{{ field.name }}-label"
+          {% if oob and not refresh %}hx-swap-oob="true"{% endif %}>{{ field.label }} ({{ field.value|length }}/{{ field.field.choices|length }})</span>
+{% endfragment %}
+{% if oob and not refresh and field.value %}
+    {{ label }}
+{% else %}
+    <div id="{{ filter_id }}"
+         {% if not field.value %}class="d-none"{% endif %}
+         {% if oob %}hx-swap-oob="true"{% endif %}>
+        {% if field.value %}
+            {% include "includes/btn_dropdown_filter/checkboxes.html" with field=field label=label only %}
+        {% endif %}
+    </div>
+{% endif %}

@@ -1,0 +1,29 @@
+<div id="services-filters-bar" class="btn-dropdown-filter-group my-3 my-md-4" {% if oob %}hx-swap-oob="true"{% endif %}>
+    <button type="button"
+            class="btn btn-ico btn-dropdown-filter"
+            data-bs-toggle="offcanvas"
+            data-bs-target="#offcanvasServicesFilters"
+            aria-controls="offcanvasServicesFilters">
+        <i class="ri-sound-module-fill fw-medium" aria-hidden="true"></i>
+        <span>Filtres</span>
+    </button>
+    {% if display_distance_filter %}
+        {% fragment as distance_label %}
+            <span id="services-distance-label">Distance ({{ form.cleaned_data.distance }} km)</span>
+        {% endfragment %}
+        {% include "includes/btn_dropdown_filter/radio.html" with field=form.distance label=distance_label only %}
+    {% endif %}
+    {% include "includes/btn_dropdown_filter/radio.html" with field=form.reception only %}
+    {% include "search/services/includes/thematics_filter.html" with thematics_filter=thematics_filter thematics_count=thematics_count oob=False only %}
+    {% include "search/services/includes/chosen_filters.html" with oob=False %}
+    <div class="ms-lg-auto">
+        <a href="{% querystring thematics=None distance=None reception=None services=None funding_labels=None publics=None fees=None sources=None page=None job_seeker_public_id=None %}"
+           class="btn btn-ico btn-dropdown-filter"
+           aria-label="Réinitialiser les filtres actifs"
+           hx-boost="true"
+           hx-indicator="#services-search-results">
+            <i class="ri-eraser-line fw-medium" aria-hidden="true"></i>
+            <span>Effacer tout</span>
+        </a>
+    </div>
+</div>

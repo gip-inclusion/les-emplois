@@ -1,0 +1,28 @@
+<fieldset>
+    <legend>
+        <button class="btn btn-outline-transparent has-collapse-caret collapsed"
+                data-bs-toggle="collapse"
+                data-bs-target="#panel-collapse-{{ name }}"
+                type="button"
+                aria-expanded="false"
+                aria-controls="panel-collapse-{{ name }}">{{ legend }}</button>
+    </legend>
+    <div class="mt-3 collapse" id="panel-collapse-{{ name }}">
+        {% if content|default:"" %}
+            {{ content }}
+        {% else %}
+            {% for choice in field %}
+                <div class="form-check">
+                    <input class="form-check-input"
+                           type="{{ choice.data.type }}"
+                           name="{{ choice.data.name }}"
+                           id="panel-{{ choice.id_for_label }}"
+                           value="{{ choice.data.value }}"
+                           {% if choice.data.selected %}checked{% endif %}>
+                    <label class="form-check-label"
+                           for="panel-{{ choice.id_for_label }}">{{ choice.choice_label }}</label>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+</fieldset>

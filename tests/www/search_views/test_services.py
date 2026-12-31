@@ -2,8 +2,8 @@ from unittest import mock
 from urllib.parse import urlencode
 
 import pytest
-from data_inclusion.schema import v1 as data_inclusion_v1
 from django.conf import settings
+from django.contrib.gis.geos import Point
 from django.test import override_settings
 from django.urls import reverse, reverse_lazy
 from itoutils.django.decoupage_administratif.models import Department
@@ -185,6 +185,32 @@ class TestSearchServices:
         url = reverse("search:services_results", query={"loc": vannes.slug, "keyword": KEYWORD, "use_keyword": "on"})
         assertContains(client.get(url), PAGINATION_PAGE_ONE_MARKUP % (url + "&page=1"), html=True)
 
+    def test_distance_filter(self, client):
+        vannes = create_city_vannes()
+        near = ServiceFactory(coordinates=vannes.coords, city="Vannes")
+        # Auray is about 17 km away from Vannes.
+        far = ServiceFactory(coordinates=Point(-2.9819, 47.6679), city="Auray")
+
+        response = client.get(self.URL, {"loc": vannes.slug})
+        assertContains(response, "Distance (10 km)")
+        assertQuerySetEqual(response.context["results"], [near])
+
+        response = client.get(self.URL, {"loc": vannes.slug, "distance": "25"})
+        assertContains(response, "Distance (25 km)")
+        assertQuerySetEqual(response.context["results"], [near, far])
+
+    def test_distance_filter_only_for_city(self, client):
+        vannes = create_city_vannes()
+
+        assertContains(client.get(self.URL, {"loc": vannes.slug}), 'name="distance"')
+        assertNotContains(client.get(self.URL, {"loc": "department:56"}), 'name="distance"')
+
+    def test_reception_filter_labels(self, client):
+        response = client.get(self.URL, {"loc": create_city_vannes().slug})
+
+        for label in ["Modes d&#x27;accueil", "Sur place", "À distance", "Les deux"]:
+            assertContains(response, label)
+
     def test_htmx_reload_for_filters(self, client, htmx_client):
         vannes = create_city_vannes()
         ServiceFactory(coordinates=vannes.coords, city="Vannes")
@@ -199,28 +225,23 @@ class TestSearchServices:
                 {"loc": vannes.slug, "keyword": KEYWORD, "use_keyword": "on", "reception": IN_PERSON_RECEPTION_VALUE},
             )
         )
-        [checkbox] = simulated_page.find_all(
-            "input", attrs={"type": "checkbox", "name": "categories", "value": data_inclusion_v1.Categorie.MOBILITE}
-        )
-        checkbox["checked"] = ""
-        [radio_input] = simulated_page.find_all(
-            "input", attrs={"type": "radio", "name": "reception", "value": REMOTE_RECEPTION_VALUE}
+        [radio_input] = simulated_page.select(
+            f"#services-filters-bar input[name=reception][value={REMOTE_RECEPTION_VALUE}]"
         )
         radio_input["checked"] = ""
-        [radio_input] = simulated_page.find_all(
-            "input", attrs={"type": "radio", "name": "reception", "value": IN_PERSON_RECEPTION_VALUE}
+        [radio_input] = simulated_page.select(
+            f"#services-filters-bar input[name=reception][value={IN_PERSON_RECEPTION_VALUE}]"
         )
         del radio_input.attrs["checked"]
         update_page_with_htmx(
             simulated_page,
-            f"form[hx-get='{self.URL}']",
+            "#filters_form",
             htmx_client.get(
                 self.URL,
                 {
                     "loc": vannes.slug,
                     "keyword": KEYWORD,
                     "use_keyword": "on",
-                    "categories": [data_inclusion_v1.Categorie.MOBILITE],
                     "reception": REMOTE_RECEPTION_VALUE,
                 },
             ),
@@ -233,7 +254,6 @@ class TestSearchServices:
                     "loc": vannes.slug,
                     "keyword": KEYWORD,
                     "use_keyword": "on",
-                    "categories": [data_inclusion_v1.Categorie.MOBILITE],
                     "reception": REMOTE_RECEPTION_VALUE,
                 },
             )
@@ -250,46 +270,47 @@ class TestSearchServices:
         response = client.get(self.URL, {"loc": vannes.slug, "keyword": KEYWORD, "use_keyword": "on"})
         assertContains(response, reverse("insertion_views:service_detail", kwargs={"service_uid": service.uid}))
 
-    def test_categories_filter(self, client):
+    def test_thematics_filter(self, client):
         vannes = create_city_vannes()
-        thematic_metier = "choisir-un-metier--confirmer-son-choix-de-metier"
-        service_mobilite = ServiceFactory(coordinates=vannes.coords, city="Vannes")
-        service_metier = ServiceFactory(
-            coordinates=vannes.coords,
-            city="Vannes",
-            name="Explorer les métiers autour du " + KEYWORD,
-            thematics=[thematic_metier],
-        )
-        Service.include_inactive.update_search_index()
+        mobility_service = ServiceFactory(coordinates=vannes.coords, city="Vannes")
+        ServiceFactory(coordinates=vannes.coords, city="Vannes", thematics=["se-former--trouver-sa-formation"])
+        ServiceFactory(coordinates=Point(-2.9819, 47.6679), city="Auray", thematics=["sante--acces-aux-soins"])
 
-        response = client.get(
+        response = client.get(self.URL, {"loc": vannes.slug, "thematics": "mobilite--acceder-a-un-vehicule"})
+
+        assertQuerySetEqual(response.context["results"], [mobility_service])
+        needs = parse_response_to_soup(response, "#services-thematics-filter").select("input[name=thematics]")
+        assert [(need["value"], need.has_attr("checked")) for need in needs] == [
+            ("mobilite--acceder-a-un-vehicule", True),
+            ("se-former--trouver-sa-formation", False),
+        ]
+
+    def test_thematics_filter_is_not_swapped_when_first_checking_a_need(self, client, htmx_client):
+        vannes = create_city_vannes()
+        ServiceFactory(coordinates=vannes.coords, city="Vannes")
+        params = {"loc": vannes.slug, "distance": "10", "reception": IN_PERSON_RECEPTION_VALUE}
+
+        response = htmx_client.get(
             self.URL,
-            {
-                "loc": vannes.slug,
-                "keyword": KEYWORD,
-                "use_keyword": "on",
-                "categories": [data_inclusion_v1.Categorie.MOBILITE],
-            },
+            # The A/B test of the suggestions menu adds "no_suggestion" to some visitors' requests.
+            params | {"thematics": "mobilite--acceder-a-un-vehicule", "no_suggestion": "on"},
+            headers={"HX-Current-URL": reverse("search:services_results", query={"loc": vannes.slug})},
         )
-        assertQuerySetEqual(response.context["results"], [service_mobilite])
 
-        response = client.get(
-            self.URL,
-            {
-                "loc": vannes.slug,
-                "keyword": KEYWORD,
-                "use_keyword": "on",
-                "categories": [data_inclusion_v1.Categorie.MOBILITE, data_inclusion_v1.Categorie.CHOISIR_UN_METIER],
-            },
-        )
-        assertQuerySetEqual(response.context["results"], [service_mobilite, service_metier])
+        assertNotContains(response, 'id="services-thematics-filter"')
+        assertContains(client.get(self.URL, params), 'id="services-thematics-filter"')
 
-        # No category means all categories
-        response = client.get(self.URL, {"loc": vannes.slug, "keyword": KEYWORD, "use_keyword": "on"})
-        assertQuerySetEqual(response.context["results"], [service_mobilite, service_metier], ordered=False)
+    def test_thematics_filter_keeps_checked_need_without_result(self, client):
+        vannes = create_city_vannes()
+
+        response = client.get(self.URL, {"loc": vannes.slug, "thematics": "sante--acces-aux-soins"})
+
+        [need] = parse_response_to_soup(response, "#services-thematics-filter").select("input[name=thematics]")
+        assert need["value"] == "sante--acces-aux-soins"
+        assert need.has_attr("checked")
 
     def test_funding_labels_filter(self, client, snapshot):
-        FUNDING_LABEL_FILTER = "#services-funding-labels-filter"
+        FUNDING_LABEL_FILTER = "#panel-collapse-funding_labels"
         vannes = create_city_vannes()
 
         unfunded = ServiceFactory(coordinates=vannes.coords, city="Vannes", funding_labels=[])
@@ -365,7 +386,7 @@ class TestSearchServices:
             coordinates=vannes.coords,
             city="Vannes",
             eligibility_zones=["france"],
-            funding_labels=[FUNDING_LABEL_VIENNE],
+            funding_labels=[FUNDING_LABEL_VIENNE, FUNDING_LABEL_SAVOIE],
             receptions=["a-distance"],
         )
         Service.include_inactive.update_search_index()
@@ -375,17 +396,17 @@ class TestSearchServices:
             client.get(self.URL, params | {"reception": IN_PERSON_RECEPTION_VALUE})
         )
         assert simulated_page.find("input", attrs={"name": "funding_labels"}) is None
-        [radio_input] = simulated_page.find_all(
-            "input", attrs={"type": "radio", "name": "reception", "value": REMOTE_RECEPTION_VALUE}
+        [radio_input] = simulated_page.select(
+            f"#services-filters-bar input[name=reception][value={REMOTE_RECEPTION_VALUE}]"
         )
         radio_input["checked"] = ""
-        [radio_input] = simulated_page.find_all(
-            "input", attrs={"type": "radio", "name": "reception", "value": IN_PERSON_RECEPTION_VALUE}
+        [radio_input] = simulated_page.select(
+            f"#services-filters-bar input[name=reception][value={IN_PERSON_RECEPTION_VALUE}]"
         )
         del radio_input.attrs["checked"]
         update_page_with_htmx(
             simulated_page,
-            f"form[hx-get='{self.URL}']",
+            "#filters_form",
             htmx_client.get(self.URL, params | {"reception": REMOTE_RECEPTION_VALUE}),
         )
 
@@ -443,8 +464,14 @@ class TestSearchServices:
         response = get(params, params | {"funding_labels": [FUNDING_LABEL_VIENNE]})
         assertContains(response, "1 résultat")
         assertNotContains(response, FUNDING_LABEL_FILTER[1:])
-        response = get(params | {"funding_labels": [FUNDING_LABEL_VIENNE]}, params | {"page": "1"})
+        response = get(
+            params | {"funding_labels": [FUNDING_LABEL_VIENNE]},
+            params | {"funding_labels": [FUNDING_LABEL_VIENNE], "page": "1"},
+        )
         assertNotContains(response, FUNDING_LABEL_FILTER[1:])
+        # The filter is hidden once its last choice is unchecked.
+        response = get(params | {"funding_labels": [FUNDING_LABEL_VIENNE]}, params)
+        assertContains(response, FUNDING_LABEL_FILTER[1:])
 
         response = get(params, params | {"reception": REMOTE_RECEPTION_VALUE})
         assertContains(response, FUNDING_LABEL_FILTER[1:])
@@ -452,6 +479,93 @@ class TestSearchServices:
         assertContains(response, FUNDING_LABEL_FILTER[1:])
         response = htmx_client.get(self.URL, params)  # No HX-Current-URL header.
         assertContains(response, FUNDING_LABEL_FILTER[1:])
+
+    def test_htmx_funding_labels_filter_not_swapped_on_first_change(self, htmx_client):
+        vannes = create_city_vannes()
+        ServiceFactory(coordinates=vannes.coords, city="Vannes", funding_labels=[FUNDING_LABEL_VIENNE])
+        params = {
+            "loc": vannes.slug,
+            "distance": "10",
+            "reception": IN_PERSON_RECEPTION_VALUE,
+            "funding_labels": [FUNDING_LABEL_VIENNE],
+            "no_suggestion": "on",
+        }
+
+        response = htmx_client.get(
+            self.URL,
+            params,
+            headers={"HX-Current-URL": reverse("search:services_results", query={"loc": vannes.slug})},
+        )
+
+        assertContains(response, "1 résultat")
+        assertNotContains(response, "services-funding-labels-filter")
+        assertContains(htmx_client.get(self.URL, params), "services-funding-labels-filter")
+
+    def test_filter_is_shown_once_chosen(self, client):
+        vannes = create_city_vannes()
+        params = {"loc": vannes.slug}
+
+        hidden = parse_response_to_soup(client.get(self.URL, params), "#services-type-filter")
+        chosen = parse_response_to_soup(
+            client.get(self.URL, params | {"services": "formation"}), "#services-type-filter"
+        )
+
+        assert hidden.find("input") is None
+        assert chosen.find("span", id="services-services-label").get_text() == "Type de service (1/6)"
+        assert chosen.select_one("input[value=formation]").has_attr("checked")
+
+    def test_htmx_apply_filters_panel(self, client, htmx_client):
+        vannes = create_city_vannes()
+        ServiceFactory(coordinates=vannes.coords, city="Vannes")
+        params = {"loc": vannes.slug, "distance": "10", "reception": IN_PERSON_RECEPTION_VALUE}
+        applied = params | {"distance": "25", "services": "formation"}
+        simulated_page = parse_response_to_soup(client.get(self.URL, params))
+
+        update_page_with_htmx(
+            simulated_page,
+            "#filters_panel_form",
+            htmx_client.get(self.URL, applied, headers={"HX-Trigger": "filters_panel_form"}),
+        )
+
+        assertSoupEqual(simulated_page, parse_response_to_soup(client.get(self.URL, applied)))
+
+    def test_public_and_source_choices_come_from_results(self, client):
+        vannes = create_city_vannes()
+        ServiceFactory(publics=["femmes"], source="dora", coordinates=vannes.coords, city="Vannes")
+        ServiceFactory(publics=["femmes"], source="soliguide", coordinates=vannes.coords, city="Vannes")
+        ServiceFactory(publics=["jeunes"], source="fredo", coordinates=vannes.coords, city="Vannes")
+        ServiceFactory(publics=["seniors"], coordinates=Point(-2.9819, 47.6679), city="Auray")
+
+        response = client.get(self.URL, {"loc": vannes.slug, "publics": "femmes"})
+
+        def choices(name):
+            section = parse_response_to_soup(response, f"#panel-collapse-{name}")
+            return sorted(checkbox["value"] for checkbox in section.find_all("input"))
+
+        assertContains(response, "2 résultats")
+        assert choices("publics") == ["femmes", "jeunes"]
+        assert choices("sources") == ["dora", "soliguide"]
+
+    def test_filters_with_a_single_choice_are_not_offered(self, client):
+        vannes = create_city_vannes()
+        ServiceFactory(
+            publics=["femmes"],
+            funding_labels=[FUNDING_LABEL_VIENNE],
+            coordinates=vannes.coords,
+            city="Vannes",
+        )
+
+        soup = parse_response_to_soup(client.get(self.URL, {"loc": vannes.slug}))
+
+        for name in ["thematics", "publics", "funding_labels", "sources"]:
+            assert soup.select_one(f"#panel-collapse-{name}") is None
+        assert "d-none" in soup.select_one("#services-thematics-filter")["class"]
+
+    @pytest.mark.parametrize("params", [{"publics": "unknown"}, {"sources": "unknown"}])
+    def test_unknown_public_or_source_is_rejected(self, client, params):
+        response = client.get(self.URL, {"loc": create_city_vannes().slug} | params)
+
+        assert not response.context["form"].is_valid()
 
     def test_search_city_only(self, client):
         vannes = create_city_vannes()
@@ -596,63 +710,21 @@ class TestSearchServices:
 
         assertContains(response, "Veuillez renseigner une localisation et/ou un mot-clé.")
 
-    def test_search_thematics_with_categories_filter(self, client):
-        service = ServiceFactory()
-        Service.include_inactive.update_search_index()
-
-        # All categories are available since we do not check any of the suggested ones.
-        response = client.get(self.URL, {"keyword": KEYWORD, "use_keyword": "on"})
-        assertQuerySetEqual(response.context["results"], [service])
-        categories_filter = parse_response_to_soup(response).find_all("input", attrs={"name": "categories"})
-        assert len(categories_filter) == len(data_inclusion_v1.Categorie)
-
-        # Only the categories matching the checked suggested thematics are available.
-        response = client.get(
-            self.URL, {"keyword": KEYWORD, "use_keyword": "on", "thematics": ["mobilite--acceder-a-un-vehicule"]}
-        )
-        assertQuerySetEqual(response.context["results"], [service])
-        categories_filter = parse_response_to_soup(response).find_all("input", attrs={"name": "categories"})
-        assert len(categories_filter) == 1
-
-    def test_search_ignores_categories_filter_not_matching_thematics(self, client):
-        service = ServiceFactory()
-        Service.include_inactive.update_search_index()
-
-        response = client.get(
-            self.URL,
-            {
-                "keyword": KEYWORD,
-                "use_keyword": "on",
-                "thematics": ["mobilite--acceder-a-un-vehicule"],
-                "categories": ["sante"],
-            },
-        )
-
-        assertQuerySetEqual(response.context["results"], [service])
-
-    def test_search_ignores_thematics_not_suggested_for_keyword(self, client):
-        service = ServiceFactory(name="Logement")
-        Service.include_inactive.update_search_index()
-
-        response = client.get(
-            self.URL, {"keyword": "logement", "use_keyword": "on", "thematics": ["mobilite--acceder-a-un-vehicule"]}
-        )
-
-        assertQuerySetEqual(response.context["results"], [service])
-
-    def test_reset_filters_link_keeps_thematics(self, client):
+    def test_reset_filters_link(self, client):
         response = client.get(
             self.URL,
             {
                 "keyword": KEYWORD,
                 "thematics": ["mobilite--acceder-a-un-vehicule"],
-                "categories": ["mobilite"],
                 "reception": "tous",
+                "publics": "femmes",
+                "fees": "gratuit",
+                "sources": "dora",
             },
         )
 
         link = parse_response_to_soup(response, "a[aria-label='Réinitialiser les filtres actifs']")
-        assert link["href"] == "?keyword=v%C3%A9hicule&thematics=mobilite--acceder-a-un-vehicule"
+        assert link["href"] == "?keyword=v%C3%A9hicule"
 
     def test_search_no_suggestion(self, client):
         ServiceFactory(name="Service de formation")
@@ -769,13 +841,13 @@ class TestServiceSearchTracking:
 
     @override_settings(PAGE_SIZE_SMALL=1)
     @pytest.mark.parametrize(
-        "loc,loc_kind,loc_code",
+        "loc,loc_kind,loc_code,distance",
         [
-            pytest.param("department:56", "department", "56", id="department"),
-            pytest.param("vannes-56", "city", "56260", id="city"),
+            pytest.param("department:56", "department", "56", None, id="department"),
+            pytest.param("vannes-56", "city", "56260", 25, id="city"),
         ],
     )
-    def test_records_search(self, client, mocker, loc, loc_kind, loc_code):
+    def test_records_search(self, client, mocker, loc, loc_kind, loc_code, distance):
         Department.objects.create(code="56", name="Morbihan", region="53")
         vannes = create_city_vannes()
         ServiceFactory.create_batch(
@@ -784,6 +856,9 @@ class TestServiceSearchTracking:
             city="Vannes",
             insee_city=vannes,
             name=KEYWORD,
+            publics=["femmes"],
+            fee="gratuit",
+            source="dora",
             funding_labels=[FUNDING_LABEL_SAVOIE],
         )
         Service.include_inactive.update_search_index()
@@ -795,9 +870,12 @@ class TestServiceSearchTracking:
                 "keyword": KEYWORD,
                 "use_keyword": "on",
                 "thematics": ["mobilite--acceder-a-un-vehicule"],
-                "categories": ["mobilite"],
                 "reception": "tous",
                 "funding_labels": [FUNDING_LABEL_SAVOIE, FUNDING_LABEL_VIENNE],
+                "distance": "25",
+                "publics": ["femmes"],
+                "fees": ["gratuit"],
+                "sources": ["dora"],
                 "page": 2,
             },
         )
@@ -812,11 +890,15 @@ class TestServiceSearchTracking:
             "loc_kind": loc_kind,
             "loc_code": loc_code,
             "keyword": KEYWORD,
-            "categories": ["mobilite"],
+            "categories": [],
             "thematics": ["mobilite--acceder-a-un-vehicule"],
             "reception": "tous",
             "services": [],
             "funding_labels": [FUNDING_LABEL_SAVOIE],
+            "distance": distance,
+            "publics": ["femmes"],
+            "fees": ["gratuit"],
+            "sources": ["dora"],
             "page": 2,
             "num_results": 2,
             "result_uids": [response.context["results"][0].uid],

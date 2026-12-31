@@ -374,6 +374,7 @@ class TestIsActiveManager:
             reception=IN_PERSON_RECEPTION_VALUE,
             service_types=[],
             keyword=None,
+            radius_km=50,
         )
         assert list(results) == [active]
 

@@ -18,6 +18,7 @@ from itou.common_apps.address.departments import (
     format_district,
 )
 from itou.companies.enums import CompanyKind, ContractType, JobSourceTag
+from itou.insertion.enums import Source
 from itou.insertion.search import THEMATIC_ALIASES
 from itou.jobs.models import ROME_DOMAINS
 from itou.prescribers.enums import PrescriberOrganizationCategory
@@ -245,6 +246,17 @@ class ServiceSearchLocationField(forms.Field):
         return location
 
 
+class EnumMultipleChoiceField(forms.MultipleChoiceField):
+    """Accepts every value of the enum, whatever the choices offered."""
+
+    def __init__(self, *, enum, **kwargs):
+        super().__init__(**kwargs)
+        self.enum = enum
+
+    def valid_value(self, value):
+        return value in [member.value for member in self.enum]
+
+
 class ServiceSearchForm(forms.Form):
     RECEPTION_ALL_VALUE = "tous"
     MAX_KEYWORD_LENGTH = 50
@@ -284,23 +296,38 @@ class ServiceSearchForm(forms.Form):
         initial=True,
         required=False,
     )
-    categories = forms.MultipleChoiceField(
-        choices=[(c.value, c.label) for c in data_inclusion_v1.Categorie],
-        label="Thématique",
-        widget=forms.CheckboxSelectMultiple,
-        required=False,
-    )
-    thematics = forms.MultipleChoiceField(
+    thematics = EnumMultipleChoiceField(
+        # Why: the choices are the needs suggested for the keyword, but the thematics filter offers others.
+        enum=data_inclusion_v1.Thematique,
         label="Besoins",
-        widget=CheckboxNestedSelectMultiple,
+        widget=CheckboxNestedSelectMultiple(attrs={"id_prefix": ""}),
         required=False,
     )
-    reception = forms.ChoiceField(
-        choices=[(t.value, t.label) for t in data_inclusion_v1.ModeAccueil] + [(RECEPTION_ALL_VALUE, "Tous")],
-        initial=data_inclusion_v1.ModeAccueil.EN_PRESENTIEL.value,
-        label="Mode d'accueil",
+    distance = forms.TypedChoiceField(
+        choices=[(km, f"{km} km") for km in (2, 5, 10, 15, 25, 50)],
+        coerce=int,
+        empty_value=10,
+        initial=10,
+        label="Distance",
         required=False,
         widget=forms.RadioSelect,
+    )
+    reception = forms.ChoiceField(
+        choices=[
+            (data_inclusion_v1.ModeAccueil.EN_PRESENTIEL.value, "Sur place"),
+            (data_inclusion_v1.ModeAccueil.A_DISTANCE.value, "À distance"),
+            (RECEPTION_ALL_VALUE, "Les deux"),
+        ],
+        initial=data_inclusion_v1.ModeAccueil.EN_PRESENTIEL.value,
+        label="Modes d'accueil",
+        required=False,
+        widget=forms.RadioSelect,
+    )
+    publics = EnumMultipleChoiceField(
+        enum=data_inclusion_v1.Public,
+        label="Public",
+        required=False,
+        widget=forms.CheckboxSelectMultiple,
     )
     services = forms.MultipleChoiceField(
         choices=[(t.value, t.label) for t in data_inclusion_v1.TypeService],
@@ -308,8 +335,20 @@ class ServiceSearchForm(forms.Form):
         required=False,
         widget=forms.CheckboxSelectMultiple,
     )
+    fees = forms.MultipleChoiceField(
+        choices=[(f.value, f.label) for f in data_inclusion_v1.Frais],
+        label="Frais à charge",
+        required=False,
+        widget=forms.CheckboxSelectMultiple,
+    )
     funding_labels = ResultsDependentMultipleChoiceField(
         label="Financé par",
+        required=False,
+        widget=forms.CheckboxSelectMultiple,
+    )
+    sources = EnumMultipleChoiceField(
+        enum=Source,
+        label="Source",
         required=False,
         widget=forms.CheckboxSelectMultiple,
     )
@@ -340,6 +379,7 @@ class ServiceSearchForm(forms.Form):
     def __init__(self, data=None, *args, **kwargs):
         if data is not None:
             data = data.copy()
+            data.setdefault("distance", self.base_fields["distance"].initial)
             data.setdefault("reception", self.base_fields["reception"].initial)
 
         super().__init__(data, *args, **kwargs)
@@ -368,26 +408,27 @@ class ServiceSearchForm(forms.Form):
         else:
             self.fields["thematics"].choices = []
 
-        if isinstance(self.data, QueryDict):
-            suggested_thematics = []
-            for _category, category_choices in self.fields["thematics"].choices:
-                suggested_thematics += [value for value, _label in category_choices]
-            self.data.setlist("thematics", [t for t in self.data.getlist("thematics") if t in suggested_thematics])
-
-        if isinstance(self.data, QueryDict) and (thematics := self.data.getlist("thematics")):
-            # If thematics are selected, only allow filtering on their categories, as filtering on other categories
-            # will not return any result.
-            filtered_categories_choices = [
-                (c.value, c.label)
-                for c in data_inclusion_v1.Categorie
-                if any(t.startswith(c.value) for t in thematics)
-            ]
-            self.fields["categories"].choices = filtered_categories_choices
-            self.data.setlist(
-                "categories", [c for c in self.data.getlist("categories") if c in dict(filtered_categories_choices)]
-            )
-        else:
+        # Why: the "use_keyword" box can only be unchecked when the suggestions menu displays it.
+        displays_suggestions = (
+            data is not None
+            and "no_suggestion" not in data
+            and (len(data.get("keyword", "")) >= 4 or bool(self.fields["thematics"].choices))
+        )
+        if not (isinstance(self.data, QueryDict) and self.data.getlist("thematics") and displays_suggestions):
             self.data["use_keyword"] = True
+
+    def clean_thematics(self):
+        return list(dict.fromkeys(self.cleaned_data["thematics"]))
+
+    def render_thematics_filter(self, available_thematics, *, id_prefix):
+        choices = [
+            (category, matching)
+            for category, thematics in self.THEMATICS_BY_CATEGORY
+            if (matching := [thematic for thematic in thematics if thematic[0] in available_thematics])
+        ]
+        return CheckboxNestedSelectMultiple(choices=choices).render(
+            "thematics", self.cleaned_data["thematics"], attrs={"id_prefix": id_prefix}
+        )
 
     def clean(self):
         cleaned_data = super().clean()

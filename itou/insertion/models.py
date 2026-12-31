@@ -165,7 +165,7 @@ class Structure(GeolocatedAddressMixin, models.Model):
 
 
 class ServiceQuerySet(models.QuerySet):
-    def _get_annotations(self, loc, reception):
+    def _get_annotations(self, loc, reception, radius_km):
         annotations = {}
 
         if isinstance(loc, City):
@@ -202,12 +202,12 @@ class ServiceQuerySet(models.QuerySet):
 
         is_local = models.Q(is_in_person=True)
         if isinstance(loc, City):
-            is_local &= models.Q(insee_city=loc) | models.Q(distance__lte=SERVICE_SEARCH_RADIUS_KM)
+            is_local &= models.Q(insee_city=loc) | models.Q(distance__lte=radius_km)
         annotations["is_local"] = models.ExpressionWrapper(is_local, output_field=models.BooleanField())
 
         return annotations
 
-    def _get_filters(self, loc, reception):
+    def _get_filters(self, loc, reception, radius_km):
         filters = []
         match loc:
             case Region():
@@ -229,9 +229,7 @@ class ServiceQuerySet(models.QuerySet):
             )
             filters.append(eligibility_filter)
 
-            within_city = models.Q(insee_city=loc) | models.Q(
-                coordinates__dwithin=(loc.coords, D(km=SERVICE_SEARCH_RADIUS_KM))
-            )
+            within_city = models.Q(insee_city=loc) | models.Q(coordinates__dwithin=(loc.coords, D(km=radius_km)))
 
         if reception == data_inclusion_v1.ModeAccueil.EN_PRESENTIEL.value:
             in_person_filter = models.Q(receptions__contains=[data_inclusion_v1.ModeAccueil.EN_PRESENTIEL.value])
@@ -251,13 +249,16 @@ class ServiceQuerySet(models.QuerySet):
     def _get_excludes(self, loc):
         return {"city": ""} if isinstance(loc, City) else {}
 
-    def filter_search(self, *, loc, thematics, reception, service_types):
+    def filter_search(self, *, loc, thematics, reception, service_types, radius_km, publics=(), fees=(), sources=()):
         queryset = (
-            self.annotate(**self._get_annotations(loc, reception))
+            self.annotate(**self._get_annotations(loc, reception, radius_km))
             .filter(
-                *self._get_filters(loc, reception),
+                *self._get_filters(loc, reception, radius_km),
                 thematics__overlap=thematics,
                 **({"kind__in": service_types} if service_types else {}),
+                **({"fee__in": fees} if fees else {}),
+                **({"source__in": sources} if sources else {}),
+                **({"publics__overlap": [*publics, data_inclusion_v1.Public.TOUS_PUBLICS.value]} if publics else {}),
             )
             .exclude(**self._get_excludes(loc))
         )
@@ -308,7 +309,7 @@ class ServiceQuerySet(models.QuerySet):
             query |= multi_word_query
         return self.filter(search_vector=query).annotate(search_score=Round(rank, 2))
 
-    def search(self, *, loc, thematics, reception, service_types, keyword):
+    def search(self, *, loc, thematics, reception, service_types, keyword, radius_km, publics=(), fees=(), sources=()):
         """
         Combines filter_search and keyword_search. The orders are computed as in data·inclusion:
         - filter_search with city only: distance
@@ -317,7 +318,16 @@ class ServiceQuerySet(models.QuerySet):
         - filter_search with a region, department or EPCI only: the service’s score_qualite
         - filter_search without location nor keyword_search: the service’s score_qualite
         """
-        queryset = self.filter_search(loc=loc, thematics=thematics, reception=reception, service_types=service_types)
+        queryset = self.filter_search(
+            loc=loc,
+            thematics=thematics,
+            reception=reception,
+            service_types=service_types,
+            radius_km=radius_km,
+            publics=publics,
+            fees=fees,
+            sources=sources,
+        )
 
         if isinstance(loc, City):
             queryset = queryset.order_by("-distance_score", "pk")
@@ -733,6 +743,10 @@ class ServiceSearch(models.Model):
     reception = models.CharField(verbose_name="mode d'accueil", blank=True)
     services = ArrayField(models.CharField(), verbose_name="types de service")
     funding_labels = ArrayField(models.CharField(), verbose_name="financeurs")
+    distance = models.PositiveSmallIntegerField(verbose_name="distance (km)", null=True)
+    publics = ArrayField(models.CharField(), verbose_name="publics", default=list)
+    fees = ArrayField(models.CharField(), verbose_name="frais", default=list)
+    sources = ArrayField(models.CharField(), verbose_name="sources", default=list)
     page = models.PositiveIntegerField(verbose_name="page")
     num_results = models.PositiveIntegerField(verbose_name="nombre de résultats")
     result_uids = ArrayField(models.CharField(), verbose_name="services affichés")

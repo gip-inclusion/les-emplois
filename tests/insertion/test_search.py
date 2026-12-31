@@ -3,6 +3,7 @@ import re
 import pytest
 from django.contrib.gis.geos import Point
 from itoutils.django.decoupage_administratif.models import EPCI, Department, Region
+from pytest_django.asserts import assertQuerySetEqual
 
 from itou.insertion.models import Service, WordFrequency
 from tests.cities.factories import create_city_geispolsheim, create_city_vannes
@@ -15,12 +16,13 @@ from tests.insertion.factories import (
 
 
 class TestServiceFilterSearch:
-    def _search(self, *, loc, reception, thematics=None):
+    def _search(self, *, loc, reception, thematics=None, radius_km=50):
         return Service.objects.filter_search(
             loc=loc,
             thematics=thematics or [THEMATIC_VALUE],
             reception=reception,
             service_types=[],
+            radius_km=radius_km,
         )
 
     def test_in_person_within_radius(self):
@@ -32,14 +34,13 @@ class TestServiceFilterSearch:
         assert list(results) == [near]
 
     @pytest.mark.parametrize("reception", [IN_PERSON_RECEPTION_VALUE, ""])
-    def test_in_person_in_city_beyond_radius(self, mocker, reception):
-        mocker.patch("itou.insertion.models.SERVICE_SEARCH_RADIUS_KM", 1)
+    def test_in_person_in_city_beyond_radius(self, reception):
         vannes = create_city_vannes()
         # Both are beyond the radius: Vannes train station is 4.8 km away from the city center, Séné town hall 7.4 km.
         gare_de_vannes = ServiceFactory(coordinates=Point(-2.755624, 47.664036), city="Vannes", insee_city=vannes)
         ServiceFactory(coordinates=Point(-2.737512, 47.619581), city="Séné")
 
-        results = self._search(loc=vannes, reception=reception)
+        results = self._search(loc=vannes, reception=reception, radius_km=1)
         assert [(service, service.is_local) for service in results] == [(gare_de_vannes, True)]
 
     @pytest.mark.parametrize(
@@ -158,6 +159,57 @@ class TestServiceFilterSearch:
             reception=IN_PERSON_RECEPTION_VALUE,
             service_types=["accompagnement"],
             keyword=None,
+            radius_km=50,
+        )
+        assert list(results) == [match]
+
+    def test_filter_on_public_keeps_services_for_all_publics(self):
+        vannes = create_city_vannes()
+        for_women = ServiceFactory(publics=["femmes"], coordinates=vannes.coords, city="Vannes")
+        for_everyone = ServiceFactory(publics=["tous-publics"], coordinates=vannes.coords, city="Vannes")
+        ServiceFactory(publics=["jeunes"], coordinates=vannes.coords, city="Vannes")
+        ServiceFactory(coordinates=vannes.coords, city="Vannes")
+
+        results = Service.objects.search(
+            loc=vannes,
+            thematics=[THEMATIC_VALUE],
+            reception=IN_PERSON_RECEPTION_VALUE,
+            service_types=[],
+            keyword=None,
+            radius_km=50,
+            publics=["femmes"],
+        )
+        assertQuerySetEqual(results, [for_women, for_everyone], ordered=False)
+
+    def test_filter_on_fee(self):
+        vannes = create_city_vannes()
+        match = ServiceFactory(fee="gratuit", coordinates=vannes.coords, city="Vannes")
+        ServiceFactory(fee="payant", coordinates=vannes.coords, city="Vannes")
+
+        results = Service.objects.search(
+            loc=vannes,
+            thematics=[THEMATIC_VALUE],
+            reception=IN_PERSON_RECEPTION_VALUE,
+            service_types=[],
+            keyword=None,
+            radius_km=50,
+            fees=["gratuit"],
+        )
+        assert list(results) == [match]
+
+    def test_filter_on_source(self):
+        vannes = create_city_vannes()
+        match = ServiceFactory(source="dora", coordinates=vannes.coords, city="Vannes")
+        ServiceFactory(source="soliguide", coordinates=vannes.coords, city="Vannes")
+
+        results = Service.objects.search(
+            loc=vannes,
+            thematics=[THEMATIC_VALUE],
+            reception=IN_PERSON_RECEPTION_VALUE,
+            service_types=[],
+            keyword=None,
+            radius_km=50,
+            sources=["dora"],
         )
         assert list(results) == [match]
 
@@ -355,7 +407,7 @@ class TestServiceKeywordSearch:
 class TestMixedSearchAndOrder:
     def _search(self, *, loc=None, keyword=None, thematics=[THEMATIC_VALUE], reception=""):
         return Service.objects.search(
-            loc=loc, thematics=thematics, reception=reception, service_types=[], keyword=keyword
+            loc=loc, thematics=thematics, reception=reception, service_types=[], keyword=keyword, radius_km=50
         )
 
     def test_area_search_orders_by_quality(self):

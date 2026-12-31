@@ -20,6 +20,7 @@ from itou.cities.models import City
 from itou.common_apps.address.departments import DEPARTMENTS_WITH_DISTRICTS
 from itou.companies.enums import CompanyKind, JobSource, JobSourceTag
 from itou.companies.models import Company, JobDescription
+from itou.insertion.enums import Source
 from itou.insertion.models import Service, ServiceSearch
 from itou.insertion.utils import get_orient_for_job_seeker_context, get_visit_id, is_bot
 from itou.job_applications.models import JobApplication, JobApplicationWorkflow
@@ -397,23 +398,24 @@ def search_prescribers_results(request, template_name="search/prescribers_search
     )
 
 
-def _must_refresh_funding_labels_filter(request):
-    """
-    Whether the funding labels filter must be sent and updated.
-
-    Funding labels offered in the filter/dropdown only depend on the search
-    criteria. When only the selected funding labels or the page changed, it is
-    not updated, otherwise the dropdown would close after each (un)selection.
-    """
+def _must_refresh_filter(request, filter_name):
+    """Whether a filter offering choices found in the results must be sent and updated."""
+    # Why: those choices only depend on the other search criteria. When only its selected choices or the page
+    # changed, the filter is not updated, otherwise the dropdown would close after each (un)selection.
     if not request.htmx or not request.htmx.current_url:
         return True
     current_url = urlsplit(request.htmx.current_url)
 
     def params_except(querydict, without):
-        return {key: sorted(values) for key, values in querydict.lists() if key not in without and any(values)}
+        # Why: the filters form sends the default values, which the first URL of a search does not have.
+        return (
+            {name: [str(ServiceSearchForm.base_fields[name].initial)] for name in ["distance", "reception"]}
+            | {key: sorted(set(values)) for key, values in querydict.lists() if key not in without and any(values)}
+            | {"use_keyword": bool(ServiceSearchForm(querydict).data.get("use_keyword"))}
+        )
 
-    return params_except(QueryDict(current_url.query), {"funding_labels", "page"}) != params_except(
-        request.GET, {"funding_labels", "page"}
+    return params_except(QueryDict(current_url.query), {filter_name, "page", "no_suggestion"}) != params_except(
+        request.GET, {filter_name, "page", "no_suggestion"}
     )
 
 
@@ -426,7 +428,8 @@ def search_services_results(request, template_name="search/services/results.html
         auto_id="id_services_%s",  # a js script is shared between search_home.html and the services/results.html
     )
     services = Service.objects.none()
-    display_funding_labels_filter = False
+    thematics_filter = ""
+    thematics_panel = ""
     display_dropdown = False
     if data := form.data:
         display_dropdown = len(data.get("keyword", "")) >= 4 or bool(form.fields["thematics"].choices)
@@ -435,25 +438,23 @@ def search_services_results(request, template_name="search/services/results.html
         loc = form.cleaned_data["loc"]
         keyword = form.cleaned_data["keyword"] if form.cleaned_data["use_keyword"] else None
 
-        categories = form.cleaned_data["categories"]
         thematics = form.cleaned_data["thematics"]
-        if categories:
-            data_inclusion_thematics_values = [t.value for t in data_inclusion_v1.Thematique]
-            thematics = [
-                t for t in thematics or data_inclusion_thematics_values if any([t.startswith(c) for c in categories])
-            ]
-        if not thematics:
-            thematics = [t.value for t in data_inclusion_v1.Thematique]
-
+        publics = form.cleaned_data["publics"]
+        sources = form.cleaned_data["sources"]
         reception = form.cleaned_data["reception"]
         if reception == form.RECEPTION_ALL_VALUE:
             reception = ""
+        search_params = {
+            "loc": loc,
+            "reception": reception,
+            "service_types": form.cleaned_data["services"],
+            "fees": form.cleaned_data["fees"],
+            "keyword": keyword,
+            "radius_km": form.cleaned_data["distance"],
+        }
+        all_thematics = [t.value for t in data_inclusion_v1.Thematique]
         services = Service.objects.search(
-            loc=loc,
-            thematics=thematics,
-            reception=reception,
-            service_types=form.cleaned_data["services"],
-            keyword=keyword,
+            thematics=thematics or all_thematics, publics=publics, sources=sources, **search_params
         ).select_related("structure")
 
         # We only make available (for the user to choose from) the funding
@@ -464,13 +465,50 @@ def search_services_results(request, template_name="search/services/results.html
             services.order_by().values_list(Func("funding_labels", function="unnest"), flat=True).distinct()
         )
         form.fields["funding_labels"].choices = [(label, label) for label in available_funding_labels]
-        display_funding_labels_filter = bool(available_funding_labels)
         if selected_funding_labels := [
             funding_label
             for funding_label in form.cleaned_data["funding_labels"]
             if funding_label in available_funding_labels
         ]:
             services = services.filter(funding_labels__overlap=selected_funding_labels)
+        # Why: the filters count and show the checked labels from the data.
+        form.data.setlist("funding_labels", selected_funding_labels)
+
+        # Each filter offers the choices found in the results of all the other filters.
+        funding_filter = {"funding_labels__overlap": selected_funding_labels} if selected_funding_labels else {}
+        services_without_thematics_filter = Service.objects.search(
+            thematics=all_thematics, publics=publics, sources=sources, **search_params
+        ).filter(**funding_filter)
+        services_without_publics_filter = Service.objects.search(
+            thematics=thematics or all_thematics, sources=sources, **search_params
+        ).filter(**funding_filter)
+        services_without_sources_filter = Service.objects.search(
+            thematics=thematics or all_thematics, publics=publics, **search_params
+        ).filter(**funding_filter)
+        available_publics = set(
+            services_without_publics_filter.order_by()
+            .values_list(Func("publics", function="unnest"), flat=True)
+            .distinct()
+        ) | set(publics)
+        form.fields["publics"].choices = [
+            (public.value, public.label) for public in data_inclusion_v1.Public if public.value in available_publics
+        ]
+        available_sources = set(
+            services_without_sources_filter.order_by().values_list("source", flat=True).distinct()
+        ) | set(sources)
+        form.fields["sources"].choices = sorted(
+            [(value, label) for value, label in Source.choices if value in available_sources],
+            key=lambda choice: choice[1],
+        )
+        available_thematics = set(
+            services_without_thematics_filter.order_by()
+            .values_list(Func("thematics", function="unnest"), flat=True)
+            .distinct()
+        )
+        # A filter offering a single choice is useless, unless that choice is checked and can be unchecked.
+        if len(available_thematics) > 1 or thematics:
+            thematics_filter = form.render_thematics_filter(available_thematics | set(thematics), id_prefix="filter")
+            thematics_panel = form.render_thematics_filter(available_thematics | set(thematics), id_prefix="panel")
 
     banner_context = get_orient_for_job_seeker_context(request)
     job_seeker = banner_context["job_seeker"]
@@ -497,11 +535,15 @@ def search_services_results(request, template_name="search/services/results.html
             loc_kind=loc._meta.model_name if loc else "",
             loc_code=(loc.code_insee if isinstance(loc, City) else loc.code) if loc else "",
             keyword=keyword or "",
-            categories=categories,
+            categories=[],
             thematics=form.cleaned_data["thematics"],
             reception=form.cleaned_data["reception"],
             services=form.cleaned_data["services"],
             funding_labels=selected_funding_labels,
+            publics=form.cleaned_data["publics"],
+            fees=form.cleaned_data["fees"],
+            sources=form.cleaned_data["sources"],
+            distance=form.cleaned_data["distance"] if isinstance(loc, City) else None,
             page=results.number,
             num_results=results.paginator.count,
             result_uids=[service.uid for service in results],
@@ -515,8 +557,16 @@ def search_services_results(request, template_name="search/services/results.html
         "keyword": keyword,
         "display_dropdown": display_dropdown,
         "no_suggestion": "no_suggestion" in request.GET,
-        "display_funding_labels_filter": display_funding_labels_filter,
-        "refresh_funding_labels_filter": _must_refresh_funding_labels_filter(request),
+        "display_distance_filter": isinstance(loc, City),
+        "refresh_publics_filter": _must_refresh_filter(request, "publics"),
+        "refresh_services_filter": _must_refresh_filter(request, "services"),
+        "refresh_fees_filter": _must_refresh_filter(request, "fees"),
+        "refresh_sources_filter": _must_refresh_filter(request, "sources"),
+        "refresh_funding_labels_filter": _must_refresh_filter(request, "funding_labels"),
+        "thematics_filter": thematics_filter,
+        "thematics_panel": thematics_panel,
+        "thematics_count": len(form.cleaned_data["thematics"]) if form.is_valid() else 0,
+        "refresh_thematics_filter": _must_refresh_filter(request, "thematics"),
         "results": results,
         "detail_query_string": urlencode(detail_query),
         **banner_context,

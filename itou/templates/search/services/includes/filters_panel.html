@@ -1,0 +1,25 @@
+<form hx-get="{% url 'search:services_results' %}"
+      hx-trigger="submit"
+      hx-include="#top_search_form"
+      hx-indicator="#services-search-results"
+      hx-target="#services-search-results"
+      hx-swap="outerHTML"
+      hx-push-url="true"
+      id="filters_panel_form">
+    <div class="c-offcanvas-filters offcanvas offcanvas-end"
+         tabindex="-1"
+         aria-labelledby="offcanvasServicesFiltersLabel"
+         id="offcanvasServicesFilters">
+        <div class="offcanvas-header">
+            <h4 class="mb-0 btn-ico" id="offcanvasServicesFiltersLabel">
+                <i class="ri-sound-module-fill fw-medium" aria-hidden="true"></i>
+                <span>Filtrer</span>
+            </h4>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Fermer"></button>
+        </div>
+        {% include "search/services/includes/filters_panel_body.html" with oob=False %}
+        <div class="offcanvas-footer">
+            <button type="submit" class="btn btn-block btn-primary" data-bs-dismiss="offcanvas">Appliquer</button>
+        </div>
+    </div>
+</form>

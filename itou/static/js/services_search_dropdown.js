@@ -11,6 +11,14 @@ htmx.onLoad(function searchKeywordMenu(target) {
       getMenu().classList.add('show');
     });
 
+    // Why: the needs checked for a keyword must not filter the results of another one.
+    searchKeywordInput.addEventListener('input', function () {
+      document.querySelectorAll('input[name=thematics]:checked').forEach((input) => {
+        input.checked = false;
+        input.dispatchEvent(new Event('change'));
+      });
+    });
+
     searchKeywordInput.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         getMenu().classList.remove('show');
@@ -57,3 +65,30 @@ htmx.onLoad(function searchKeywordMenu(target) {
 
   updateUseKeywordCheckbox();
 });
+
+function copyThematics(tree) {
+  tree.querySelectorAll("input[name=thematics]").forEach((source) => {
+    document.querySelectorAll(`input[name=thematics][value="${source.value}"]`).forEach((input) => {
+      if (input.checked !== source.checked) {
+        input.checked = source.checked;
+        // Why: the event does not bubble, it updates the category checkbox without submitting the filters form.
+        input.dispatchEvent(new Event("change"));
+      }
+    });
+  });
+}
+
+// The suggestions menu and the thematics filter both send "thematics": the one not being used follows the other.
+document.addEventListener("change", function syncThematics(event) {
+  const tree = event.target.closest("#keyword-dropdown, #services-thematics-filter");
+  if (tree) {
+    copyThematics(tree);
+  }
+});
+
+// The panel is only applied on submit. Capture phase: the menu must be up to date before htmx reads it.
+document.addEventListener("submit", function syncPanelThematics(event) {
+  if (event.target.id === "filters_panel_form") {
+    copyThematics(event.target);
+  }
+}, true);
