@@ -8,9 +8,6 @@ from django.utils import timezone
 
 from itou.insertion.enums import MobilizationEventKind, OrientationRefusalReason, OrientationStatus, ServiceViewOrigin
 from itou.insertion.models import (
-    GenericReferenceItem,
-    GenericReferenceItemKind,
-    GenericReferenceItemSource,
     MobilizationEmail,
     MobilizationEvent,
     Orientation,
@@ -27,64 +24,14 @@ from itou.utils.urls import get_absolute_url
 IN_PERSON_RECEPTION_VALUE = "en-presentiel"
 REMOTE_RECEPTION_VALUE = "a-distance"
 THEMATIC_VALUE = "mobilite--acceder-a-un-vehicule"
-THEMATIC_LABEL = "Accéder à un véhicule"
-OTHER_THEMATIC_VALUE = "sante--acces-aux-soins"
-OTHER_THEMATIC_LABEL = "Accès aux soins"
-
-
-class GenericReferenceItemFactory(factory.django.DjangoModelFactory):
-    class Meta:
-        model = GenericReferenceItem
-
-    source = GenericReferenceItemSource.DATA_INCLUSION
-    kind = GenericReferenceItemKind.SOURCE
-    value = factory.Sequence(lambda n: f"source-{n}")
-    label = factory.Faker("word", locale="fr_FR")
-
-
-class InPersonReceptionFactory(GenericReferenceItemFactory):
-    class Meta:
-        django_get_or_create = ("source", "kind", "value")
-
-    kind = GenericReferenceItemKind.RECEPTION
-    value = IN_PERSON_RECEPTION_VALUE
-    label = IN_PERSON_RECEPTION_VALUE
-
-
-class RemoteReceptionFactory(GenericReferenceItemFactory):
-    class Meta:
-        django_get_or_create = ("source", "kind", "value")
-
-    kind = GenericReferenceItemKind.RECEPTION
-    value = REMOTE_RECEPTION_VALUE
-    label = REMOTE_RECEPTION_VALUE
-
-
-class DefaultThematicFactory(GenericReferenceItemFactory):
-    class Meta:
-        django_get_or_create = ("source", "kind", "value")
-
-    kind = GenericReferenceItemKind.THEMATIC
-    value = THEMATIC_VALUE
-    label = THEMATIC_LABEL
-
-
-class OtherThematicFactory(GenericReferenceItemFactory):
-    class Meta:
-        django_get_or_create = ("source", "kind", "value")
-
-    kind = GenericReferenceItemKind.THEMATIC
-    value = OTHER_THEMATIC_VALUE
-    label = OTHER_THEMATIC_LABEL
 
 
 class StructureFactory(factory.django.DjangoModelFactory):
     class Meta:
         model = Structure
-        skip_postgeneration_save = True
 
     uid = factory.Sequence(lambda n: f"structure-uid-{n}")
-    source = factory.SubFactory(GenericReferenceItemFactory)
+    source = "france-travail"
     name = factory.Faker("company", locale="fr_FR")
     description = "Description de la structure."
     updated_on = factory.LazyFunction(timezone.localdate)
@@ -96,25 +43,21 @@ class StructureFactory(factory.django.DjangoModelFactory):
             description="Une structure spécialisé dans les apprentissages.",
         )
 
-    @factory.post_generation
-    def reseaux_porteurs(self, create, extracted, **kwargs):
-        if create and extracted:
-            self.reseaux_porteurs.set(extracted)
-
 
 class ServiceFactory(factory.django.DjangoModelFactory):
     class Meta:
         model = Service
-        skip_postgeneration_save = True
 
     uid = factory.Sequence(lambda n: f"service-uid-{n}")
-    source = factory.SubFactory(GenericReferenceItemFactory, kind=GenericReferenceItemKind.SOURCE)
+    source = "france-travail"
     structure = factory.SubFactory(StructureFactory)
     name = factory.Sequence(lambda n: f"Service {n}")
     description = "Description du service."
     contact_email = "contact@email.fake"
     updated_on = datetime.date(2025, 1, 1)
     score_qualite = 0.5
+    receptions = factory.LazyFunction(lambda: [IN_PERSON_RECEPTION_VALUE])
+    thematics = factory.LazyFunction(lambda: [THEMATIC_VALUE])
 
     class Params:
         for_snapshot = factory.Trait(
@@ -129,28 +72,13 @@ class ServiceFactory(factory.django.DjangoModelFactory):
         )
         # A DORA service that points its mobilization link back at our own orientation form.
         internal_mobilization_link = factory.Trait(
-            source=factory.SubFactory(GenericReferenceItemFactory, kind=GenericReferenceItemKind.SOURCE, value="dora"),
+            source="dora",
             lien_mobilisation=factory.LazyAttribute(
                 lambda service: get_absolute_url(
                     reverse("insertion_views:start_orientation", kwargs={"service_uid": service.uid})
                 )
             ),
         )
-
-    @factory.post_generation
-    def receptions(self, create, extracted, **kwargs):
-        if create:
-            self.receptions.set(extracted if extracted is not None else [InPersonReceptionFactory()])
-
-    @factory.post_generation
-    def thematics(self, create, extracted, **kwargs):
-        if create:
-            self.thematics.set(extracted if extracted is not None else [DefaultThematicFactory()])
-
-    @factory.post_generation
-    def publics(self, create, extracted, **kwargs):
-        if create and extracted:
-            self.publics.set(extracted)
 
 
 class MobilizationEventFactory(factory.django.DjangoModelFactory):

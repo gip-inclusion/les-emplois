@@ -36,9 +36,6 @@ from itou.insertion.enums import (
     OrientationStatus,
 )
 from itou.insertion.models import (
-    SOURCE_DORA_VALUE,
-    GenericReferenceItemKind,
-    GenericReferenceItemSource,
     MobilizationEmail,
     MobilizationEvent,
     Orientation,
@@ -57,12 +54,9 @@ from tests.companies.factories import CompanyMembershipFactory
 from tests.files.factories import FileFactory
 from tests.geo.factories import create_qpv
 from tests.insertion.factories import (
-    GenericReferenceItemFactory,
-    InPersonReceptionFactory,
     MobilizationEventFactory,
     OrientationFactory,
     OrientationProcessLinkFactory,
-    RemoteReceptionFactory,
     ServiceFactory,
     ServiceSearchFactory,
     ServiceViewFactory,
@@ -95,12 +89,9 @@ class TestStructures:
         structure = StructureFactory(
             name="Structure test",
             description="Description de test",
-            source=GenericReferenceItemFactory(
-                source=GenericReferenceItemSource.DATA_INCLUSION,
-                kind=GenericReferenceItemKind.SOURCE,
-                value=SOURCE_DORA_VALUE,
-            ),
+            source="dora",
             source_link=f"{settings.DORA_WWW_BASE_URL}/structures/structure-test",
+            reseaux_porteurs=["agefiph", "france-travail"],
         )
         with assertSnapshotQueries(snapshot):
             response = client.get(self.get_structure_url(structure))
@@ -110,6 +101,9 @@ class TestStructures:
         assertContains(response, "Structure test")
         assertContains(response, "Présentation de la structure")
         assertContains(response, "Description de test")
+        assertContains(response, "Réseaux porteurs")
+        assertContains(response, "<li>Agefiph</li>", html=True)
+        assertContains(response, "<li>France Travail</li>", html=True)
         assertContains(
             response,
             f'<link rel="canonical" href="{settings.DORA_WWW_BASE_URL}/structures/structure-test">',
@@ -134,11 +128,7 @@ class TestStructures:
 
     def test_card_view_non_dora_source_has_no_canonical(self, client):
         structure = StructureFactory(
-            source=GenericReferenceItemFactory(
-                source=GenericReferenceItemSource.DATA_INCLUSION,
-                kind=GenericReferenceItemKind.SOURCE,
-                value="other",
-            ),
+            source="soliguide",
             source_link="https://example.com/structures/structure-test",
         )
         response = client.get(self.get_structure_url(structure))
@@ -234,10 +224,8 @@ class TestStructures:
             ServiceFactory(structure=structure, name=name, eligibility_zones=[code])
 
         with assertNumQueries(
-            1  # structure + source
+            1  # structure
             + 1  # services prefetch
-            + 1  # service receptions prefetch
-            + 1  # reseaux porteurs prefetch
             + 1  # departments bulk (eligibility_zones)
             + 1  # cities bulk (eligibility_zones)
             + 1  # epcis bulk (eligibility_zones)
@@ -259,18 +247,18 @@ class TestStructures:
             structure=structure,
             name="Service Poitiers",
             city="Poitiers",
-            receptions=[InPersonReceptionFactory()],
+            receptions=["en-presentiel"],
         )
         ServiceFactory(
             structure=structure,
             name="Service Loudun",
             city="Loudun",
-            receptions=[InPersonReceptionFactory()],
+            receptions=["en-presentiel"],
         )
         ServiceFactory(
             structure=structure,
             name="Service à distance",
-            receptions=[RemoteReceptionFactory()],
+            receptions=["a-distance"],
         )
 
         response = client.get(self.get_structure_url(structure))
@@ -301,11 +289,7 @@ class TestStructures:
         structure = StructureFactory(
             name="Structure test",
             description="Description de test",
-            source=GenericReferenceItemFactory(
-                source=GenericReferenceItemSource.DATA_INCLUSION,
-                kind=GenericReferenceItemKind.SOURCE,
-                value=SOURCE_DORA_VALUE,
-            ),
+            source="dora",
             source_link=f"{settings.DORA_WWW_BASE_URL}/structures/structure-test",
         )
         if user_factory:
@@ -350,7 +334,7 @@ class TestServices:
             uid="test-service-uid",
             name="Mon service de test",
             updated_on="2025-01-15",
-            source__value="dora",
+            source="dora",
             source__label="Dora",
             structure__uid="test-structure-uid",
             structure__name="Ma structure de test",
@@ -364,7 +348,7 @@ class TestServices:
             uid="test-service-uid",
             name="Mon service de test",
             updated_on="2025-01-15",
-            source__value="other",
+            source="soliguide",
             source__label="Other",
             opening_hours="Mo-Fr 07:45-18:30 open; Sa open; Aug closed; Dec 25-Jan 1 closed",
             structure__uid="test-structure-uid",
@@ -439,7 +423,7 @@ class TestServices:
             uid="test-prestation-duration-uid",
             name="Mon service de test",
             updated_on="2025-01-15",
-            source__value="dora",
+            source="dora",
             source__label="Dora",
             volume_horaire_hebdomadaire=volume_horaire_hebdomadaire,
             nombre_semaines=nombre_semaines,
@@ -460,7 +444,7 @@ class TestServices:
             uid="test-service-uid",
             name="Mon service de test",
             updated_on="2025-01-15",
-            source__value="dora",
+            source="dora",
             source__label="Dora",
             source_link="https://dora.inclusion.gouv.fr/services/test-service-uid",
             access_conditions_di="Ne doit pas apparaître pour dora",
@@ -479,7 +463,7 @@ class TestServices:
             uid="test-service-uid",
             name="Mon service de test",
             updated_on="2025-01-15",
-            source__value="other",
+            source="soliguide",
             source__label="Other",
             access_conditions_di="Être orienté par un prescripteur\\nAvoir 18 ans",
             structure__uid="test-structure-uid",
@@ -493,26 +477,6 @@ class TestServices:
 
     def test_detail_with_all_optional_fields(self, client, snapshot):
         user = PrescriberFactory()
-        source = GenericReferenceItemFactory(kind=GenericReferenceItemKind.SOURCE, value="dora", label="Dora")
-        fee = GenericReferenceItemFactory(kind=GenericReferenceItemKind.FEE, value="gratuit", label="Gratuit")
-        public = GenericReferenceItemFactory(kind=GenericReferenceItemKind.PUBLIC, value="adultes", label="Adultes")
-        reception = GenericReferenceItemFactory(
-            kind=GenericReferenceItemKind.RECEPTION, value="en-presentiel", label="En présentiel"
-        )
-        thematic = GenericReferenceItemFactory(
-            kind=GenericReferenceItemKind.THEMATIC,
-            value="logement-hebergement--louer-un-logement",
-            label="Louer un logement",
-        )
-        mobilization = GenericReferenceItemFactory(
-            kind=GenericReferenceItemKind.MOBILIZATION, value="telephonique", label="Par téléphone"
-        )
-        mobilization_public = GenericReferenceItemFactory(
-            kind=GenericReferenceItemKind.MOBILIZATION_PUBLIC,
-            value="professionnels",
-            label="Professionnels",
-        )
-
         Region.objects.create(code="53", name="Bretagne")
         Department.objects.create(code="56", name="Morbihan", region="53")
         eligibility_zones = [
@@ -529,9 +493,9 @@ class TestServices:
             name="Service complet",
             updated_on="2025-06-01",
             description="## Description complète\n\nAvec du **markdown**.",
-            source=source,
+            source="dora",
             source_link="https://dora.inclusion.gouv.fr/services/test",
-            fee=fee,
+            fee="gratuit",
             fee_details="Sous conditions de ressources.",
             publics_details="Toute personne majeure.",
             mobilizations_details="Contacter le service par téléphone.",
@@ -548,8 +512,8 @@ class TestServices:
             structure__uid="test-structure-full-uid",
             structure__name="Structure complète",
             structure__updated_on="2025-06-01",
+            funding_labels=["France Travail", "Conseil départemental"],
             extra={
-                "funding_labels": ["France Travail", "Conseil départemental"],
                 "forms": [
                     {
                         "name": "dossier-inscription.pdf",
@@ -565,14 +529,12 @@ class TestServices:
                     },
                 ],
             },
-            thematics=[],
-            receptions=[],
+            publics=["jeunes"],
+            receptions=["en-presentiel"],
+            thematics=["logement-hebergement--louer-un-logement"],
+            mobilizations=["telephoner"],
+            mobilization_publics=["professionnels"],
         )
-        service.publics.add(public)
-        service.receptions.add(reception)
-        service.thematics.add(thematic)
-        service.mobilizations.add(mobilization)
-        service.mobilization_publics.add(mobilization_public)
 
         s3_urls = [
             "https://s3.example.com/dossier-inscription.pdf?token=aaa",
@@ -598,11 +560,11 @@ class TestServices:
 
     def test_detail_response_delay_shown_only_for_internal_orientation_form(self, client, settings):
         label = "Réponse au formulaire"
-        settings.NON_ORIENTABLE_DI_SOURCES = ["blacklisted-source"]
+        settings.NON_ORIENTABLE_DI_SOURCES = ["soliguide"]
         client.force_login(PrescriberFactory())
         shown = ServiceFactory(average_orientation_response_delay_days=3)
         hidden_source = ServiceFactory(
-            source__value="blacklisted-source",
+            source="soliguide",
             average_orientation_response_delay_days=3,
         )
         hidden_link = ServiceFactory(
@@ -634,19 +596,14 @@ class TestServices:
 
     def test_detail_mobilization_link_in_modes(self, client):
         user = PrescriberFactory()
-        mobilization = GenericReferenceItemFactory(
-            kind=GenericReferenceItemKind.MOBILIZATION,
-            value="utiliser-lien-mobilisation",
-            label="Utiliser le lien de mobilisation",
-        )
         external_link = "https://example.com/mobilisation"
         service = ServiceFactory(
             uid="test-mobilization-link-uid",
             updated_on="2025-01-15",
             lien_mobilisation=external_link,
             structure__updated_on="2025-01-15",
+            mobilizations=["utiliser-lien-mobilisation"],
         )
-        service.mobilizations.add(mobilization)
         client.force_login(user)
         response = client.get(self.get_service_url(service))
         assertContains(response, f'href="{external_link}"')
@@ -656,19 +613,14 @@ class TestServices:
         assert mobilization_link["data-emplois-mobilization-kind"] == "service_ext_link"
 
     def test_detail_mobilization_link_clickable_without_authentication(self, client):
-        mobilization = GenericReferenceItemFactory(
-            kind=GenericReferenceItemKind.MOBILIZATION,
-            value="utiliser-lien-mobilisation",
-            label="Utiliser le lien de mobilisation",
-        )
         external_link = "https://example.com/mobilisation"
         service = ServiceFactory(
             uid="test-mobilization-link-private-uid",
             updated_on="2025-01-15",
             lien_mobilisation=external_link,
             structure__updated_on="2025-01-15",
+            mobilizations=["utiliser-lien-mobilisation"],
         )
-        service.mobilizations.add(mobilization)
         response = client.get(self.get_service_url(service))
         mobilization_modes = (
             parse_response_to_soup(response, "main").find("small", string="Mode de mobilisation").find_next("strong")
@@ -808,13 +760,13 @@ class TestServices:
 
     def test_detail_non_orientable_di_sources(self, client, settings):
         user = PrescriberFactory()
-        blacklisted_source = "blacklisted-source"
+        blacklisted_source = "soliguide"
         settings.NON_ORIENTABLE_DI_SOURCES = [blacklisted_source]
         service = ServiceFactory(
             uid="test-orientable-uid",
             name="Service non orientable",
             updated_on="2025-01-15",
-            source__value=blacklisted_source,
+            source=blacklisted_source,
             contact_full_name="",
             contact_email="",
             contact_phone="",
@@ -826,13 +778,13 @@ class TestServices:
 
     def test_detail_dora_service_with_no_contact_info_has_missing_contact_label(self, client, settings):
         user = PrescriberFactory()
-        blacklisted_source = "blacklisted-source"
+        blacklisted_source = "soliguide"
         settings.NON_ORIENTABLE_DI_SOURCES = [blacklisted_source]
         service = ServiceFactory(
             uid="test-orientable-uid",
             name="Service non orientable",
             updated_on="2025-01-15",
-            source__value="dora",
+            source="dora",
             contact_full_name="",
             contact_email="",
             contact_phone="",
@@ -850,7 +802,7 @@ class TestServices:
             uid="test-dora-no-link-uid",
             name="Service DORA sans lien de mobilisation",
             updated_on="2025-01-15",
-            source__value="dora",
+            source="dora",
             lien_mobilisation="",
             contact_full_name="Contact démo",
             contact_email="contact@example.com",
@@ -895,7 +847,7 @@ class TestServices:
 
     def test_detail_non_orientable_di_sources_with_external_link(self, client, settings):
         user = PrescriberFactory()
-        blacklisted_source = "blacklisted-source"
+        blacklisted_source = "soliguide"
         settings.NON_ORIENTABLE_DI_SOURCES = [blacklisted_source]
         external_link = "https://test.example.com"
         service = ServiceFactory(
@@ -903,7 +855,7 @@ class TestServices:
             name="Service non orientable",
             updated_on="2025-01-15",
             lien_mobilisation=external_link,
-            source__value=blacklisted_source,
+            source=blacklisted_source,
         )
         client.force_login(user)
         response = client.get(self.get_service_url(service))
@@ -1032,7 +984,7 @@ class TestServices:
         user = PrescriberFactory()
         service_with_link = ServiceFactory(
             uid="test-with-link-uid",
-            source__value="dora",
+            source="dora",
             source_link="https://dora.inclusion.gouv.fr/services/test",
             updated_on="2025-01-15",
             structure__uid="test-structure-with-link-uid",
@@ -1132,63 +1084,44 @@ class TestServices:
         assert self.format_categories(service) == []
 
     def test_format_categories_single_thematic(self):
-        thematic = GenericReferenceItemFactory(
-            kind=GenericReferenceItemKind.THEMATIC,
-            value="choisir-un-metier--explorer-des-metiers",
-            label="Explorer des métiers",
-        )
         service = ServiceFactory(
             uid="test-categories-uid",
             updated_on="2025-01-15",
             structure__uid="test-structure-categories-uid",
             structure__updated_on="2025-01-15",
-            thematics=[thematic],
+            thematics=["choisir-un-metier--confirmer-son-choix-de-metier"],
         )
-        assert self.format_categories(service) == [("Choisir un métier", "Explorer des métiers")]
+        assert self.format_categories(service) == [("Choisir un métier", "Confirmer son choix de métier")]
 
     def test_format_categories_multiple_categories(self):
-        thematic_a = GenericReferenceItemFactory(
-            kind=GenericReferenceItemKind.THEMATIC,
-            value="choisir-un-metier--explorer-des-metiers",
-            label="Explorer des métiers",
-        )
-        thematic_b = GenericReferenceItemFactory(
-            kind=GenericReferenceItemKind.THEMATIC,
-            value="creer-une-entreprise--definir-son-projet",
-            label="Définir son projet",
-        )
         service = ServiceFactory(
             uid="test-categories-uid",
             updated_on="2025-01-15",
             structure__uid="test-structure-categories-uid",
             structure__updated_on="2025-01-15",
-            thematics=[thematic_a, thematic_b],
+            thematics=[
+                "choisir-un-metier--confirmer-son-choix-de-metier",
+                "creer-une-entreprise--definir-son-projet-de-creation-dentreprise",
+            ],
         )
         assert self.format_categories(service) == [
-            ("Choisir un métier", "Explorer des métiers"),
-            ("Créer une entreprise", "Définir son projet"),
+            ("Choisir un métier", "Confirmer son choix de métier"),
+            ("Créer une entreprise", "Définir son projet de création d’entreprise"),
         ]
 
     def test_format_categories_groups_thematics_by_category(self):
-        thematic_a = GenericReferenceItemFactory(
-            kind=GenericReferenceItemKind.THEMATIC,
-            value="creer-une-entreprise--developper-son-entreprise",
-            label="Développer son entreprise",
-        )
-        thematic_b = GenericReferenceItemFactory(
-            kind=GenericReferenceItemKind.THEMATIC,
-            value="creer-une-entreprise--definir-son-projet",
-            label="Définir son projet",
-        )
         service = ServiceFactory(
             uid="test-categories-grouped-uid",
             updated_on="2025-01-15",
             structure__uid="test-structure-categories-grouped-uid",
             structure__updated_on="2025-01-15",
-            thematics=[thematic_a, thematic_b],
+            thematics=[
+                "creer-une-entreprise--developper-son-entreprise",
+                "creer-une-entreprise--definir-son-projet-de-creation-dentreprise",
+            ],
         )
         assert self.format_categories(service) == [
-            ("Créer une entreprise", "Définir son projet, Développer son entreprise"),
+            ("Créer une entreprise", "Définir son projet de création d’entreprise, Développer son entreprise"),
         ]
 
     @pytest.mark.parametrize(
@@ -1550,7 +1483,7 @@ class TestOrientationDetailsForSender:
             uid="source--service",
             name="S’hair vice",
             updated_on="2025-01-15",
-            source__value="dora",
+            source="dora",
             source__label="Dora",
             source_link="https://domain.fake/services/test-service-uid",
             access_conditions_di="Avoir plus de 18 ans\nRésider en France",
@@ -1594,7 +1527,7 @@ class TestOrientationDetailsForSender:
             uid="source--service",
             name="S’hair vice",
             updated_on="2025-01-15",
-            source__value="other",
+            source="soliguide",
             source__label="Other",
             access_conditions_di="Être orienté par un prescripteur\nAvoir 18 ans",
             structure__name="Gonflable",
@@ -1628,7 +1561,7 @@ class TestOrientationDetailsForSender:
             uid="test-service-full-uid",
             name="Service complet",
             updated_on="2025-06-01",
-            source__value="dora",
+            source="dora",
             access_conditions_di="Être orienté par un prescripteur.",
             mobilizations_details="Contacter le service par téléphone.",
             contact_email="contact@service.fr",
@@ -1765,7 +1698,7 @@ class TestOrientationDetailsForSender:
         service = ServiceFactory(
             uid="test-service-uid",
             name="Service complet",
-            source__value="dora",
+            source="dora",
             mobilizations_details="Contacter le service par téléphone.",
         )
 
@@ -1925,7 +1858,7 @@ class TestOrientationDetailsForServiceProvider:
             uid="source--service",
             name="S’hair vice",
             updated_on="2025-01-15",
-            source__value="dora",
+            source="dora",
             source__label="Dora",
             source_link="https://domain.fake/services/test-service-uid",
             access_conditions_di="Avoir plus de 18 ans\nRésider en France",
@@ -1963,7 +1896,7 @@ class TestOrientationDetailsForServiceProvider:
             uid="test-service-full-uid",
             name="Service complet",
             updated_on="2025-06-01",
-            source__value="dora",
+            source="dora",
             access_conditions_di="Être orienté par un prescripteur.",
             mobilizations_details="Contacter le service par téléphone.",
             contact_email="contact@service.fr",

@@ -6,7 +6,7 @@ import logging
 from collections import defaultdict
 from urllib.parse import urlsplit
 
-from data_inclusion.schema.v1.thematiques import Categorie
+from data_inclusion.schema.v1.thematiques import Categorie, Thematique
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.views import login_not_required
@@ -81,14 +81,11 @@ class StructureCardView(LoginNotRequiredMixin, ReadonlyViewMixin, TemplateView):
     def setup(self, request, structure_uid, *args, **kwargs):
         super().setup(request, *args, **kwargs)
         self.structure = get_object_or_404(
-            insertion_models.Structure.objects.select_related("source").prefetch_related(
+            insertion_models.Structure.objects.prefetch_related(
                 Prefetch(
                     "services",
-                    queryset=insertion_models.Service.objects.order_by("name")
-                    .select_related("kind")
-                    .prefetch_related("receptions"),
+                    queryset=insertion_models.Service.objects.order_by("name"),
                 ),
-                "reseaux_porteurs",
             ),
             uid=structure_uid,
         )
@@ -116,20 +113,7 @@ class StructureCardView(LoginNotRequiredMixin, ReadonlyViewMixin, TemplateView):
 
 class ServiceDetailView(LoginNotRequiredMixin, DetailView):
     model = insertion_models.Service
-    queryset = insertion_models.Service.objects.select_related(
-        "source",
-        "fee",
-        "kind",
-        "structure",
-        "structure__source",
-        "insee_city",
-    ).prefetch_related(
-        "thematics",
-        "publics",
-        Prefetch("receptions", queryset=insertion_models.GenericReferenceItem.objects.order_by("label")),
-        "mobilizations",
-        "mobilization_publics",
-    )
+    queryset = insertion_models.Service.objects.select_related("structure", "insee_city")
     slug_field = "uid"
     slug_url_kwarg = "service_uid"
     template_name = "insertion/service_card.html"
@@ -137,9 +121,9 @@ class ServiceDetailView(LoginNotRequiredMixin, DetailView):
 
     def format_categories(self) -> list[tuple[str, str]]:
         categories = defaultdict(list)
-        for thematic in self.object.thematics.all():
-            category = thematic.value.split("--")[0]
-            categories[Categorie(category).label].append(thematic.label)
+        for thematic in self.object.thematics:
+            category = thematic.split("--")[0]
+            categories[Categorie(category).label].append(Thematique(thematic).label)
         return [
             (category_label, ", ".join(sorted(categories[category_label])))
             for category_label in sorted(categories.keys())
@@ -325,7 +309,7 @@ class OrientationStep(enum.StrEnum):
 
 @readonly_view
 def start_orientation(request, service_uid):
-    service = get_object_or_404(insertion_models.Service.objects.select_related("source"), uid=service_uid)
+    service = get_object_or_404(insertion_models.Service, uid=service_uid)
     if service.is_orientable_via_external_link:
         return HttpResponseRedirect(reverse("insertion_views:service_detail", kwargs={"service_uid": service.uid}))
     if not service.is_orientable_via_internal_form:
@@ -377,7 +361,7 @@ class OrientationSelectJobSeekerView(ReadonlyViewMixin, FormView):
     def setup(self, request: HttpRequest, *args, service_uid: str, **kwargs) -> None:
         super().setup(request, *args, **kwargs)
         self.service = get_object_or_404(
-            insertion_models.Service.objects.select_related("kind", "source", "structure"),
+            insertion_models.Service.objects.select_related("structure"),
             uid=service_uid,
         )
         if request.GET.get("mtm_campaign") == "DORA":
@@ -426,9 +410,7 @@ class OrientationWizardView(WizardView):
 
     def setup_wizard(self):
         self.service = get_object_or_404(
-            insertion_models.Service.objects.select_related("kind", "structure", "fee", "source").prefetch_related(
-                "publics",
-            ),
+            insertion_models.Service.objects.select_related("structure"),
             uid=self.wizard_session.get("service_uid"),
         )
         if not self.service.is_orientable_via_internal_form:
@@ -686,7 +668,6 @@ def orientation_details_for_sender(request, orientation_id):
             "beneficiary__jobseeker_profile__birth_country",
             "service",
             "service__structure",
-            "service__source",
         ).prefetch_related("documents"),
         id=orientation_id,
         sender_prescriber_organization=sender_prescriber_organization,
@@ -719,7 +700,6 @@ def orientation_details_for_service_provider(request):
             "orientation__sender_company",
             "orientation__service",
             "orientation__service__structure",
-            "orientation__service__source",
         ).prefetch_related("orientation__documents"),
         id=request.GET.get("token"),
     )

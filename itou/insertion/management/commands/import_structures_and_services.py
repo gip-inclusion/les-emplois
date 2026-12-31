@@ -7,13 +7,7 @@ from itoutils.django.commands import dry_runnable
 
 from itou.cities.models import City
 from itou.common_apps.address.models import lat_lon_to_coords
-from itou.insertion.models import (
-    GenericReferenceItem,
-    GenericReferenceItemKind,
-    GenericReferenceItemSource,
-    Service,
-    Structure,
-)
+from itou.insertion.models import Service, Structure
 from itou.utils import constants as global_constants, diff
 from itou.utils.apis.data_inclusion import DataInclusionApiClient, DataInclusionApiItemsIterator
 from itou.utils.command import BaseCommand
@@ -21,7 +15,6 @@ from itou.utils.db import lock_timeout
 
 
 class ArgumentData(enum.StrEnum):
-    REFERENCES = "references"
     STRUCTURES = "structures"
     SERVICES = "services"
 
@@ -43,96 +36,6 @@ class Command(BaseCommand):
     @functools.cached_property
     def cities_by_code_insee(self):
         return City.objects.only("pk").in_bulk(field_name="code_insee")
-
-    @functools.lru_cache(maxsize=len(GenericReferenceItemSource) * len(GenericReferenceItemKind))
-    def reference_data_by_value(self, source, kind):
-        return (
-            GenericReferenceItem.objects.filter(source=source, kind=kind).distinct("value").in_bulk(field_name="value")
-        )
-
-    def get_reference_set_from_data(self, data, key, source, kind):
-        return [self.reference_data_by_value(source, kind)[value] for value in (data[key] or [])]
-
-    def import_data_inclusion_reference_data(self, client):
-        self.logger.info("Importing data·inclusion references data")
-        to_create = []
-
-        reference_data = [
-            (GenericReferenceItemKind.FEE, "frais"),
-            (GenericReferenceItemKind.MOBILIZATION, "modes-mobilisation"),
-            (GenericReferenceItemKind.MOBILIZATION_PUBLIC, "personnes-mobilisatrices"),
-            (GenericReferenceItemKind.NETWORK, "reseaux-porteurs"),
-            (GenericReferenceItemKind.PUBLIC, "publics"),
-            (GenericReferenceItemKind.RECEPTION, "modes-accueil"),
-            (GenericReferenceItemKind.SERVICE_KIND, "types-services"),
-            (GenericReferenceItemKind.THEMATIC, "thematiques"),
-        ]
-        for kind, api_kind in reference_data:
-            differ = diff.CollectionDiffer(
-                GenericReferenceItem.objects.filter(source=GenericReferenceItemSource.DATA_INCLUSION, kind=kind),
-                client.doc(api_kind),
-                "value",
-                {"label": "label", "description": "description"},
-            )
-            for diff_item in differ:
-                self.logger.info(diff_item.label())
-
-                if diff_item.kind is diff.DiffItemKind.ADDED:
-                    to_create.append(
-                        GenericReferenceItem(
-                            source=GenericReferenceItemSource.DATA_INCLUSION,
-                            kind=kind,
-                            value=diff_item.key[0],
-                            label=diff_item.data["label"].after,
-                            description=diff_item.data["description"].after,
-                        )
-                    )
-                elif diff_item.kind is diff.DiffItemKind.UPDATED:
-                    for current_item_attr, data_diff in diff_item.data.items():
-                        setattr(diff_item.current_item, current_item_attr, data_diff.after)
-                    diff_item.current_item.save(update_fields={*diff_item.data.keys(), "updated_at"})
-                elif diff_item.kind is diff.DiffItemKind.REMOVED:
-                    diff_item.current_item.delete()
-
-            self.logger.info(differ.summary_label())
-
-        GenericReferenceItem.objects.bulk_create(to_create)
-
-    def import_sources(self, client):
-        self.logger.info("Import sources")
-        to_create = []
-
-        differ = diff.CollectionDiffer(
-            GenericReferenceItem.objects.filter(
-                source=GenericReferenceItemSource.DATA_INCLUSION, kind=GenericReferenceItemKind.SOURCE
-            ),
-            client.sources(),
-            (["value"], ["slug"]),
-            watched_data={"label": "nom", "description": "description"},
-        )
-        for diff_item in differ:
-            self.logger.info(diff_item.label())
-
-            if diff_item.kind is diff.DiffItemKind.ADDED:
-                to_create.append(
-                    GenericReferenceItem(
-                        source=GenericReferenceItemSource.DATA_INCLUSION,
-                        kind=GenericReferenceItemKind.SOURCE,
-                        value=diff_item.comparative_item["slug"],
-                        label=diff_item.comparative_item["nom"],
-                        description=diff_item.comparative_item["description"],
-                    )
-                )
-            elif diff_item.kind is diff.DiffItemKind.UPDATED:
-                for current_item_attr, data_diff in diff_item.data.items():
-                    setattr(diff_item.current_item, current_item_attr, data_diff.after)
-                diff_item.current_item.save(update_fields={*diff_item.data.keys(), "updated_at"})
-            elif diff_item.kind is diff.DiffItemKind.REMOVED:
-                diff_item.current_item.delete()
-
-        self.logger.info(differ.summary_label())
-
-        GenericReferenceItem.objects.bulk_create(to_create)
 
     def _void_if_max_len(self, obj, field_name, replace_with=""):
         field_value_length = len(getattr(obj, field_name))
@@ -164,9 +67,7 @@ class Command(BaseCommand):
     def _fill_structure_from_api_data(self, structure, data):
         structure.uid = data["id"]
 
-        structure.source = self.reference_data_by_value(
-            GenericReferenceItemSource.DATA_INCLUSION, GenericReferenceItemKind.SOURCE
-        )[data["source"]]
+        structure.source = data["source"]
         structure.source_link = data["lien_source"] or ""
         self._void_if_max_len(structure, "source_link")
 
@@ -188,6 +89,8 @@ class Command(BaseCommand):
         self._void_if_max_len(structure, "accessibilite_lieu")
 
         self._fill_geolocation_from_api_data(structure, data)
+
+        structure.reseaux_porteurs = data["reseaux_porteurs"] or []
 
         structure.updated_on = data["date_maj"]
 
@@ -216,16 +119,6 @@ class Command(BaseCommand):
                 structure = Structure()
             self._fill_structure_from_api_data(structure, diff_item.comparative_item)
             structure.save()
-            networks = self.get_reference_set_from_data(
-                diff_item.comparative_item,
-                "reseaux_porteurs",
-                GenericReferenceItemSource.DATA_INCLUSION,
-                GenericReferenceItemKind.NETWORK,
-            )
-            if diff_item.kind is diff.DiffItemKind.ADDED:
-                structure.reseaux_porteurs.add(*networks)
-            else:
-                structure.reseaux_porteurs.set(networks)
 
         Structure.include_inactive.filter(is_active=True, uid__in=removed_uids).update(is_active=False)
         Structure.include_inactive.filter(is_active=False).exclude(uid__in=removed_uids).update(is_active=True)
@@ -233,13 +126,10 @@ class Command(BaseCommand):
         self.logger.info(differ.summary_label())
 
     def _fill_and_save_service_from_api_data(self, obj, data, structures):
-        service, is_creation = (obj, False) if obj is not None else (Service(), True)
-        # Fill non ManyToManyField
+        service = obj or Service()
         service.uid = data["id"]
 
-        service.source = self.reference_data_by_value(
-            GenericReferenceItemSource.DATA_INCLUSION, GenericReferenceItemKind.SOURCE
-        )[data["source"]]
+        service.source = data["source"]
         service.source_link = data["lien_source"] or ""
         self._void_if_max_len(service, "source_link")
 
@@ -256,27 +146,25 @@ class Command(BaseCommand):
 
         service.description = data["description"] or ""
 
-        service.kind = self.reference_data_by_value(
-            GenericReferenceItemSource.DATA_INCLUSION, GenericReferenceItemKind.SERVICE_KIND
-        ).get(data["type"])
+        service.kind = data["type"] or ""
+        service.thematics = data["thematiques"] or []
 
-        service.fee = self.reference_data_by_value(
-            GenericReferenceItemSource.DATA_INCLUSION, GenericReferenceItemKind.FEE
-        ).get(data["frais"])
+        service.fee = data["frais"] or ""
         service.fee_details = data["frais_precisions"] or ""
 
-        service.publics_details = data["publics_precisions"] or ""  # service.public is a ManyToManyField
+        service.publics = data["publics"] or []
+        service.publics_details = data["publics_precisions"] or ""
 
         service.access_conditions_di = data["conditions_acces"] or ""
 
         service.eligibility_zones = data["zone_eligibilite"] or []
+        service.receptions = data["modes_accueil"] or []
 
+        service.mobilizations = data["modes_mobilisation"] or []
+        service.mobilizations_details = data["mobilisation_precisions"] or ""
         service.lien_mobilisation = data["lien_mobilisation"] or ""
         self._void_if_max_len(service, "lien_mobilisation")
-
-        service.mobilizations_details = (
-            data["mobilisation_precisions"] or ""
-        )  # service.mobilizations is a ManyToManyField
+        service.mobilization_publics = data["mobilisable_par"] or []
 
         service.opening_hours = data["horaires_accueil"] or ""
 
@@ -296,27 +184,12 @@ class Command(BaseCommand):
 
         # Producer-specific blob; see Service.extra for the expected DORA shape.
         service.extra = extra
+        service.funding_labels = extra.get("funding_labels") or []
 
         service.updated_on = data["date_maj"]
         service.score_qualite = data["score_qualite"]
 
-        service.save()  # Save to have a PK for ManyToManyField fields
-
-        # .add() on creation avoids the extra SELECT that .set() does to diff existing rows.
-        related_fields = [
-            ("thematics", "thematiques", GenericReferenceItemKind.THEMATIC),
-            ("publics", "publics", GenericReferenceItemKind.PUBLIC),
-            ("receptions", "modes_accueil", GenericReferenceItemKind.RECEPTION),
-            ("mobilizations", "modes_mobilisation", GenericReferenceItemKind.MOBILIZATION),
-            ("mobilization_publics", "mobilisable_par", GenericReferenceItemKind.MOBILIZATION_PUBLIC),
-        ]
-        for attr, key, kind in related_fields:
-            objs = self.get_reference_set_from_data(data, key, GenericReferenceItemSource.DATA_INCLUSION, kind)
-            relation = getattr(service, attr)
-            if is_creation:
-                relation.add(*objs)
-            else:
-                relation.set(objs)
+        service.save()
 
     def import_services(self, di_client, sources, *, force_update=False):
         self.logger.info("Importing services")
@@ -360,15 +233,10 @@ class Command(BaseCommand):
                 settings.API_DATA_INCLUSION_TOKEN,
             ) as di_client,
         ):
-            if ArgumentData.REFERENCES in data:
-                self.import_data_inclusion_reference_data(di_client)
-                self.import_sources(di_client)
-
-            if ArgumentData.STRUCTURES in data or ArgumentData.SERVICES in data:
-                # `emplois-de-linclusion` is omitted, we already have the structures locally and no services yet.
-                sources_except_emplois = sorted(
-                    source["slug"] for source in di_client.sources() if source["slug"] != "emplois-de-linclusion"
-                )
+            # `emplois-de-linclusion` is omitted, we already have the structures locally and no services yet.
+            sources_except_emplois = sorted(
+                source["slug"] for source in di_client.sources() if source["slug"] != "emplois-de-linclusion"
+            )
 
             if ArgumentData.STRUCTURES in data:
                 self.import_structures(di_client, sources_except_emplois, force_update=force_update)

@@ -10,7 +10,8 @@
         <i class="ri-hand-heart-line" aria-hidden="true"></i>
         <div>
             {% if service.kind %}
-                <span data-bs-toggle="tooltip" data-bs-title="{{ service.kind.label }}">{{ service.kind.label }}</span>
+                <span data-bs-toggle="tooltip"
+                      data-bs-title="{{ service.kind_display }}">{{ service.kind_display }}</span>
             {% endif %}
             <span class="d-block h3">{{ service.name }}</span>
         </div>

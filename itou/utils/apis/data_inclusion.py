@@ -83,6 +83,3 @@ class DataInclusionApiClient:
 
     def structures(self, **params) -> DataInclusionApiPaginatedResponse:
         return DataInclusionApiPaginatedResponse(**self._request("/structures", params).json())
-
-    def doc(self, kind, **params) -> list[dict]:
-        return self._request(f"/doc/{kind}", params).json()

@@ -16,10 +16,10 @@
       "phone": "0100000000",
       "post_code": "34000",
       "reseaux_porteurs": [
-        14
+        "agefiph"
       ],
       "siret": "",
-      "source": 229,
+      "source": "agefiph",
       "source_link": "https://www.agefiph.fr/occitanie",
       "uid": "agefiph--52c4c68b-33d3-4ff1-916c-28c835025597",
       "updated_on": "2026-09-09",
@@ -45,10 +45,10 @@
       "phone": "0100000000",
       "post_code": "25200",
       "reseaux_porteurs": [
-        99
+        "reseau-app"
       ],
       "siret": "37931209300014",
-      "source": 231,
+      "source": "dora",
       "source_link": "https://dora.inclusion.gouv.fr/structures/ctre-formation-appre",
       "uid": "dora--30192856-1587-4bc8-b420-e491e13c70e2",
       "updated_on": "2025-02-17",
@@ -74,11 +74,11 @@
       "phone": "0100000000",
       "post_code": "64160",
       "reseaux_porteurs": [
-        16,
-        88
+        "aidants-connect",
+        "mobin"
       ],
       "siret": "43183636000039",
-      "source": 231,
+      "source": "dora",
       "source_link": "https://dora.inclusion.gouv.fr/structures/association-transiti",
       "uid": "dora--90182e56-e5d8-4d14-9c63-c28e8c7216be",
       "updated_on": "2023-05-03",
@@ -105,7 +105,7 @@
       "post_code": "63100",
       "reseaux_porteurs": [],
       "siret": "83501285700016",
-      "source": 231,
+      "source": "dora",
       "source_link": "https://dora.inclusion.gouv.fr/structures/adrec",
       "uid": "dora--d92a999c-93aa-4a53-b184-cef273cdd351",
       "updated_on": "2026-04-23",
@@ -131,10 +131,10 @@
       "phone": "0100000000",
       "post_code": "34000",
       "reseaux_porteurs": [
-        12
+        "adie"
       ],
       "siret": "35221687302944",
-      "source": 231,
+      "source": "dora",
       "source_link": "https://dora.inclusion.gouv.fr/structures/ass-pour-droit-a-l-i-sfka",
       "uid": "dora--e93c19c7-48d7-4933-9c80-8aecca3c5343",
       "updated_on": "2024-01-02",
@@ -160,12 +160,12 @@
       "phone": "",
       "post_code": "64000",
       "reseaux_porteurs": [
-        16,
-        39,
-        69
+        "aidants-connect",
+        "conseillers-numeriques",
+        "france-service"
       ],
       "siret": "20006725400017",
-      "source": 231,
+      "source": "dora",
       "source_link": "https://dora.inclusion.gouv.fr/structures/ca-pau-bearn-pyrenee",
       "uid": "dora--ec3081a5-59e7-4656-b0dc-c310e8ffc3eb",
       "updated_on": "2022-01-21",
@@ -192,7 +192,7 @@
       "post_code": "75008",
       "reseaux_porteurs": [],
       "siret": "88783287100016",
-      "source": 231,
+      "source": "dora",
       "source_link": "https://dora.inclusion.gouv.fr/structures/ecloson",
       "uid": "dora--f61505c3-ea07-4a21-8bd3-eb4151516670",
       "updated_on": "2026-04-03",
@@ -218,10 +218,10 @@
       "phone": "0100000000",
       "post_code": "64121",
       "reseaux_porteurs": [
-        39
+        "conseillers-numeriques"
       ],
       "siret": "",
-      "source": 235,
+      "source": "mediation-numerique",
       "source_link": "https://cartographie.societenumerique.gouv.fr/cartographie/Coop-num%C3%A9rique_32e65fb4-ac9a-49c9-9c8a-b267006fdc25__dora_dora--0c1f1dd9-f5e9-47d7-ac74-56067ad00ba2/details",
       "uid": "mediation-numerique--Coop-numérique_32e65fb4-ac9a-49c9-9c8a-b267006fdc25__dora_dora--0c1f1dd9-f5e9-47d7-ac74-56067ad00ba2",
       "updated_on": "2026-07-07",
@@ -247,10 +247,10 @@
       "phone": "0100000000",
       "post_code": "34070",
       "reseaux_porteurs": [
-        39
+        "conseillers-numeriques"
       ],
       "siret": "",
-      "source": 235,
+      "source": "mediation-numerique",
       "source_link": "https://cartographie.societenumerique.gouv.fr/cartographie/Coop-num%C3%A9rique_41706857-c31b-435e-8ea9-122f56ac2c5c/details",
       "uid": "mediation-numerique--Coop-numérique_41706857-c31b-435e-8ea9-122f56ac2c5c",
       "updated_on": "2026-07-07",
@@ -276,10 +276,10 @@
       "phone": "0100000000",
       "post_code": "33100",
       "reseaux_porteurs": [
-        14
+        "agefiph"
       ],
       "siret": "",
-      "source": 229,
+      "source": "agefiph",
       "source_link": "https://www.agefiph.fr/nouvelle-aquitaine",
       "uid": "agefiph--1cf38c63-1c5d-49d9-9a39-819376029870",
       "updated_on": "2026-08-26",
@@ -306,7 +306,7 @@
       "post_code": "33300",
       "reseaux_porteurs": [],
       "siret": "92457340500025",
-      "source": 231,
+      "source": "dora",
       "source_link": "https://dora.inclusion.gouv.fr/structures/la-fourmiliere-du-gr",
       "uid": "dora--041d0006-2186-4b1e-8d37-b90ab25c6360",
       "updated_on": "2026-06-12",
@@ -332,10 +332,10 @@
       "phone": "",
       "post_code": "57070",
       "reseaux_porteurs": [
-        31
+        "chrs"
       ],
       "siret": "77561872100143",
-      "source": 231,
+      "source": "dora",
       "source_link": "https://dora.inclusion.gouv.fr/structures/ass-dinformation-et-",
       "uid": "dora--1a9ca1a1-3652-4da9-8aac-10b23ebcc80f",
       "updated_on": "2025-09-10",
@@ -361,11 +361,11 @@
       "phone": "",
       "post_code": "57420",
       "reseaux_porteurs": [
-        13,
-        69
+        "afpa",
+        "france-service"
       ],
       "siret": "20003990700056",
-      "source": 231,
+      "source": "dora",
       "source_link": "https://dora.inclusion.gouv.fr/structures/cc-du-sud-messin",
       "uid": "dora--82f0d3d7-77b7-44a4-bae8-eda77d4cc8d6",
       "updated_on": "2024-07-12",
@@ -392,7 +392,7 @@
       "post_code": "33100",
       "reseaux_porteurs": [],
       "siret": "42440458000070",
-      "source": 231,
+      "source": "dora",
       "source_link": "https://dora.inclusion.gouv.fr/structures/aim-actions-inter-me",
       "uid": "dora--9daace6e-9c34-4b24-bdf8-ce64ff4b3f5b",
       "updated_on": "2024-07-03",
@@ -418,10 +418,10 @@
       "phone": "0100000000",
       "post_code": "57070",
       "reseaux_porteurs": [
-        12
+        "adie"
       ],
       "siret": "35221687301490",
-      "source": 231,
+      "source": "dora",
       "source_link": "https://dora.inclusion.gouv.fr/structures/ass-pour-droit-a-l-i-rdkx",
       "uid": "dora--bf735f42-682b-4a3c-b1b2-f8a0995379c1",
       "updated_on": "2026-08-20",
@@ -447,12 +447,12 @@
       "phone": "0100000000",
       "post_code": "33000",
       "reseaux_porteurs": [
-        19,
-        53,
-        99
+        "apprentis-dauteuil",
+        "ecoles-de-la-deuxieme-chance",
+        "reseau-app"
       ],
       "siret": "30016423300052",
-      "source": 231,
+      "source": "dora",
       "source_link": "https://dora.inclusion.gouv.fr/structures/ass-formation-educat",
       "uid": "dora--dea00ed6-87de-4a57-9e53-f6cf2207cb3c",
       "updated_on": "2025-06-30",
@@ -478,10 +478,10 @@
       "phone": "0100000000",
       "post_code": "57570",
       "reseaux_porteurs": [
-        39
+        "conseillers-numeriques"
       ],
       "siret": "",
-      "source": 235,
+      "source": "mediation-numerique",
       "source_link": "https://cartographie.societenumerique.gouv.fr/cartographie/Coop-num%C3%A9rique_a01902e8-1e9d-493d-94b6-c9936dec6818/details",
       "uid": "mediation-numerique--Coop-numérique_a01902e8-1e9d-493d-94b6-c9936dec6818",
       "updated_on": "2026-07-06",

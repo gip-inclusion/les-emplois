@@ -56,7 +56,7 @@
                 {% if service.display_mobilization_modes %}
                     <span class="badge badge-xs rounded-pill bg-info">Mobilisation par : {{ service.display_mobilization_modes|join:' | ' }}</span>
                 {% endif %}
-                <span class="badge badge-xs rounded-pill bg-light text-primary">Source : {{ service.source.value }}, via data·inclusion</span>
+                <span class="badge badge-xs rounded-pill bg-light text-primary">Source : {{ service.source }}, via data·inclusion</span>
             </div>
         </div>
     {% empty %}

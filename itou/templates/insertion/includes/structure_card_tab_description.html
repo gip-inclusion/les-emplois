@@ -10,12 +10,12 @@
         <div class="c-box">
             <article>{{ structure.description|markdownify }}</article>
 
-            {% if structure.reseaux_porteurs.exists %}
+            {% if structure.reseaux_porteurs %}
                 <hr class="my-4">
-                <h3 class="mb-0">{{ structure.reseaux_porteurs.count|pluralizefr:"Réseau porteur,Réseaux porteurs" }}</h3>
+                <h3 class="mb-0">{{ structure.reseaux_porteurs|length|pluralizefr:"Réseau porteur,Réseaux porteurs" }}</h3>
                 <ul>
-                    {% for reseau in structure.reseaux_porteurs.all %}
-                        <li>{{ reseau }}</li>
+                    {% for reseau in structure.reseaux_porteurs_display %}
+                        <li>{{ reseau.label }}</li>
                     {% endfor %}
                 </ul>
             {% endif %}

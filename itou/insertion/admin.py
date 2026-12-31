@@ -12,7 +12,6 @@ from django.views.decorators.http import require_POST
 
 from itou.api.inbound_parsing.enums import InboundParsingKind
 from itou.insertion.models import (
-    GenericReferenceItem,
     MobilizationEmail,
     MobilizationEvent,
     Orientation,
@@ -37,15 +36,6 @@ class InsertionAdmin(ReadonlyMixin, ItouModelAdmin):
         return own_fields + list(self.extra_readonly_fields)
 
 
-@admin.register(GenericReferenceItem)
-class GenericReferenceItemAdmin(InsertionAdmin):
-    list_display = ["pk", "kind", "value", "label", "source", "updated_at"]
-    list_display_links = ["pk", "value"]
-    list_filter = ["source", "kind"]
-    ordering = ["kind", "value"]
-    search_fields = ["value", "label", "description"]
-
-
 class ServicesInline(ReadonlyMixin, ItouTabularInline):
     model = Service
     show_change_link = True
@@ -58,7 +48,6 @@ class StructureAdmin(InsertionAdmin):
     list_display = ["pk", "name", "siret", "source", "city", "services_count", "is_active", "updated_at"]
     list_display_links = ["pk", "name"]
     list_filter = ["source", "is_active"]
-    list_select_related = ["source"]
     show_full_result_count = False
     date_hierarchy = "updated_on"
     ordering = ["-updated_at", "-created_at"]
@@ -84,9 +73,7 @@ class StructureAdmin(InsertionAdmin):
             .annotate(count=Count("pk"))
             .values("count")
         )
-        return Structure.include_inactive.select_related(*self.list_select_related).annotate(
-            _services_count=Coalesce(Subquery(services_count), 0)
-        )
+        return Structure.include_inactive.annotate(_services_count=Coalesce(Subquery(services_count), 0))
 
     @admin.display(description="services", ordering="_services_count")
     def services_count(self, obj):
@@ -98,7 +85,7 @@ class ServiceAdmin(InsertionAdmin):
     list_display = ["pk", "name", "structure_link", "source", "kind", "city", "is_active", "updated_at"]
     list_display_links = ["pk", "name"]
     list_filter = ["source", "kind", "is_active"]
-    list_select_related = ["structure", "source", "kind"]
+    list_select_related = ["structure"]
     show_full_result_count = False
     date_hierarchy = "updated_on"
     ordering = ["-updated_at", "-created_at"]
@@ -118,6 +105,7 @@ class ServiceAdmin(InsertionAdmin):
                     "receptions",
                     "fee",
                     "fee_details",
+                    "funding_labels",
                 ]
             },
         ),

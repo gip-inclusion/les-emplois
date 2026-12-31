@@ -44,7 +44,7 @@ TABLE.add_columns(
             "name": "source",
             "type": "varchar",
             "comment": "source",
-            "fn": lambda o: o.structure.source.value,
+            "fn": lambda o: o.structure.source,
         },
         get_column_from_field(get_model_field(MobilizationEvent, "service_external_link"), name="external_link"),
         {

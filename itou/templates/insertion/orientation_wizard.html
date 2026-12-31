@@ -70,15 +70,15 @@
                                     {% component_alert content=fee_alert_content variant="info" extra_classes="mb-3 mb-md-4" %}
                                         {% fragment as fee_alert_content %}
                                             <p class="mb-0 h-100 d-flex align-items-center">
-                                                Frais à la charge de l'usager : {% if service.fee.value == "payant" %}Payant.{% if service.fee_details %} {{ service.fee_details|capfirst }}{% endif %}{% else %} {{ service.fee.label }}{% endif %}
+                                                Frais à la charge de l'usager : {% if service.fee == "payant" %}Payant.{% if service.fee_details %} {{ service.fee_details|capfirst }}{% endif %}{% else %} {{ service.fee_display }}{% endif %}
                                             </p>
                                         {% endfragment %}
                                     {% endcomponent_alert %}
                                 {% endif %}
-                                {% if service.publics.exists %}
+                                {% if service.publics %}
                                     <p class="fw-bold mb-2">Publics concernés par ce service</p>
                                     <ul class="mb-3 mb-md-4">
-                                        {% for public in service.publics.all %}
+                                        {% for public in service.publics_display %}
                                             <li>{{ public.label }}</li>
                                         {% endfor %}
                                     </ul>

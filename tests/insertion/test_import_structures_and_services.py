@@ -9,10 +9,10 @@ from itoutils.django.testing import assertSnapshotQueries
 from pytest_django.asserts import assertQuerySetEqual
 
 from itou.cities.models import City
-from itou.insertion.models import GenericReferenceItem, GenericReferenceItemKind, Service, Structure
+from itou.insertion.models import Service, Structure
 from itou.utils import constants as global_constants
 from itou.utils.apis.data_inclusion import DataInclusionApiItemsIterator, DataInclusionApiPaginatedResponse
-from tests.insertion.factories import GenericReferenceItemFactory, ServiceFactory, StructureFactory
+from tests.insertion.factories import ServiceFactory, StructureFactory
 from tests.utils.testing import check_and_filter_out_advisory_lock_messages
 
 
@@ -63,6 +63,10 @@ def test_full_import_wet_run(caplog, snapshot, apis_mocks):
     assert Service.objects.get(uid="dora--46f7ea19-c97b-4f45-90a9-027b44cad927").extra == {
         "funding_labels": ["France Travail", "Conseil départemental"],
     }
+    assert Service.objects.get(uid="dora--46f7ea19-c97b-4f45-90a9-027b44cad927").funding_labels == [
+        "France Travail",
+        "Conseil départemental",
+    ]
     assert Service.objects.get(uid="emplois-de-linclusion--null").extra == {}
     assert Service.objects.get(uid="emplois-de-linclusion--null").score_qualite == 0.25
 
@@ -89,23 +93,13 @@ def test_full_import_wet_run(caplog, snapshot, apis_mocks):
     )
     assert Service.objects.get(uid="mission-locale--with-mobilization-link").contact_email == "extra@email.com"
 
-    assertQuerySetEqual(
-        Service.objects.get(uid="mission-locale--with-mobilization-link").mobilizations.all(),
-        ["utiliser-lien-mobilisation"],
-        transform=attrgetter("value"),
-    )
-    assert not Service.objects.filter(source__value="dora").exclude(lien_mobilisation="").exists()
+    assert Service.objects.get(uid="mission-locale--with-mobilization-link").mobilizations == [
+        "utiliser-lien-mobilisation"
+    ]
+    assert not Service.objects.filter(source="dora").exclude(lien_mobilisation="").exists()
     assert Service.objects.get(uid="emplois-de-linclusion--null").lien_mobilisation == ""
 
-    assertQuerySetEqual(
-        Structure.objects.get(uid="mission-locale--with-mobilization-link").reseaux_porteurs.all(),
-        ["mission-locale"],
-        transform=attrgetter("value"),
-    )
-
-    assert set(GenericReferenceItem.objects.all().values_list("kind", flat=True)) == {
-        e.value for e in GenericReferenceItemKind
-    }
+    assert Structure.objects.get(uid="mission-locale--with-mobilization-link").reseaux_porteurs == ["mission-locale"]
 
     assert check_and_filter_out_advisory_lock_messages(caplog.messages[:-1]) == snapshot(name="logs")
     assert caplog.messages[-1].startswith(
@@ -118,7 +112,6 @@ def test_full_import_dry_run(caplog, snapshot, apis_mocks):
 
     assert Structure.objects.count() == 0
     assert Service.objects.count() == 0
-    assert GenericReferenceItem.objects.count() == 0
 
     assert check_and_filter_out_advisory_lock_messages(caplog.messages[:-1]) == snapshot(name="logs")
     assert caplog.messages[-1].startswith(
@@ -131,7 +124,6 @@ def test_full_import_idempotence(caplog, snapshot, apis_mocks):
     expected = {
         "Structure": Structure.objects.in_bulk(),
         "Service": Service.objects.in_bulk(),
-        "GenericReferenceItem": GenericReferenceItem.objects.in_bulk(),
     }
     caplog.clear()
 
@@ -139,7 +131,6 @@ def test_full_import_idempotence(caplog, snapshot, apis_mocks):
     assert {
         "Structure": Structure.objects.in_bulk(),
         "Service": Service.objects.in_bulk(),
-        "GenericReferenceItem": GenericReferenceItem.objects.in_bulk(),
     } == expected
 
     assert check_and_filter_out_advisory_lock_messages(caplog.messages[:-1]) == snapshot(name="logs")
@@ -198,9 +189,8 @@ def test_import_fills_structure_coordinates_and_insee_city(apis_mocks):
 
 
 def test_import_soft_deletes_structures_and_services_absent_from_api(apis_mocks):
-    source = GenericReferenceItemFactory(kind=GenericReferenceItemKind.SOURCE, value="dora")
-    structure = StructureFactory(uid="extra-structure", source=source)
-    ServiceFactory(uid="extra-service", structure=structure, source=source)
+    structure = StructureFactory(uid="extra-structure", source="dora")
+    ServiceFactory(uid="extra-service", structure=structure, source="dora")
 
     call_command("import_structures_and_services", wet_run=True)
 
@@ -243,9 +233,10 @@ def test_import_force_update(apis_mocks):
 
 
 def test_import_reactivates_reappearing_structures_and_services(apis_mocks):
-    source = GenericReferenceItemFactory(kind=GenericReferenceItemKind.SOURCE, value="mission-locale")
-    structure = StructureFactory(uid="mission-locale--with-mobilization-link", source=source)
-    service = ServiceFactory(uid="mission-locale--with-mobilization-link", structure=structure, source=source)
+    structure = StructureFactory(uid="mission-locale--with-mobilization-link", source="mission-locale")
+    service = ServiceFactory(
+        uid="mission-locale--with-mobilization-link", structure=structure, source="mission-locale"
+    )
     Structure.include_inactive.filter(pk=structure.pk).update(is_active=False)
     Service.include_inactive.filter(pk=service.pk).update(is_active=False)
 

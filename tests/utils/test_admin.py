@@ -137,22 +137,16 @@ def test_all_admin(admin_client, mocker, subtests, chunk):
         to_state=JobApplicationState.PROCESSING,
     )
     # Insertion App
-    source = insertion_models.GenericReferenceItem.objects.create(
-        source=insertion_models.GenericReferenceItemSource.DATA_INCLUSION,
-        kind=insertion_models.GenericReferenceItemKind.SOURCE,
-        value="dora",
-        label="DORA",
-    )
     structure = insertion_models.Structure.objects.create(
         uid="dora--structure-uid",
-        source=source,
+        source="dora",
         siret="12345678900012",
         name="Structure DORA",
         updated_on="2000-01-01",
     )
     insertion_models.Service.objects.create(
         uid="dora--service-uid",
-        source=source,
+        source="dora",
         structure=structure,
         name="Service DORA",
         description="Description service DORA",

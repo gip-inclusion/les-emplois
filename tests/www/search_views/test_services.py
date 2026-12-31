@@ -10,7 +10,6 @@ from itoutils.django.decoupage_administratif.models import Department
 from itoutils.django.testing import assertSnapshotQueries
 from pytest_django.asserts import assertContains, assertNotContains, assertQuerySetEqual
 
-from itou.insertion.enums import GenericReferenceItemKind
 from itou.insertion.models import Service, ServiceSearch
 from itou.insertion.search import THEMATIC_ALIASES
 from itou.www.search_views.forms import ServiceSearchForm
@@ -18,9 +17,6 @@ from tests.cities.factories import create_city_geispolsheim, create_city_vannes
 from tests.insertion.factories import (
     IN_PERSON_RECEPTION_VALUE,
     REMOTE_RECEPTION_VALUE,
-    GenericReferenceItemFactory,
-    InPersonReceptionFactory,
-    RemoteReceptionFactory,
     ServiceFactory,
 )
 from tests.users.factories import (
@@ -74,28 +70,28 @@ class TestSearchServices:
 
     def test_results_html(self, snapshot, client):
         vannes = create_city_vannes()
-        mixed = ServiceFactory(
+        ServiceFactory(
             uid="dora-presentiel",
             name="dora-presentiel",
             structure__name="Une structure",
-            source__value="dora",
+            source="dora",
             coordinates=vannes.coords,
             post_code="56000",
             city="Vannes",
             eligibility_zones=[],
+            receptions=["en-presentiel", "a-distance"],
         )
-        mixed.receptions.set([InPersonReceptionFactory(), RemoteReceptionFactory()])
-        remote_only = ServiceFactory(
+        ServiceFactory(
             uid="autre-distanciel",
             name="autre-distanciel",
             structure__name="Une structure",
-            source__value="autre",
+            source="soliguide",
             coordinates=vannes.coords,
             post_code="56000",
             city="Vannes",
             eligibility_zones=["france"],
+            receptions=["a-distance"],
         )
-        remote_only.receptions.set([RemoteReceptionFactory()])
         Service.include_inactive.update_search_index()
 
         response = client.get(
@@ -192,8 +188,9 @@ class TestSearchServices:
     def test_htmx_reload_for_filters(self, client, htmx_client):
         vannes = create_city_vannes()
         ServiceFactory(coordinates=vannes.coords, city="Vannes")
-        remote = ServiceFactory(coordinates=vannes.coords, city="Vannes", eligibility_zones=["france"])
-        remote.receptions.set([RemoteReceptionFactory()])
+        ServiceFactory(
+            coordinates=vannes.coords, city="Vannes", eligibility_zones=["france"], receptions=["a-distance"]
+        )
         Service.include_inactive.update_search_index()
 
         simulated_page = parse_response_to_soup(
@@ -255,11 +252,7 @@ class TestSearchServices:
 
     def test_categories_filter(self, client):
         vannes = create_city_vannes()
-        thematic_metier = GenericReferenceItemFactory(
-            kind=GenericReferenceItemKind.THEMATIC,
-            value="choisir-un-metier--confirmer-son-choix-de-metier",
-            label="Confirmer son choix de métier",
-        )
+        thematic_metier = "choisir-un-metier--confirmer-son-choix-de-metier"
         service_mobilite = ServiceFactory(coordinates=vannes.coords, city="Vannes")
         service_metier = ServiceFactory(
             coordinates=vannes.coords,
@@ -299,7 +292,7 @@ class TestSearchServices:
         FUNDING_LABEL_FILTER = "#services-funding-labels-filter"
         vannes = create_city_vannes()
 
-        unfunded = ServiceFactory(coordinates=vannes.coords, city="Vannes", extra={"funding_labels": None})
+        unfunded = ServiceFactory(coordinates=vannes.coords, city="Vannes", funding_labels=[])
         Service.include_inactive.update_search_index()
         params = {"loc": vannes.slug, "keyword": KEYWORD, "use_keyword": "on"}
         response = client.get(self.URL, params)
@@ -307,21 +300,21 @@ class TestSearchServices:
         assertNotContains(response, FUNDING_LABELS_FILTER_LABEL)
 
         savoie_service = ServiceFactory(
-            coordinates=vannes.coords, city="Vannes", extra={"funding_labels": [FUNDING_LABEL_SAVOIE]}
+            coordinates=vannes.coords, city="Vannes", funding_labels=[FUNDING_LABEL_SAVOIE]
         )
         savoie_essonne_service = ServiceFactory(
             coordinates=vannes.coords,
             city="Vannes",
-            extra={"funding_labels": [FUNDING_LABEL_SAVOIE, FUNDING_LABEL_ESSONNE]},
+            funding_labels=[FUNDING_LABEL_SAVOIE, FUNDING_LABEL_ESSONNE],
         )
         # Must not be part of the results (remote only).
         remote = ServiceFactory(
             coordinates=vannes.coords,
             city="Vannes",
             eligibility_zones=["france"],
-            extra={"funding_labels": [FUNDING_LABEL_VIENNE]},
+            funding_labels=[FUNDING_LABEL_VIENNE],
+            receptions=["a-distance"],
         )
-        remote.receptions.set([RemoteReceptionFactory()])
         Service.include_inactive.update_search_index()
 
         def available_choices(response):
@@ -368,13 +361,13 @@ class TestSearchServices:
     def test_htmx_reload_funding_labels_filter(self, client, htmx_client):
         vannes = create_city_vannes()
         ServiceFactory(coordinates=vannes.coords, city="Vannes")
-        remote = ServiceFactory(
+        ServiceFactory(
             coordinates=vannes.coords,
             city="Vannes",
             eligibility_zones=["france"],
-            extra={"funding_labels": [FUNDING_LABEL_VIENNE]},
+            funding_labels=[FUNDING_LABEL_VIENNE],
+            receptions=["a-distance"],
         )
-        remote.receptions.set([RemoteReceptionFactory()])
         Service.include_inactive.update_search_index()
 
         params = {"loc": vannes.slug, "keyword": KEYWORD, "use_keyword": "on"}
@@ -403,13 +396,13 @@ class TestSearchServices:
     def test_selected_funding_labels_absent_from_results_are_ignored(self, client):
         vannes = create_city_vannes()
         unfunded = ServiceFactory(coordinates=vannes.coords, city="Vannes")
-        remote = ServiceFactory(
+        ServiceFactory(
             coordinates=vannes.coords,
             city="Vannes",
             eligibility_zones=["france"],
-            extra={"funding_labels": [FUNDING_LABEL_VIENNE]},
+            funding_labels=[FUNDING_LABEL_VIENNE],
+            receptions=["a-distance"],
         )
-        remote.receptions.set([RemoteReceptionFactory()])
         Service.include_inactive.update_search_index()
         params = {"loc": vannes.slug, "keyword": KEYWORD, "use_keyword": "on", "reception": IN_PERSON_RECEPTION_VALUE}
 
@@ -422,7 +415,7 @@ class TestSearchServices:
 
         # Selected labels still appearing in the results remain applied.
         savoie_service = ServiceFactory(
-            coordinates=vannes.coords, city="Vannes", extra={"funding_labels": [FUNDING_LABEL_SAVOIE]}
+            coordinates=vannes.coords, city="Vannes", funding_labels=[FUNDING_LABEL_SAVOIE]
         )
         Service.include_inactive.update_search_index()
         response = client.get(self.URL, params | {"funding_labels": [FUNDING_LABEL_SAVOIE, FUNDING_LABEL_VIENNE]})
@@ -438,7 +431,7 @@ class TestSearchServices:
     def test_htmx_funding_labels_filter_not_swapped_when_only_funding_labels_change(self, client, htmx_client):
         FUNDING_LABEL_FILTER = "#services-funding-labels-filter"
         vannes = create_city_vannes()
-        ServiceFactory(coordinates=vannes.coords, city="Vannes", extra={"funding_labels": [FUNDING_LABEL_VIENNE]})
+        ServiceFactory(coordinates=vannes.coords, city="Vannes", funding_labels=[FUNDING_LABEL_VIENNE])
         Service.include_inactive.update_search_index()
         params = {"loc": vannes.slug, "keyword": KEYWORD, "use_keyword": "on", "reception": IN_PERSON_RECEPTION_VALUE}
 
@@ -463,8 +456,7 @@ class TestSearchServices:
     def test_search_city_only(self, client):
         vannes = create_city_vannes()
         in_person = ServiceFactory(coordinates=vannes.coords, city="Vannes")
-        remote = ServiceFactory(coordinates=vannes.coords, city="Vannes")
-        remote.receptions.set([RemoteReceptionFactory()])
+        remote = ServiceFactory(coordinates=vannes.coords, city="Vannes", receptions=["a-distance"])
         ServiceFactory()
         Service.include_inactive.update_search_index()
 
@@ -499,15 +491,12 @@ class TestSearchServices:
 
     def test_search_keyword_only(self, client):
         vannes = create_city_vannes()
-        thematic_metier = GenericReferenceItemFactory(
-            kind=GenericReferenceItemKind.THEMATIC,
-            value="choisir-un-metier--confirmer-son-choix-de-metier",
-            label="Confirmer son choix de métier",
-        )
+        thematic_metier = "choisir-un-metier--confirmer-son-choix-de-metier"
 
         in_person = ServiceFactory(coordinates=vannes.coords, city="Vannes", name=KEYWORD)
-        remote = ServiceFactory(coordinates=vannes.coords, city="Vannes", structure__name=KEYWORD)
-        remote.receptions.set([RemoteReceptionFactory()])
+        remote = ServiceFactory(
+            coordinates=vannes.coords, city="Vannes", structure__name=KEYWORD, receptions=["a-distance"]
+        )
         no_coords = ServiceFactory(city="", coordinates=None)  # thematic value contains KEYWORD
         ServiceFactory(thematics=[thematic_metier])
         Service.include_inactive.update_search_index()
@@ -585,11 +574,7 @@ class TestSearchServices:
     )
     def test_search_use_keyword_or_thematics(self, client, data, expected, unexpected):
         vannes = create_city_vannes()
-        thematic_formation = GenericReferenceItemFactory(
-            kind=GenericReferenceItemKind.THEMATIC,
-            value="se-former--trouver-sa-formation",
-            label="Trouver sa formation",
-        )
+        thematic_formation = "se-former--trouver-sa-formation"
 
         ServiceFactory(
             coordinates=vannes.coords,
@@ -799,7 +784,7 @@ class TestServiceSearchTracking:
             city="Vannes",
             insee_city=vannes,
             name=KEYWORD,
-            extra={"funding_labels": [FUNDING_LABEL_SAVOIE]},
+            funding_labels=[FUNDING_LABEL_SAVOIE],
         )
         Service.include_inactive.update_search_index()
 

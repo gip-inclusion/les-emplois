@@ -23,7 +23,6 @@ from itou.eligibility.enums import AdministrativeCriteriaKind
 from itou.files.models import File
 from itou.geo.utils import coords_to_geometry
 from itou.insertion.models import (
-    GenericReferenceItemKind,
     MobilizationEventKind,
     Orientation,
     OrientationProcessLink,
@@ -38,7 +37,6 @@ from itou.www.job_seekers_views.enums import JobSeekerSessionKinds
 from tests.companies.factories import CompanyFactory, CompanyMembershipFactory
 from tests.geo.factories import create_qpv
 from tests.insertion.factories import (
-    GenericReferenceItemFactory,
     MobilizationEventFactory,
     ServiceFactory,
 )
@@ -66,16 +64,6 @@ def test_orientation_wizard_happy_path(client, snapshot, mailoutbox):
         jobseeker_profile__pole_emploi_id="5555555A",
     )
     JobSeekerAssignmentFactory(job_seeker=job_seeker, professional=prescriber)
-    fee = GenericReferenceItemFactory(
-        kind=GenericReferenceItemKind.FEE,
-        value="payant",
-        label="20€",
-    )
-    public = GenericReferenceItemFactory(
-        kind=GenericReferenceItemKind.PUBLIC,
-        value="demandeur-emploi",
-        label="Demandeur d'emploi",
-    )
     service = ServiceFactory(
         uid="test-orientation-wizard-uid",
         name="Service orientation wizard",
@@ -84,12 +72,12 @@ def test_orientation_wizard_happy_path(client, snapshot, mailoutbox):
         structure__uid="test-structure-orientation-wizard-uid",
         structure__name="Structure orientation wizard",
         structure__updated_on="2025-01-15",
-        fee=fee,
+        fee="payant",
         fee_details="adhésion annuelle de 10€ à la MJC Champ Libre + frais de location",
         access_conditions_di="Résident **QPV / ZFRR**",
         contact_email="service.contact@email.fake",
+        publics=["demandeurs-emploi"],
     )
-    service.publics.add(public)
 
     select_job_seeker_url = reverse(
         "insertion_views:orientation_select_job_seeker",
@@ -286,10 +274,10 @@ def test_start_requires_login(client):
 @pytest.mark.parametrize("is_blacklisted, status_code", [(True, 404), (False, 302)])
 def test_start_with_non_orientable_di_sources(client, settings, is_blacklisted, status_code):
     prescriber = PrescriberFactory()
-    source_value = "source-name"
+    source_value = "soliguide"
     if is_blacklisted:
         settings.NON_ORIENTABLE_DI_SOURCES = [source_value]
-    service = ServiceFactory(source__value=source_value)
+    service = ServiceFactory(source=source_value)
     start_url = reverse("insertion_views:start_orientation", kwargs={"service_uid": service.uid})
     client.force_login(prescriber)
 
@@ -319,10 +307,10 @@ def test_start_without_mobilization_link_nor_contact_email_stops(client):
 
 def test_start_orientation_redirects_when_external_link_preferred(client, settings):
     prescriber = PrescriberFactory()
-    source_value = "blacklisted-source"
+    source_value = "soliguide"
     settings.NON_ORIENTABLE_DI_SOURCES = [source_value]
     service = ServiceFactory(
-        source__value=source_value,
+        source=source_value,
         lien_mobilisation="https://test.example.com",
     )
     assert service.is_orientable_via_external_link
@@ -337,10 +325,10 @@ def test_start_orientation_redirects_when_external_link_preferred(client, settin
 @pytest.mark.parametrize("is_blacklisted,status_code", [(True, 404), (False, 200)])
 def test_orientation_select_job_seeker_with_non_orientable_di_sources(client, settings, is_blacklisted, status_code):
     prescriber = PrescriberFactory()
-    source_value = "source-name"
+    source_value = "soliguide"
     if is_blacklisted:
         settings.NON_ORIENTABLE_DI_SOURCES = [source_value]
-    service = ServiceFactory(source__value=source_value)
+    service = ServiceFactory(source=source_value)
     select_url = reverse("insertion_views:orientation_select_job_seeker", kwargs={"service_uid": service.uid})
     client.force_login(prescriber)
 
@@ -352,7 +340,7 @@ def test_orientation_select_job_seeker_with_non_orientable_di_sources(client, se
 def test_orientation_select_job_seeker_redirects_when_external_link_preferred(client):
     prescriber = PrescriberFactory()
     service = ServiceFactory(
-        source__value="other",
+        source="soliguide",
         lien_mobilisation="https://test.example.com",
     )
     assert service.is_orientable_via_external_link

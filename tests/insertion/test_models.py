@@ -107,16 +107,14 @@ def test_address_on_one_line_incomplete_returns_none(address_kwargs):
         ("contact@example.com", "", [], True),
         ("", "", [], False),
         ("", "https://ext.link", [], False),
-        ("", "", ["blacklisted-source"], False),
-        ("", "https://ext.link", ["blacklisted-source"], False),
-        ("contact@example.com", "https://ext.link", ["blacklisted-source"], False),
+        ("", "", ["soliguide"], False),
+        ("", "https://ext.link", ["soliguide"], False),
+        ("contact@example.com", "https://ext.link", ["soliguide"], False),
     ],
 )
 def test_is_orientable_via_internal_form(contact_email, lien_mobilisation, non_orientable_sources, expected, settings):
     settings.NON_ORIENTABLE_DI_SOURCES = non_orientable_sources
-    service = ServiceFactory(
-        contact_email=contact_email, lien_mobilisation=lien_mobilisation, source__value="blacklisted-source"
-    )
+    service = ServiceFactory(contact_email=contact_email, lien_mobilisation=lien_mobilisation, source="soliguide")
 
     assert service.is_orientable_via_internal_form is expected
 
@@ -171,10 +169,34 @@ def test_has_internal_mobilization_link(lien_mobilisation, expected):
 def test_dora_service_is_orientable_if_it_has_an_internal_link_and_contact_email(
     lien_mobilisation, contact_email, expected
 ):
-    service = ServiceFactory(source__value="dora", lien_mobilisation=lien_mobilisation, contact_email=contact_email)
+    service = ServiceFactory(source="dora", lien_mobilisation=lien_mobilisation, contact_email=contact_email)
 
     assert service.is_dora
     assert service.is_orientable_via_internal_form is expected
+
+
+@pytest.mark.parametrize("values", [{"source": "unknown"}, {"reseaux_porteurs": ["agefiph", "unknown"]}])
+def test_structure_rejects_values_unknown_to_data_inclusion(values):
+    with pytest.raises(IntegrityError):
+        StructureFactory(**values)
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        {"source": "unknown"},
+        {"kind": "unknown"},
+        {"fee": "unknown"},
+        {"thematics": ["sante--acces-aux-soins", "unknown"]},
+        {"publics": ["unknown"]},
+        {"receptions": ["unknown"]},
+        {"mobilizations": ["unknown"]},
+        {"mobilization_publics": ["unknown"]},
+    ],
+)
+def test_service_rejects_values_unknown_to_data_inclusion(values):
+    with pytest.raises(IntegrityError):
+        ServiceFactory(**values)
 
 
 def test_lien_mobilisation_must_be_url():
@@ -217,7 +239,7 @@ def test_display_mobilization_modes(
     )
 
     if is_from_non_orientation_di_source:
-        settings.NON_ORIENTABLE_DI_SOURCES = [service.source.value]
+        settings.NON_ORIENTABLE_DI_SOURCES = [service.source]
 
     assert service.display_mobilization_modes == expected
 

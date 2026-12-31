@@ -710,7 +710,7 @@ class Command(BaseCommand):
             store_df(df=df, table_name=table_name, schema="raw_emplois")
 
     def populate_services(self):
-        queryset = Service.include_inactive.all().select_related("structure", "source", "insee_city")
+        queryset = Service.include_inactive.all().select_related("structure", "insee_city")
         metabase_db.populate_table(services.TABLE, batch_size=100_000, querysets=[queryset], schema="raw_emplois")
 
     def populate_services_searches(self):
@@ -735,9 +735,7 @@ class Command(BaseCommand):
         )
 
     def populate_mobilization_events(self):
-        queryset = MobilizationEvent.objects.all().select_related(
-            "user", "structure", "service", "structure__source", "orientation"
-        )
+        queryset = MobilizationEvent.objects.all().select_related("user", "structure", "service", "orientation")
         metabase_db.populate_table(
             mobilization_events.TABLE, batch_size=100_000, querysets=[queryset], schema="raw_emplois"
         )
