@@ -374,9 +374,28 @@ class ChooseFieldsToTransfer(forms.Form):
         widget=forms.CheckboxSelectMultiple(),
     )
 
-    def __init__(self, *args, fields_choices, **kwargs):
+    def __init__(self, *args, fields_choices, transfer_data=None, to_user=None, **kwargs):
         super().__init__(*args, **kwargs)
+        self.transfer_data = transfer_data
+        self.to_user = to_user
         self.fields["fields_to_transfer"].choices = fields_choices
+
+    def _clean_approvals(self):
+        """Check if approvals would overlap if they were moved."""
+        for approval in self.transfer_data["approvals"]["from"]:
+            approval_user = approval.user
+            try:
+                # Run clean() as if the approval were owned by the target user
+                approval.user = self.to_user
+                approval.clean()
+            finally:
+                approval.user = approval_user
+
+    def clean(self):
+        cleaned_data = super().clean()
+        if "approvals" in cleaned_data.get("fields_to_transfer", {}):
+            self._clean_approvals()
+        return cleaned_data
 
 
 class EfficientDateHierarchyQuerySetMixin:

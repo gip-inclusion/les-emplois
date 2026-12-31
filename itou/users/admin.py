@@ -879,7 +879,10 @@ class ItouUserAdmin(InconsistencyCheckMixin, CreatedOrUpdatedByMixin, ItouModelM
                 )
         else:
             form = ChooseFieldsToTransfer(
-                fields_choices=sorted(fields_choices, key=lambda field: field[1]), data=request.POST or None
+                fields_choices=sorted(fields_choices, key=lambda field: field[1]),
+                data=request.POST or None,
+                transfer_data=transfer_data,
+                to_user=to_user,
             )
             if request.POST and form.is_valid():
                 transferred_items = []

@@ -1,6 +1,7 @@
 import datetime
 import threading
 import time
+from contextlib import nullcontext
 
 import factory
 import pytest
@@ -258,23 +259,20 @@ class TestApprovalModel:
         expected = "XXXXX 00 00001"
         assert approval.number_with_spaces == expected
 
+    @freeze_time("2022-09-17")
     def test_can_be_prolonged(self):
         user = JobSeekerFactory()
 
         # Expired approval
-        end_at = timezone.localdate() - datetime.timedelta(days=100)
-        start_at = end_at - datetime.timedelta(days=Approval.DEFAULT_APPROVAL_DAYS - 1)
-        approval1 = ApprovalFactory(start_at=start_at, end_at=end_at, user=user)
+        old_start_at = datetime.date(2020, 1, 1)
+        old_end_at = datetime.date(2021, 12, 31)
+        new_start_at = datetime.date(2022, 1, 1)  # Starts right after old
+        new_end_at = datetime.date(2022, 12, 31)
 
-        # Started before approval1 but still active
-        approval2 = ApprovalFactory(
-            start_at=approval1.start_at - datetime.timedelta(days=10),
-            end_at=timezone.localdate() + datetime.timedelta(days=10),
-            user=user,
-        )
-
-        assert not approval1.can_be_prolonged
-        assert approval2.can_be_prolonged
+        old_approval = ApprovalFactory(start_at=old_start_at, end_at=old_end_at, user=user)
+        new_approval = ApprovalFactory(start_at=new_start_at, end_at=new_end_at, user=user)
+        assert not old_approval.can_be_prolonged
+        assert new_approval.can_be_prolonged
 
     @pytest.mark.parametrize(
         "end_at_delta,expected",
@@ -1652,3 +1650,108 @@ def test_last_hire_was_made_by_siae():
     company_2 = newer_non_siae_job_application.to_company
     assert last_hire_was_made_by_siae(user, company_1)
     assert not last_hire_was_made_by_siae(user, company_2)
+
+
+def test_new_pass_cannot_overlap_prolonged_old_pass():
+    """This one is easy to pass because the prolongation effectively moves old_approval.end_at."""
+    # An approval expired:
+    old_approval = ApprovalFactory(start_at="2021-03-25", end_at="2023-03-24")
+
+    # Someone created a prolongation for it:
+    ProlongationFactory(approval=old_approval, start_at="2023-03-24", end_at="2033-03-23")
+
+    # But someone else created a new pass:
+    with pytest.raises(ValidationError):
+        ApprovalFactory(start_at="2023-04-02", end_at="2024-04-01", user=old_approval.user)
+
+
+def test_prolonged_old_pass_cannot_overlap_new_pass():
+    # An approval expired:
+    old_approval = ApprovalFactory(start_at="2021-03-25", end_at="2023-03-24")
+
+    # But someone else created a new pass:
+    ApprovalFactory(start_at="2023-04-02", end_at="2024-04-01", user=old_approval.user)
+
+    # Someone created a prolongation for it:
+    with pytest.raises(IntegrityError):
+        ProlongationFactory(approval=old_approval, start_at="2023-03-23", end_at="2033-03-23")
+
+
+def psql_tells_it_creates_an_overlap(prolongation):
+    with transaction.atomic():
+        try:
+            prolongation.save()
+            return False
+        except IntegrityError:
+            return True
+        finally:
+            transaction.set_rollback(True)
+
+
+@pytest.mark.parametrize("end_at", ["2022-12-30", "2022-12-31", "2023-01-01", "2023-01-02", "2023-01-03"])
+@pytest.mark.parametrize("first_is_duplicate", [True, False])
+@pytest.mark.parametrize("second_is_duplicate", [True, False])
+@pytest.mark.django_db(transaction=True)
+def test_prolongation_creates_an_overlap(end_at, first_is_duplicate, second_is_duplicate):
+    """Ensure that PostgreSQL and our Python implementation do agree on overlapping semantics."""
+    approval = ApprovalFactory(
+        start_at=datetime.date(2021, 1, 1), end_at=datetime.date(2022, 1, 1), duplicate=first_is_duplicate
+    )
+    ApprovalFactory(
+        start_at=datetime.date(2023, 1, 1),
+        end_at=datetime.date(2024, 1, 1),
+        user=approval.user,
+        duplicate=second_is_duplicate,
+    )
+    prolongation = Prolongation(
+        approval=approval, start_at=datetime.date(2022, 1, 1), end_at=datetime.date.fromisoformat(end_at)
+    )
+    assert bool(prolongation.overlaps_with()) == psql_tells_it_creates_an_overlap(prolongation)
+
+
+@pytest.mark.parametrize(
+    "start_at, end_at, overlaps",
+    [
+        ("2020-01-01", "2020-02-01", False),  # Before with gap
+        ("2020-01-01", "2020-12-31", False),  # Before without gap
+        ("2020-01-01", "2021-01-01", True),  # Before, overlaps
+        ("2020-01-01", "2022-02-01", True),  # Contains
+        ("2021-02-01", "2021-11-01", True),  # Is contained
+        ("2021-12-31", "2022-02-01", True),  # After, overlaps
+        ("2022-01-01", "2022-02-01", False),  # After without gap
+        ("2022-02-01", "2022-03-01", False),  # After, with gap
+    ],
+)
+@pytest.mark.parametrize("first_is_duplicate", [True, False])
+@pytest.mark.parametrize("second_is_duplicate", [True, False])
+def test_approval_overlaps_with(start_at, end_at, overlaps, first_is_duplicate, second_is_duplicate):
+    collide = overlaps and not any((first_is_duplicate, second_is_duplicate))
+    approval1 = ApprovalFactory(
+        start_at=datetime.date.fromisoformat("2021-01-01"),
+        end_at=datetime.date.fromisoformat("2021-12-31"),
+        duplicate=first_is_duplicate,
+    )
+    approval2 = Approval(
+        start_at=datetime.date.fromisoformat(start_at),
+        end_at=datetime.date.fromisoformat(end_at),
+        duplicate=second_is_duplicate,
+        user=approval1.user,
+    )
+
+    # The overlaps() QuerySet sould find overlapping approvals if any:
+    assert Approval.objects.overlaps(
+        datetime.date.fromisoformat(start_at),
+        datetime.date.fromisoformat(end_at),
+    ).first() == (approval1 if overlaps else None)
+
+    # The overlaps_with() should find colliding approval if any:
+    assert approval2.overlaps_with() == (approval1 if collide else None)
+
+    # The model save() should raise if insertion is not allowed:
+    with pytest.raises(ValidationError) if collide else nullcontext():
+        ApprovalFactory(
+            start_at=datetime.date.fromisoformat(start_at),
+            end_at=datetime.date.fromisoformat(end_at),
+            duplicate=second_is_duplicate,
+            user=approval1.user,
+        )
