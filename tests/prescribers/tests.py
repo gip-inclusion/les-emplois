@@ -21,6 +21,7 @@ from pytest_django.asserts import (
     assertRedirects,
 )
 
+from itou.institutions.enums import InstitutionKind
 from itou.invitations.models import PrescriberWithOrgInvitation
 from itou.prescribers.enums import (
     PrescriberAuthorizationLogSource,
@@ -35,7 +36,7 @@ from itou.users.models import User
 from itou.utils.models import PkSupportRemark
 from tests.common_apps.organizations.tests import assert_set_admin_role_creation, assert_set_admin_role_removal
 from tests.companies.factories import CompanyFactory
-from tests.institutions.factories import InstitutionFactory
+from tests.institutions.factories import InstitutionFactory, InstitutionMembershipFactory
 from tests.invitations.factories import PrescriberWithOrgInvitationFactory
 from tests.job_applications.factories import JobApplicationFactory
 from tests.prescribers.factories import (
@@ -97,6 +98,93 @@ class TestPrescriberOrganizationManager:
         assert 2 == PrescriberOrganization.objects.count()
         assert len(mailoutbox) == 1
         assert str(org.pk) in mailoutbox[0].body
+
+    def _create_pending_organization(self, kind, department="35", created_by_for_snapshot=True):
+        return PrescriberOrganization.objects.create_organization(
+            {
+                "siret": "11122233300001",
+                "name": "Nouvelle structure",
+                "kind": kind,
+                "department": department,
+                "authorization_status": PrescriberAuthorizationStatus.NOT_SET,
+                "created_by": PrescriberFactory(for_snapshot=created_by_for_snapshot),
+            },
+        )
+
+    def test_create_organization_notifies_dept_admins_for_odc(self, django_capture_on_commit_callbacks, mailoutbox):
+        dept_kwargs = {"kind": PrescriberOrganizationKind.DEPT, "department": "35"}
+        dept = PrescriberOrganizationFactory(authorized=True, **dept_kwargs)
+        admin = PrescriberMembershipFactory(organization=dept, is_admin=True).user
+        PrescriberMembershipFactory(organization=dept, is_admin=False)
+        PrescriberMembershipFactory(organization=dept, is_admin=True, is_active=False)
+        # Not authorized, or in another department.
+        PrescriberMembershipFactory(organization__kind=PrescriberOrganizationKind.DEPT, organization__department="35")
+        other_dept = PrescriberOrganizationFactory(
+            authorized=True, kind=PrescriberOrganizationKind.DEPT, department="56"
+        )
+        PrescriberMembershipFactory(organization=other_dept)
+
+        with django_capture_on_commit_callbacks(execute=True):
+            org = self._create_pending_organization(PrescriberOrganizationKind.ODC)
+
+        # The support is not notified: the department admins handle the request.
+        [notification] = mailoutbox
+        assert notification.to == [admin.email]
+        assert notification.subject.endswith(
+            f"Une nouvelle structure demande à rejoindre votre liste d’habilitations : {org.display_name}"
+        )
+        assert org.get_kind_display() in notification.body
+        assert "SIRET : 11122233300001" in notification.body
+        assert "Contact : Pierre DUPONT – pierre.dupont@test.local" in notification.body
+        assert "Gestion-des-habilitations-des-prescripteurs" in notification.body
+
+    def test_create_organization_notifies_ddets_iae_for_ohpd(self, django_capture_on_commit_callbacks, mailoutbox):
+        ddets = InstitutionFactory(kind=InstitutionKind.DDETS_IAE, department="35")
+        members = [
+            InstitutionMembershipFactory(institution=ddets, is_admin=is_admin).user for is_admin in [True, False]
+        ]
+        InstitutionMembershipFactory(institution__kind=InstitutionKind.DDETS_GEIQ, institution__department="35")
+        InstitutionMembershipFactory(institution__kind=InstitutionKind.DDETS_IAE, institution__department="56")
+
+        with django_capture_on_commit_callbacks(execute=True):
+            org = self._create_pending_organization(PrescriberOrganizationKind.OHPD)
+
+        # The support is not notified: the DDETS IAE members handle the request.
+        assert sorted(email.to[0] for email in mailoutbox) == sorted(member.email for member in members)
+        for notification in mailoutbox:
+            assert notification.subject.endswith(
+                f"Une nouvelle structure demande à rejoindre votre liste d’habilitations : {org.display_name}"
+            )
+            assert org.get_kind_display() in notification.body
+            assert "SIRET : 11122233300001" in notification.body
+            assert "Contact : Pierre DUPONT – pierre.dupont@test.local" in notification.body
+            assert "Gestion-des-habilitations-des-prescripteurs" in notification.body
+
+    def test_create_organization_notifies_support_without_validators(
+        self, django_capture_on_commit_callbacks, mailoutbox
+    ):
+        # Only a non-admin member in an authorized DEPT, and a DDETS IAE in another department.
+        dept = PrescriberOrganizationFactory(authorized=True, kind=PrescriberOrganizationKind.DEPT, department="35")
+        PrescriberMembershipFactory(organization=dept, is_admin=False)
+        InstitutionMembershipFactory(institution__kind=InstitutionKind.DDETS_IAE, institution__department="56")
+
+        for kind in [PrescriberOrganizationKind.ODC, PrescriberOrganizationKind.OHPD]:
+            mailoutbox.clear()
+            with django_capture_on_commit_callbacks(execute=True):
+                self._create_pending_organization(kind, created_by_for_snapshot=False)
+            [support_email] = mailoutbox
+            assert support_email.to == [settings.ITOU_EMAIL_CONTACT]
+
+    def test_create_organization_no_notification_for_other_kinds(self, django_capture_on_commit_callbacks, mailoutbox):
+        dept = PrescriberOrganizationFactory(authorized=True, kind=PrescriberOrganizationKind.DEPT, department="35")
+        PrescriberMembershipFactory(organization=dept, is_admin=True)
+        InstitutionMembershipFactory(institution__kind=InstitutionKind.DDETS_IAE, institution__department="35")
+
+        with django_capture_on_commit_callbacks(execute=True):
+            self._create_pending_organization(PrescriberOrganizationKind.CAP_EMPLOI)
+
+        [support_email] = mailoutbox
+        assert support_email.to == [settings.ITOU_EMAIL_CONTACT]
 
     def test_switch_kind_from_other_with_not_required_authorization(self, admin_client):
         org = PrescriberOrganizationFactory(
