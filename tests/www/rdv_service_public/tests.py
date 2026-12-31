@@ -27,6 +27,7 @@ from tests.users.factories import EmployerFactory
 BASE_URL = "https://rdv-service-public.fake"
 TOKEN_URL = f"{BASE_URL}/oauth/token"
 ME_URL = f"{BASE_URL}/api/v1/agents/me"
+ORGANISATIONS_URL = f"{BASE_URL}/api/v1/organisations"
 RDV_PLANS_URL = f"{BASE_URL}/api/v1/rdv_plans"
 RDV_PLAN_URL = RDV_SERVICE_PUBLIC_RDV_PLAN_BODY["rdv_plan"]["url"]
 CALLBACK_URL = "http://testserver/rdv-service-public/oauth/callback"
@@ -44,6 +45,7 @@ def rdvsp_settings(settings):
 def job_application():
     return JobApplicationFactory(
         to_company__allow_rdv_service_public=True,
+        to_company__rdv_service_public_organisation_id=812,
         sent_by_authorized_prescriber=True,
         job_seeker__email="jacques.henry@example.com",
         job_seeker__phone="0601020304",
@@ -99,11 +101,12 @@ def mock_create_rdv_plan(respx_mock, job_application, access_token):
 
 
 class TestProposeAppointment:
-    @pytest.mark.parametrize("location", ["actions_bar", "appointments_tab"])
+    @pytest.mark.parametrize("location", ["actions_bar", "appointments_tab", "modal"])
     def test_propose(
         self, client, respx_mock, django_capture_on_commit_callbacks, job_application, employer, location
     ):
         OAuthTokenFactory(user=employer, access_token="access-token")
+        respx_mock.get(ORGANISATIONS_URL).respond(200, json={"organisations": [{"id": 812}]})
         mock_create_rdv_plan(respx_mock, job_application, "access-token")
         client.force_login(employer)
 
@@ -176,7 +179,7 @@ class TestAppointmentProposal:
         proposal.save()
         return proposal
 
-    @pytest.mark.parametrize("location", ["actions_bar", "appointments_tab"])
+    @pytest.mark.parametrize("location", ["actions_bar", "appointments_tab", "modal"])
     @pytest.mark.parametrize(
         "state",
         [
@@ -276,6 +279,7 @@ class TestOAuthCallback:
         self.mock_get_token(respx_mock)
         # The case of the email doesn't matter
         self.mock_get_me(respx_mock, email=employer.email.upper())
+        respx_mock.get(ORGANISATIONS_URL).respond(200, json={"organisations": [{"id": 812}]})
         mock_create_rdv_plan(respx_mock, job_application, "access-token")
 
         with django_capture_on_commit_callbacks(execute=True):
