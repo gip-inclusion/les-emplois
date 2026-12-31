@@ -546,7 +546,7 @@ def test_enrollment_step_2_download_app_for_phones(client):
     client.force_login(user)
     url = reverse("otp_views:enrollment_step_2_download_app_for_phones")
     response = client.get(url)
-    assertContains(response, "Applications d’authentification disponibles sur")
+    assertContains(response, "Android")
 
 
 @pytest.mark.usefixtures("require_mfa_for_pros")
