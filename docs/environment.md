@@ -8,6 +8,7 @@ L’inspection des [settings Django](../config/settings/) permet d’avoir la
 référence complète des variables d’environnement. Les variables souvent
 utilisées sont recensées dans ce document.
 
+
 ## Définir les variables d’environnement
 
 Dans votre environnement de développement, l’utilisation de
@@ -19,6 +20,21 @@ configuration est moins flexible que direnv, car les variables d’environnement
 ne sont pas disponibles pour votre shell, ce qui empêche le chargement
 automatique de l’environnement virtuel, ou de lancer `psql` sans spécifier les
 arguments pour se connecter à la base de données.
+
+
+## Variables notables
+
+| Variable d’environnement            |
+|-------------------------------------|--------------------------------------------------------------------------------|
+| `GLOBAL_ALERT_MESSAGE`              | Bandeau d’information affiché à tout le monde                                  |
+| `MAINTENANCE_DESCRIPTION`           | Message affiché en mode maintenance                                            |
+| `MAINTENANCE_MODE`                  | Mettre à `True` pour passer dans un mode où seule une page statique est servie |
+| `REQUIRE_MFA_FOR_PROS_BATCH`        | Permet de rendre obligatoire le MFA par tranche de 10 % en prod                |
+| `REQUIRE_MFA_FOR_PROS`              | Permet de désactiver le MFA pour les pros en dev                               |
+| `REQUIRE_OTP_FOR_STAFF`             | `True` par défaut en prod depuis mai 2025                                      |
+| `SHOW_UPCOMING_MFA_FOR_PROS_BANNER` | Permet d’afficher un messages aux pros à propos du 2FA bientôt obligatoire     |
+| `SKIP_POPULATE_DB`                  | Utilisée par les review-apps pour éviter d’exécuter deux fois populate_db      |
+
 
 ## Variables de confort
 
