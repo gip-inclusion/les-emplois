@@ -397,14 +397,10 @@ def search_prescribers_results(request, template_name="search/prescribers_search
     )
 
 
-def _must_refresh_funding_labels_filter(request):
-    """
-    Whether the funding labels filter must be sent and updated.
-
-    Funding labels offered in the filter/dropdown only depend on the search
-    criteria. When only the selected funding labels or the page changed, it is
-    not updated, otherwise the dropdown would close after each (un)selection.
-    """
+def _must_refresh_filter(request, filter_name):
+    """Whether a filter offering choices found in the results must be sent and updated."""
+    # Why: those choices only depend on the other search criteria. When only its selected choices or the page
+    # changed, the filter is not updated, otherwise the dropdown would close after each (un)selection.
     if not request.htmx or not request.htmx.current_url:
         return True
     current_url = urlsplit(request.htmx.current_url)
@@ -417,8 +413,8 @@ def _must_refresh_funding_labels_filter(request):
             | {"use_keyword": bool(ServiceSearchForm(querydict).data.get("use_keyword"))}
         )
 
-    return params_except(QueryDict(current_url.query), {"funding_labels", "page", "no_suggestion"}) != params_except(
-        request.GET, {"funding_labels", "page", "no_suggestion"}
+    return params_except(QueryDict(current_url.query), {filter_name, "page", "no_suggestion"}) != params_except(
+        request.GET, {filter_name, "page", "no_suggestion"}
     )
 
 
@@ -523,7 +519,7 @@ def search_services_results(request, template_name="search/services/results.html
         "no_suggestion": "no_suggestion" in request.GET,
         "display_distance_filter": isinstance(loc, City),
         "display_funding_labels_filter": display_funding_labels_filter,
-        "refresh_funding_labels_filter": _must_refresh_funding_labels_filter(request),
+        "refresh_funding_labels_filter": _must_refresh_filter(request, "funding_labels"),
         "results": results,
         "detail_query_string": urlencode(detail_query),
         **banner_context,
