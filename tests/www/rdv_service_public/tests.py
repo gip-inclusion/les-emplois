@@ -112,7 +112,7 @@ class TestProposeAppointment:
         proposal = AppointmentProposal.objects.get()
         assertContains(response, f'hx-get="{proposal_url(proposal)}"')
         assertContains(response, f"""hx-vals='{{"location": "{location}"}}'""")
-        assertContains(response, "En attente de traitement")
+        assertContains(response, "Connexion à RDV Service Public")
         assert proposal.company == job_application.to_company
         assert proposal.job_seeker == job_application.job_seeker
         assert proposal.created_by == employer
@@ -178,21 +178,21 @@ class TestAppointmentProposal:
 
     @pytest.mark.parametrize("location", ["actions_bar", "appointments_tab"])
     @pytest.mark.parametrize(
-        "state, text",
+        "state",
         [
-            (AppointmentProposalState.PENDING, "En attente de traitement"),
-            (AppointmentProposalState.CHECKING_TOKEN, "Connexion à RDV Service Public"),
-            (AppointmentProposalState.CREATING_PLAN, "Préparation du RDV sur RDV Service Public"),
+            AppointmentProposalState.PENDING,
+            AppointmentProposalState.CHECKING_TOKEN,
+            AppointmentProposalState.CREATING_PLAN,
         ],
     )
-    def test_in_progress(self, client, proposal, state, text, location):
+    def test_in_progress(self, client, proposal, state, location):
         proposal.set_state(state)
         client.force_login(proposal.created_by)
 
         response = client.get(proposal_url(proposal), {"location": location})
         assertContains(response, f'hx-get="{proposal_url(proposal)}"')
         assertContains(response, f"""hx-vals='{{"location": "{location}"}}'""")
-        assertContains(response, text)
+        assertContains(response, "Connexion à RDV Service Public")
 
     def test_created(self, client, proposal):
         proposal.state = AppointmentProposalState.CREATED
