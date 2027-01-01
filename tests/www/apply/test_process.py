@@ -182,7 +182,7 @@ class TestProcessViews:
             response = client.get(url)
         assertContains(response, format_nir(job_application.job_seeker.jobseeker_profile.nir))
         assertContains(response, job_application.job_seeker.jobseeker_profile.pole_emploi_id)
-        assertContains(response, job_application.job_seeker.phone.replace(" ", ""))
+        assertContains(response, format_phone(job_application.job_seeker.phone))
         assertNotContains(response, PRIOR_ACTION_SECTION_TITLE)  # the company is not a GEIQ
         assertContains(response, f"{approval_url}?back_url={urlencode_filter(url)}")
         assert_previous_step(response, back_url)
@@ -269,7 +269,7 @@ class TestProcessViews:
             response = client.get(url)
         assertContains(response, format_nir(job_application.job_seeker.jobseeker_profile.nir))
         assertContains(response, job_application.job_seeker.jobseeker_profile.pole_emploi_id)
-        assertContains(response, job_application.job_seeker.phone.replace(" ", ""))
+        assertContains(response, format_phone(job_application.job_seeker.phone))
         assertNotContains(response, PRIOR_ACTION_SECTION_TITLE)  # the company is not a GEIQ
         assert_previous_step(response, back_url, back_to_list=True)
 

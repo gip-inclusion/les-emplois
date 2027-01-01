@@ -5,6 +5,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import escape
 from freezegun import freeze_time
+from phonenumber_field.phonenumber import PhoneNumber
 from pytest_django.asserts import assertContains, assertNotContains, assertRedirects
 
 from itou.companies.models import CompanyMembership
@@ -83,7 +84,8 @@ def test_edit_as_prescriber_PC(client):
         "email": "notbob@notsaintclair.com",
         "first_name": "Bob",
         "last_name": "Saint Clair",
-        "phone": "0610203050",
+        "phone_0": "FR",
+        "phone_1": "0610203050",
         **membership_formsets_management_data(),
     }
     response = client.post(url, data=post_data)
@@ -93,7 +95,7 @@ def test_edit_as_prescriber_PC(client):
     assert updated_user.email == original_user.email
     assert updated_user.first_name == original_user.first_name
     assert updated_user.last_name == original_user.last_name
-    assert updated_user.phone == post_data["phone"]
+    assert updated_user.phone == PhoneNumber.from_string(post_data["phone_1"]).as_international
 
 
 @pytest.mark.parametrize(
