@@ -1,5 +1,6 @@
 from urllib.parse import quote
 
+import pytest
 from dateutil.relativedelta import relativedelta
 from django.urls import reverse
 from django.utils import timezone
@@ -12,18 +13,21 @@ from itou.eligibility.models import EligibilityDiagnosis
 from itou.job_applications.enums import SenderKind
 from itou.job_applications.models import JobApplication, JobApplicationState
 from itou.www.apply.views.submit_views import APPLY_SESSION_KIND
-from tests.cities.factories import create_city_guerande
+from tests.cities.factories import create_city_geispolsheim, create_city_guerande
 from tests.companies.factories import CompanyFactory, JobDescriptionFactory
 from tests.job_applications.factories import JobApplicationFactory
 from tests.users.factories import JobSeekerFactory, PrescriberFactory
 from tests.utils.testing import get_session_name, parse_response_to_soup, pretty_indented
+from tests.www.apply.test_submit import complete_check_job_seeker_info_step
 
 
 class TestApplyAsPrescriber:
     JOB_SEEKER_INPUT_MARKUP = '<input type="hidden" name="job_seeker_public_id" value="%s">'
 
+    @pytest.mark.usefixtures("mock_get_geocoding_data_resolved")
     @freeze_time("2025-04-03 10:03")
     def test_apply_as_prescriber(self, client, snapshot):
+        create_city_geispolsheim()
         guerande = create_city_guerande()
         guerande_company = CompanyFactory(
             for_snapshot=True,
@@ -128,8 +132,8 @@ class TestApplyAsPrescriber:
         response = client.get(apply_company_url)
         apply_session_name = get_session_name(client.session, APPLY_SESSION_KIND)
 
-        next_url = reverse("apply:step_check_prev_applications", kwargs={"session_uuid": apply_session_name})
-        assertRedirects(response, next_url)
+        next_url = reverse("job_seekers_views:check_job_seeker_info", kwargs={"session_uuid": apply_session_name})
+        assertRedirects(response, next_url, fetch_redirect_response=False)
 
         # Cannot continue if the job application was sent in the last 24 hours
         response = client.get(reverse("apply:application_jobs", kwargs={"session_uuid": apply_session_name}))
@@ -143,8 +147,8 @@ class TestApplyAsPrescriber:
         new_apply_session_name = get_session_name(client.session, APPLY_SESSION_KIND)
         assert new_apply_session_name != apply_session_name
 
-        next_url = reverse("apply:step_check_prev_applications", kwargs={"session_uuid": new_apply_session_name})
-        assertRedirects(response, next_url)
+        next_url = reverse("job_seekers_views:check_job_seeker_info", kwargs={"session_uuid": new_apply_session_name})
+        assertRedirects(response, next_url, fetch_redirect_response=False)
 
         # Can still proceed if the job application was sent more than 24 hours ago
         response = client.get(reverse("apply:application_jobs", kwargs={"session_uuid": new_apply_session_name}))
@@ -154,6 +158,13 @@ class TestApplyAsPrescriber:
 
         response = client.get(apply_company_url, follow=True)
         apply_session_name = get_session_name(client.session, APPLY_SESSION_KIND, ignore=[new_apply_session_name])
+
+        # The job seeker misses their birth country and address.
+        check_infos_url = reverse(
+            "job_seekers_views:check_job_seeker_info", kwargs={"session_uuid": apply_session_name}
+        )
+        assert response.wsgi_request.path == check_infos_url
+        response = complete_check_job_seeker_info_step(client, check_infos_url)
 
         next_url = reverse("apply:application_jobs", kwargs={"session_uuid": apply_session_name})
         assertRedirects(response, next_url)
@@ -331,8 +342,8 @@ class TestApplyAsPrescriber:
         response = client.get(apply_company_url)
         apply_session_name = get_session_name(client.session, APPLY_SESSION_KIND)
 
-        next_url = reverse("apply:step_check_prev_applications", kwargs={"session_uuid": apply_session_name})
-        assertRedirects(response, next_url)
+        next_url = reverse("job_seekers_views:check_job_seeker_info", kwargs={"session_uuid": apply_session_name})
+        assertRedirects(response, next_url, fetch_redirect_response=False)
 
         # Cannot continue if the job application was sent in the last 24 hours
         response = client.get(reverse("apply:application_jobs", kwargs={"session_uuid": apply_session_name}))
@@ -346,8 +357,8 @@ class TestApplyAsPrescriber:
         new_apply_session_name = get_session_name(client.session, APPLY_SESSION_KIND)
         assert new_apply_session_name != apply_session_name
 
-        next_url = reverse("apply:step_check_prev_applications", kwargs={"session_uuid": new_apply_session_name})
-        assertRedirects(response, next_url)
+        next_url = reverse("job_seekers_views:check_job_seeker_info", kwargs={"session_uuid": new_apply_session_name})
+        assertRedirects(response, next_url, fetch_redirect_response=False)
 
         # Can still proceed if the job application was sent more than 24 hours ago
         response = client.get(reverse("apply:application_jobs", kwargs={"session_uuid": new_apply_session_name}))
@@ -438,7 +449,9 @@ class TestApplyAsPrescriber:
 class TestApplyAsCompany:
     """As an employer, I can apply for a job seeker in another company"""
 
+    @pytest.mark.usefixtures("mock_get_geocoding_data_resolved")
     def test_apply_as_company(self, client):
+        create_city_geispolsheim()
         guerande = create_city_guerande()
         guerande_company = CompanyFactory(
             romes=("N1101", "N1105"),
@@ -522,8 +535,8 @@ class TestApplyAsCompany:
         response = client.get(apply_company_url)
         apply_session_name = get_session_name(client.session, APPLY_SESSION_KIND)
 
-        next_url = reverse("apply:step_check_prev_applications", kwargs={"session_uuid": apply_session_name})
-        assertRedirects(response, next_url)
+        next_url = reverse("job_seekers_views:check_job_seeker_info", kwargs={"session_uuid": apply_session_name})
+        assertRedirects(response, next_url, fetch_redirect_response=False)
 
         # Cannot continue if the job application was sent in the last 24 hours
         response = client.get(reverse("apply:application_jobs", kwargs={"session_uuid": apply_session_name}))
@@ -537,8 +550,8 @@ class TestApplyAsCompany:
         new_apply_session_name = get_session_name(client.session, APPLY_SESSION_KIND)
         assert new_apply_session_name != apply_session_name
 
-        next_url = reverse("apply:step_check_prev_applications", kwargs={"session_uuid": new_apply_session_name})
-        assertRedirects(response, next_url)
+        next_url = reverse("job_seekers_views:check_job_seeker_info", kwargs={"session_uuid": new_apply_session_name})
+        assertRedirects(response, next_url, fetch_redirect_response=False)
 
         # Can still proceed if the job application was sent more than 24 hours ago
         response = client.get(reverse("apply:application_jobs", kwargs={"session_uuid": new_apply_session_name}))
@@ -548,6 +561,13 @@ class TestApplyAsCompany:
 
         response = client.get(apply_company_url, follow=True)
         apply_session_name = get_session_name(client.session, APPLY_SESSION_KIND, ignore=[new_apply_session_name])
+
+        # The job seeker misses their birth country and address.
+        check_infos_url = reverse(
+            "job_seekers_views:check_job_seeker_info", kwargs={"session_uuid": apply_session_name}
+        )
+        assert response.wsgi_request.path == check_infos_url
+        response = complete_check_job_seeker_info_step(client, check_infos_url)
 
         next_url = reverse("apply:application_jobs", kwargs={"session_uuid": apply_session_name})
         assertRedirects(response, next_url)
