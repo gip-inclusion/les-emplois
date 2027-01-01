@@ -84,4 +84,5 @@
 {% block script %}
     {{ block.super }}
     <script src="{% static 'js/htmx_dropdown_filter.js' %}"></script>
+    {% include "directory/includes/tally_popup.html" %}
 {% endblock %}
